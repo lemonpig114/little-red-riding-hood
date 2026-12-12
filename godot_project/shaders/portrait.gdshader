@@ -9,5 +9,5 @@ void vertex() {
 }
 
 void fragment() {
-	COLOR = portrait(TEXTURE, UV, TEXTURE_PIXEL_SIZE) * tint;
+	COLOR = portrait(TEXTURE, UV) * tint;
 }

@@ -162,7 +162,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 tex = portrait(TEXTURE, UV, TEXTURE_PIXEL_SIZE);
+	vec4 tex = portrait(TEXTURE, UV);
 	if (tex.a <= 0.01) {
 		discard;
 	}

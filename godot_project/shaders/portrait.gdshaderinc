@@ -8,17 +8,16 @@ float soft_spot(vec2 p, vec2 center, vec2 radius) {
 	return exp2(-dot(delta, delta) * 1.5);
 }
 
-vec4 portrait(sampler2D sheet, vec2 uv, vec2 pixel) {
-	// A small mip bias keeps the ink strokes readable at the default zoom.
-	vec4 src = texture(sheet, uv, -0.34 * finish);
+vec4 portrait(sampler2D sheet, vec2 uv) {
 	if (paint_layer == 0) {
 		return texture(sheet, uv);
 	}
+	// A small mip bias keeps the ink strokes readable at the default zoom.
+	vec4 src = texture(sheet, uv, -0.34 * finish);
 	vec3 c = src.rgb;
 	float a = src.a;
 	vec2 dx = dFdx(uv);
 	vec2 dy = dFdy(uv);
-	vec2 step_uv = max(fwidth(uv), pixel);
 	vec4 light_side = texture(sheet, uv - 0.64 * dx - 0.97 * dy);
 	vec4 inner = texture(sheet, uv + 0.64 * dx + 0.97 * dy);
 	float luma = dot(c, vec3(.299,.587,.114));

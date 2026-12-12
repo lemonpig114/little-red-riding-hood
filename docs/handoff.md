@@ -11,17 +11,17 @@
 项目采用 **Krita 原画拆件 + AI 辅助手绘血迹 → Python 自动抠图/校准/绑骨 → Godot 4 无头预导入运行** 的全自动管线：
 
 - **源美术目录与工具**：
-  - `小红帽.kra`：Krita 分层源文件（34 个有效角色部件：含独立小腿/双足、握拳/张手、蝴蝶结、正面中割全身图、3 档眨眼补丁；注意若在 Krita 中修改了裙底灰边等图层，运行 `同步KRA并启动.bat` 即可同步进游戏）
+  - `小红帽.kra`：Krita 分层源文件（34 个有效角色部件：含独立小腿/双足、握拳/张手、蝴蝶结、正面中割全身图、3 档眨眼补丁；注意若在 Krita 中修改了裙底灰边等图层，运行 `导出KRA待审.bat`，把新生成的 REVIEW.md 交给 AI 比较，正式游戏保持原样）
   - `小红帽图片/`：归档整理后的角色立绘/参考/单件中文命名原图
   - `血迹/`：全部源图已按语义规范命名归档：
     - **当前主力**：`水彩瞬发爆血4帧.png`、`水彩定向泼溅6张.png`、`柔边丝缕烟雾6张.png`（纯黑底 3×2 柔边白烟）、`墙面石柱泼溅血渍.png`、`地面血泊1.png`、`地面血泊2.png`
     - **对照 / 备用归档**：`瞬发爆血4帧.png`（旧原版 4 帧，已导为 `blood_impact_old_0..3.png` 供 `B` 键对比）、`水墨飞射血珠血丝12张.png`（已导为 `blood_drop_0..11.png` 备用）、`水彩血斑12张.png`、`扁平红爆血4帧_备用.png`、`飞射血丝血珠.png`
   - `godot_project/assets/weapons/`：`crimson_dagger.png`（原版直刃匕首）与 `gothic_sword.png`（基于直刃无接缝拉长的纤细哥特长剑，已完成 Godot 预导入）
   - `tools/export_kra_to_godot.py`：解析 `.kra` 并按语义中文名（无序号前缀）导出裁切 PNG 与 `layers_meta.json`；内置**眨眼杂点清理 + 自动眼周肤色对齐 + 双眼柔和椭圆羽化蒙版**
-  - `tools/build_godot_rig.py`：自动构建 **21 根校准骨骼**（含 `Foot1`/`Foot2` 独立脚踝、末端骨骼全部关闭 `auto_calculate_length_and_angle` 清零警告）、细分 `Polygon2D` 柔体网格、`TurnFrontSprite` 正面中割节点、3 档眨眼节点及 **19 组骨骼动画**（含空手疾驰奔跑、黑骑士式半蹲双手挥剑 `sword_slash_1/2`、防空/下劈、蓄力举剑 `sword_charge_hold` 与小跃起大圆弧重斩 `sword_heavy_spin`），输出 `godot_project/scenes/player.tscn`
+  - `tools/build_godot_rig.py`：自动构建 **21 根校准骨骼**（含 `Foot1`/`Foot2` 独立脚踝、末端骨骼全部关闭 `auto_calculate_length_and_angle` 清零警告）、细分 `Polygon2D` 柔体网格、`TurnFrontSprite` 正面中割节点、3 档眨眼节点及 **19 组骨骼动画**（含空手疾驰奔跑、黑骑士式半蹲双手挥剑 `sword_slash_1/2`、防空/下劈、蓄力举剑 `sword_charge_hold` 与小跃起大圆弧重斩 `sword_heavy_spin`），输出到独立的 `exports/<批次>/godot_project/scenes/player.tscn` 候选文件
     - **已校准双臂严格原画套娃与动态前后层级**：始终保持 `大臂 > 小臂 > 手/握拳 > 武器`（远臂 `6~9` 留在躯干 `19` 后方；近臂待机/跑跳时整体藏于 `前披风(30)` 下方 `20~23`，蓄力抬臂或挥剑出招时由 `player.gd` 将整条近臂整体提至 `前披风(30)/蝴蝶结(31)` 前方 `32~35`，世界滤镜升至 `38`），彻底告别待机/蓄力大臂消失与肘腕穿模。
   - `tools/process_blood_sheet.py` & `tools/process_all_blood_assets.py`：白底边界泛洪 + 内部大孔识别 + 反预乘 0 白边水彩抠图 + 4 帧统一画布原点对齐（`400×440`, `pivot_x=0.234`，清理第 0 帧中心灰白点）+ 纯黑底白烟亮度转羽化 Alpha（8px 防硬切外框保护），共导出并预导入 **42 张独立贴图** 至 `godot_project/assets/vfx/blood/`（`blood_impact_0..3`、`blood_impact_old_0..3`、`blood_spray_0..5`、`blood_mist_0..5`、`blood_splat_0..5`、`blood_puddle_0..3`、`blood_drop_0..11`）
-  - 快捷脚本：`启动游戏.bat`、`打开Godot编辑器.bat`、`同步KRA并启动.bat`、`godot_path.txt`
+  - 快捷脚本：`启动游戏.bat`、`打开Godot编辑器.bat`、 `导出KRA待审.bat`、`godot_path.txt`。旧入口 `同步KRA并启动.bat` 仅转到安全导出，不启动游戏。
 - **核心场景**：
   - `godot_project/scenes/main.tscn`：暗夜冷月哥特墓室测试场景（默认镜头 `zoom = 0.88`，含 HDR Glow、哥特石砖后墙与石柱、石板地面、空气微粒与左右双测试木桩）
   - `godot_project/scenes/player.tscn`：自动生成的角色骨骼与动画场景
@@ -81,7 +81,7 @@
 > 2. **屏幕折射 `BackBufferCopy` 必须使用 `COPY_MODE_VIEWPORT`**：放在带负缩放（`scale.x = -1` 左向镜像）或旋转节点下的 `COPY_MODE_RECT` 会导致采样错位失效。
 > 3. **Godot 4 `Polygon2D` Shader 的 `UV` 已自动归一化为 `0..1`**：`wind_sway.gdshader` 中绝不乘 `TEXTURE_PIXEL_SIZE`。
 > 4. **Godot 4 `canvas_item` `fragment()` 中的内置 `COLOR` 已含贴图颜色**：如需保留节点 `modulate`，必须在 `vertex()` 用 `varying vec4 v_modulate = COLOR;` 传入。
-> 5. **勿直接手改 `player.tscn`**：运行 `python tools/build_godot_rig.py` 会覆盖它，骨骼、层级与动画统一在 `build_godot_rig.py` 中维护。
+> 5. **勿直接手改 `player.tscn`**：在 `tools/build_godot_rig.py` 中维护骨骼、层级与动画。单独运行该脚本时读取正式版元数据，只在 `exports/RIG_*` 里生成候选场景。
 > 6. **远臂（`Arm2`）不可单独把 `小臂2` 提到躯干 `z=18` 前方**：否则会与留在 `z=6` 的 `大臂2` 发生胸口断袖穿模；2-Bone IK 只应在举剑与前方挥砍主段开启，收招期平滑释放。
 > 7. **`blood_vfx.gdshader`（新版模式）的 `modulate` 通道约定**：`g = 1 - 侵蚀度`、`b = 高光强度`、`a = 透明度`，外部代码勿随意覆盖爆血/泼溅节点的 `modulate`。
 > 8. **`Skeleton2D` 局部前方恒为 `+X`**：左右朝向完全由 `RigRoot.scale.x` 镜像控制，任何脚部 IK / 腿部角度计算在骨骼局部空间都应以 `+X` 为前，切勿再用手部坐标动态猜方向。
@@ -96,5 +96,7 @@
 2. **血效与刀光收尾**：确认当前新版血效亮度/面积定稿（若仍受辉光影响偏亮可调整 Glow 阈值或微调 `c_crimson`），按需决定是否调整刀光彩虹色及贯屏斜线，并清理临时 `B / V` 对比开关及备用资产（`blood_impact_old_*`、`blood_drop_*`）；未来如需要也可追加 6–8 帧补帧或童话花瓣碎屑。
 3. **首个正式暗黑童话敌人（带 AI、预警前摇与受击硬直）**：从测试木桩升级出可巡逻、有清晰攻击前摇预警、有真实受击硬直与击退的怪物，并在实战中测试是否加入「拼刀弹反（Parry）」或「精准闪避」机制。
 4. **正式关卡与多层视差（`Parallax2D`）**：基于当前的哥特石砖墓室，引入暗夜废墟/森林多层视差背景、高低平台、跳跳乐机关，实测 `320px` 高跳与探索闭环。
-5. **Krita 美术细节同步与微调（可选）**：如已修改 `小红帽.kra` 中的裙底灰边，运行 `同步KRA并启动.bat` 同步导出；需要时可用像素脚本对 `裙底.png` 做零位移边缘柔化（勿用生图模型直改单部件以免像素错位）。
+5. **Krita 美术导出**。双击 `导出KRA待审.bat` 后查看 `exports/KRA_*/REVIEW.md`。没有该文件说明批次未完成。每次生成独立目录，旧批次、KRA 和正式文件保持不变。`manifest.json` 记录 Git 基线、原稿与各文件哈希。可请 AI 对照差异、检查眼部补丁和裙摆、在临时工程验证后按需合并。待审目录已被 Git 忽略，另一台电脑需重新导出。
+
+角色的脸部、胸针、披风和裙底修饰在 `portrait.gdshaderinc` 中，运行时由 `player.gd` 装配。原图裁切范围变化后需复查眼睛、嘴、胸针位置。角色节点上的 `portrait_finish` 和 `portrait_rim` 控制精修与轮廓光强度。
 6. **音效质感进阶（可选）**：当前 12 组物理合成 SFX 已跑通完整反馈（今日亦更新过 `assets/audio/sfx_selection.json`），后续可按需微调音量平衡或叠加真实冷兵器金属铿锵与脚步采样。
