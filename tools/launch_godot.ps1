@@ -1,5 +1,5 @@
 ﻿param(
-    [ValidateSet("run", "editor", "study")]
+    [ValidateSet("run", "editor", "study", "export")]
     [string]$Mode = "run",
     [switch]$SyncKra
 )
@@ -75,18 +75,11 @@ function Find-GodotExe {
     return $null
 }
 
-if ($SyncKra) {
-    Write-Host "[1/2] 正在从 小红帽.kra 导出最新切图..." -ForegroundColor Cyan
-    $pngDir = Join-Path $GodotProjectDir "assets\character\red_riding_hood"
-    if (Test-Path $pngDir) {
-        Get-ChildItem -Path $pngDir -Filter "*.png" -ErrorAction SilentlyContinue | Remove-Item -Force
-    }
-    python (Join-Path $ProjectRoot "tools\export_kra_to_godot.py")
-    if ($LASTEXITCODE -ne 0) { throw "导出 KRA 失败！" }
-
-    Write-Host "[2/2] 正在重建 Godot 骨骼场景..." -ForegroundColor Cyan
-    python (Join-Path $ProjectRoot "tools\build_godot_rig.py")
-    if ($LASTEXITCODE -ne 0) { throw "重建 player.tscn 失败！" }
+if ($SyncKra -or $Mode -eq "export") {
+    Write-Host "仅导出待审文件，不修改游戏或启动 Godot。" -ForegroundColor Cyan
+    python -X utf8 (Join-Path $ProjectRoot "tools\export_kra_to_godot.py")
+    if ($LASTEXITCODE -ne 0) { throw "导出未完成。请检查错误信息，正式文件未替换。" }
+    return
 }
 
 $GodotExe = Find-GodotExe
@@ -100,7 +93,7 @@ Set-Content -Path $ConfigFile -Value $GodotExe -Encoding UTF8
 Write-Host "使用 Godot: $GodotExe" -ForegroundColor Green
 
 $importedDir = Join-Path $GodotProjectDir ".godot\imported"
-if ($Mode -ne "editor" -and ($SyncKra -or -not (Test-Path $importedDir))) {
+if ($Mode -ne "editor" -and -not (Test-Path $importedDir)) {
     Write-Host "正在自动导入纹理资源（首次或同步后需要几秒）..." -ForegroundColor Cyan
     Start-Process -FilePath $GodotExe -ArgumentList @("--headless", "--path", $GodotProjectDir, "--import") -Wait -NoNewWindow
 }

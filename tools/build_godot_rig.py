@@ -6,9 +6,6 @@ import json
 import math
 import os
 
-ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-META_PATH = os.path.join(ROOT_DIR, "godot_project", "assets", "character", "red_riding_hood", "layers_meta.json")
-OUT_TSCN = os.path.join(ROOT_DIR, "godot_project", "scenes", "player.tscn")
 
 # ==============================================================================
 # 1. 精确校准后的骨骼坐标（全部对照 25 层像素重叠质心校准，foot_anchor = (0, 0)）
@@ -1272,8 +1269,8 @@ def build_animations(sk: str):
     return anims
 
 
-def main():
-    with open(META_PATH, "r", encoding="utf-8") as f:
+def build_scene(meta_path, output):
+    with open(meta_path, "r", encoding="utf-8") as f:
         meta = json.load(f)
     layer_by_name = {l["name"]: l for l in meta["layers"]}
 
@@ -1493,10 +1490,11 @@ def main():
         + "\n\n".join(sub_resources) + "\n\n"
         + "\n\n".join(nodes) + "\n"
     )
-    with open(OUT_TSCN, "w", encoding="utf-8") as f:
+    with open(output, "x", encoding="utf-8") as f:
         f.write(content)
-    print(f"Generated {OUT_TSCN} with {len(ext_id_map)} parts bound to {len(BONES)} calibrated bones!")
+    print(f"Generated {output} with {len(ext_id_map)} parts bound to {len(BONES)} calibrated bones!")
 
 
 if __name__ == "__main__":
-    main()
+    from kra_review import prepare
+    prepare()

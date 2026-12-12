@@ -1,5 +1,5 @@
 """
-一键将 小红帽.kra 中所有可见（或指定）图层裁切透明边并导出到 Godot 4 工程目录，
+一键将 小红帽.kra 中的图层裁切透明边并导出到新的待审目录，
 同时生成 layers_meta.json（记录每层相对角色脚底中心的坐标与 Z-Index），方便自动拼装。
 """
 import zipfile, os, struct, zlib, json, re
@@ -7,21 +7,9 @@ import xml.etree.ElementTree as ET
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KRA_PATH = os.path.join(ROOT_DIR, "小红帽.kra")
-OUT_DIR = os.path.join(ROOT_DIR, "godot_project", "assets", "character", "red_riding_hood")
 
 # 忽略的参考/留档/临时粘贴图层关键词
 IGNORE_KEYWORDS = ("参考", "背景", "留档", "已使用", "副本", "无披风", "无裙子", "颜料图层")
-
-
-def clean_old_pngs(out_dir):
-    for fn in os.listdir(out_dir):
-        if fn.endswith(".png") or fn.endswith(".png.import"):
-            # 只清理历史按序号导出的图，由后续重新按语义名导出
-            if re.match(r"^\d{2}_", fn):
-                try:
-                    os.remove(os.path.join(out_dir, fn))
-                except OSError:
-                    pass
 
 
 def write_png(path, w, h, rgba_bytes):
@@ -34,7 +22,7 @@ def write_png(path, w, h, rgba_bytes):
         raw.extend(rgba_bytes[y * stride : (y + 1) * stride])
     ihdr = struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)
     png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw), 6)) + chunk(b"IEND", b"")
-    with open(path, "wb") as f:
+    with open(path, "xb") as f:
         f.write(png)
 
 
@@ -265,9 +253,8 @@ def safe_filename(name):
     return f"{cleaned}.png"
 
 
-def main():
-    os.makedirs(OUT_DIR, exist_ok=True)
-    clean_old_pngs(OUT_DIR)
+def export_layers(out_dir):
+    os.makedirs(out_dir, exist_ok=False)
     meta = {"canvas": {}, "layers": []}
     with zipfile.ZipFile(KRA_PATH) as z:
         root = ET.fromstring(z.read("maindoc.xml"))
@@ -318,7 +305,7 @@ def main():
                 side_id = "1" if cx_canvas < meta["canvas"]["foot_anchor"][0] else "2"
                 resolved_name = f"{resolved_name}{side_id}"
             out_name = safe_filename(resolved_name)
-            write_png(os.path.join(OUT_DIR, out_name), w, h, cropped)
+            write_png(os.path.join(out_dir, out_name), w, h, cropped)
             # 计算相对脚底中心点的中心坐标
             cx = (x + w / 2.0) - meta["canvas"]["foot_anchor"][0]
             cy = (y + h / 2.0) - meta["canvas"]["foot_anchor"][1]
@@ -334,10 +321,13 @@ def main():
             })
             print(f"Exported [{total - i:02d}] {resolved_name} ({fname}) -> {out_name} ({w}x{h}) offset=({round(cx,1)}, {round(cy,1)})")
             exported += 1
-    with open(os.path.join(OUT_DIR, "layers_meta.json"), "w", encoding="utf-8") as f:
+    if not exported:
+        raise ValueError("未导出任何图层，检查 KRA 文件或图层命名。")
+    with open(os.path.join(out_dir, "layers_meta.json"), "x", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
-    print(f"Done! Exported {exported} layers to {OUT_DIR}")
+    print(f"Done! Exported {exported} layers to {out_dir}")
 
 
 if __name__ == "__main__":
-    main()
+    from kra_review import prepare
+    prepare(export_layers)
