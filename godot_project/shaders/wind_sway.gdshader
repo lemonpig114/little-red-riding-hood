@@ -162,7 +162,12 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 tex = portrait(TEXTURE, UV);
+	vec4 tex = texture(TEXTURE, UV);
+	if (paint_layer != 0) {
+		vec2 offset = 0.64 * dFdx(UV) + 0.97 * dFdy(UV);
+		tex = portrait(texture(TEXTURE, UV, -0.34 * finish), UV,
+			texture(TEXTURE, UV-offset).a, texture(TEXTURE, UV+offset).a);
+	}
 	if (tex.a <= 0.01) {
 		discard;
 	}

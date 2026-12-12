@@ -9,5 +9,7 @@ void vertex() {
 }
 
 void fragment() {
-	COLOR = portrait(TEXTURE, UV) * tint;
+	vec2 offset = 0.64 * dFdx(UV) + 0.97 * dFdy(UV);
+	COLOR = portrait(texture(TEXTURE, UV, -0.34 * finish), UV,
+		texture(TEXTURE, UV-offset).a, texture(TEXTURE, UV+offset).a) * tint;
 }

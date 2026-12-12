@@ -8,18 +8,12 @@ float soft_spot(vec2 p, vec2 center, vec2 radius) {
 	return exp2(-dot(delta, delta) * 1.5);
 }
 
-vec4 portrait(sampler2D sheet, vec2 uv) {
+vec4 portrait(vec4 src, vec2 uv, float light_side, float inner) {
 	if (paint_layer == 0) {
-		return texture(sheet, uv);
+		return src;
 	}
-	// A small mip bias keeps the ink strokes readable at the default zoom.
-	vec4 src = texture(sheet, uv, -0.34 * finish);
 	vec3 c = src.rgb;
 	float a = src.a;
-	vec2 dx = dFdx(uv);
-	vec2 dy = dFdy(uv);
-	vec4 light_side = texture(sheet, uv - 0.64 * dx - 0.97 * dy);
-	vec4 inner = texture(sheet, uv + 0.64 * dx + 0.97 * dy);
 	float luma = dot(c, vec3(.299,.587,.114));
 	float mid = 4.0 * luma * (1.0 - luma);
 	// Preserve pigment under the blue stage light. Keep paper whites below bloom.
@@ -61,12 +55,12 @@ vec4 portrait(sampler2D sheet, vec2 uv) {
 		c *= vec3(.996,.992,.99);
 	}
 	// Suppress faint white matte specks. Keep thin, connected flyaway hairs.
-	float support = max(light_side.a,inner.a);
+	float support = max(light_side,inner);
 	float isolated = (1.0-smoothstep(.035,.23,support)) * smoothstep(.04,.19,a);
 	if (paint_layer != 7) {
 		a *= 1.0 - isolated * .88;
 	}
-	float rim = smoothstep(.13,.91,a-light_side.a) * smoothstep(.19,.86,inner.a);
+	float rim = smoothstep(.13,.91,a-light_side) * smoothstep(.19,.86,inner);
 	if (paint_layer == 3 || paint_layer == 6 || paint_layer == 7) {
 		c += vec3(.54,.76,1.) * moon_rim * rim * (1.0-.62*luma);
 	}
