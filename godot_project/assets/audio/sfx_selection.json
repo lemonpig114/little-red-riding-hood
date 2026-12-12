@@ -1,0 +1,28 @@
+{
+  "dark_filter": true,
+  "reverb": true,
+  "selected_file": {
+    "ambience": "res://assets/audio/candidates/ambience/01_dungeon_crypt.ogg",
+    "dash": "res://assets/audio/candidates/dash/07_velvet_rush.wav",
+    "footstep": "res://assets/audio/candidates/footstep/01_stone_l1.wav",
+    "hit": "res://assets/audio/candidates/hit/11_silver_cut.wav",
+    "parry": "res://assets/audio/candidates/parry/06_star_clash1.wav",
+    "whoosh": "res://assets/audio/candidates/whoosh/05_swish9_long.wav"
+  },
+  "selected_index": {
+    "ambience": 1,
+    "dash": 7,
+    "footstep": 1,
+    "hit": 11,
+    "parry": 6,
+    "whoosh": 5
+  },
+  "selected_label": {
+    "ambience": "1. 哥特墓室低频回响 (Dungeon)",
+    "dash": "7. 绒衣掠风（混合合成）",
+    "footstep": "1. 沉稳石砖脚步A (Fantozzi-L1)",
+    "hit": "11. 银刃切响（混合合成）",
+    "parry": "6. 暗黑双剑格挡1 (StarClash1暖化)",
+    "whoosh": "5. 大弧沉重扫风 (Swish-9)"
+  }
+}

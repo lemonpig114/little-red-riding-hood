@@ -1,0 +1,726 @@
+{
+  "canvas": {
+    "width": 1254,
+    "height": 1254,
+    "foot_anchor": [
+      627,
+      1203
+    ]
+  },
+  "layers": [
+    {
+      "name": "闭眼脸1",
+      "orig_name": "闭眼脸1",
+      "kra_layer": "layer4",
+      "file": "闭眼脸1.png",
+      "z_index": 45,
+      "center_offset": [
+        69.0,
+        -992.5
+      ],
+      "size": [
+        102,
+        41
+      ],
+      "rect": [
+        645,
+        190,
+        102,
+        41
+      ]
+    },
+    {
+      "name": "眨眼2",
+      "orig_name": "眨眼2",
+      "kra_layer": "layer5",
+      "file": "眨眼2.png",
+      "z_index": 44,
+      "center_offset": [
+        71.0,
+        -992.5
+      ],
+      "size": [
+        94,
+        41
+      ],
+      "rect": [
+        651,
+        190,
+        94,
+        41
+      ]
+    },
+    {
+      "name": "眨眼1",
+      "orig_name": "眨眼1",
+      "kra_layer": "layer6",
+      "file": "眨眼1.png",
+      "z_index": 43,
+      "center_offset": [
+        72.5,
+        -992.5
+      ],
+      "size": [
+        95,
+        41
+      ],
+      "rect": [
+        652,
+        190,
+        95,
+        41
+      ]
+    },
+    {
+      "name": "蝴蝶结",
+      "orig_name": "蝴蝶结",
+      "kra_layer": "layer8",
+      "file": "蝴蝶结.png",
+      "z_index": 41,
+      "center_offset": [
+        74.5,
+        -833.0
+      ],
+      "size": [
+        115,
+        94
+      ],
+      "rect": [
+        644,
+        323,
+        115,
+        94
+      ]
+    },
+    {
+      "name": "前披风",
+      "orig_name": "前披风",
+      "kra_layer": "layer9",
+      "file": "前披风.png",
+      "z_index": 40,
+      "center_offset": [
+        -92.0,
+        -585.5
+      ],
+      "size": [
+        630,
+        607
+      ],
+      "rect": [
+        220,
+        314,
+        630,
+        607
+      ]
+    },
+    {
+      "name": "躯干",
+      "orig_name": "躯干",
+      "kra_layer": "layer10",
+      "file": "躯干.png",
+      "z_index": 39,
+      "center_offset": [
+        120.5,
+        -797.5
+      ],
+      "size": [
+        413,
+        269
+      ],
+      "rect": [
+        541,
+        271,
+        413,
+        269
+      ]
+    },
+    {
+      "name": "大臂2",
+      "orig_name": "大臂2",
+      "kra_layer": "layer11",
+      "file": "大臂2.png",
+      "z_index": 38,
+      "center_offset": [
+        133.0,
+        -771.0
+      ],
+      "size": [
+        92,
+        164
+      ],
+      "rect": [
+        714,
+        350,
+        92,
+        164
+      ]
+    },
+    {
+      "name": "小臂2",
+      "orig_name": "小臂2",
+      "kra_layer": "layer12",
+      "file": "小臂2.png",
+      "z_index": 37,
+      "center_offset": [
+        163.0,
+        -628.5
+      ],
+      "size": [
+        108,
+        163
+      ],
+      "rect": [
+        736,
+        493,
+        108,
+        163
+      ]
+    },
+    {
+      "name": "大臂1",
+      "orig_name": "大臂1",
+      "kra_layer": "layer13",
+      "file": "大臂1.png",
+      "z_index": 36,
+      "center_offset": [
+        -37.0,
+        -784.0
+      ],
+      "size": [
+        150,
+        202
+      ],
+      "rect": [
+        515,
+        318,
+        150,
+        202
+      ]
+    },
+    {
+      "name": "小臂1",
+      "orig_name": "小臂1",
+      "kra_layer": "layer14",
+      "file": "小臂1.png",
+      "z_index": 35,
+      "center_offset": [
+        -69.0,
+        -636.0
+      ],
+      "size": [
+        132,
+        174
+      ],
+      "rect": [
+        492,
+        480,
+        132,
+        174
+      ]
+    },
+    {
+      "name": "握拳1",
+      "orig_name": "握拳",
+      "kra_layer": "layer15",
+      "file": "握拳1.png",
+      "z_index": 34,
+      "center_offset": [
+        -81.0,
+        -543.5
+      ],
+      "size": [
+        110,
+        117
+      ],
+      "rect": [
+        491,
+        601,
+        110,
+        117
+      ]
+    },
+    {
+      "name": "握拳2",
+      "orig_name": "握拳",
+      "kra_layer": "layer16",
+      "file": "握拳2.png",
+      "z_index": 33,
+      "center_offset": [
+        212.5,
+        -540.5
+      ],
+      "size": [
+        77,
+        97
+      ],
+      "rect": [
+        801,
+        614,
+        77,
+        97
+      ]
+    },
+    {
+      "name": "手2",
+      "orig_name": "手2",
+      "kra_layer": "layer17",
+      "file": "手2.png",
+      "z_index": 32,
+      "center_offset": [
+        208.5,
+        -535.5
+      ],
+      "size": [
+        77,
+        105
+      ],
+      "rect": [
+        797,
+        615,
+        77,
+        105
+      ]
+    },
+    {
+      "name": "手1",
+      "orig_name": "手1",
+      "kra_layer": "layer18",
+      "file": "手1.png",
+      "z_index": 31,
+      "center_offset": [
+        -106.5,
+        -527.5
+      ],
+      "size": [
+        65,
+        141
+      ],
+      "rect": [
+        488,
+        605,
+        65,
+        141
+      ]
+    },
+    {
+      "name": "裙子1",
+      "orig_name": "裙子1",
+      "kra_layer": "layer19",
+      "file": "裙子1.png",
+      "z_index": 30,
+      "center_offset": [
+        7.5,
+        -498.5
+      ],
+      "size": [
+        603,
+        431
+      ],
+      "rect": [
+        333,
+        489,
+        603,
+        431
+      ]
+    },
+    {
+      "name": "裙子2",
+      "orig_name": "裙子2",
+      "kra_layer": "layer20",
+      "file": "裙子2.png",
+      "z_index": 29,
+      "center_offset": [
+        16.5,
+        -516.5
+      ],
+      "size": [
+        391,
+        343
+      ],
+      "rect": [
+        448,
+        515,
+        391,
+        343
+      ]
+    },
+    {
+      "name": "裙子3",
+      "orig_name": "裙子3",
+      "kra_layer": "layer21",
+      "file": "裙子3.png",
+      "z_index": 28,
+      "center_offset": [
+        11.5,
+        -321.5
+      ],
+      "size": [
+        511,
+        163
+      ],
+      "rect": [
+        383,
+        800,
+        511,
+        163
+      ]
+    },
+    {
+      "name": "兜帽",
+      "orig_name": "兜帽",
+      "kra_layer": "layer22",
+      "file": "兜帽.png",
+      "z_index": 27,
+      "center_offset": [
+        1.5,
+        -1019.0
+      ],
+      "size": [
+        277,
+        302
+      ],
+      "rect": [
+        490,
+        33,
+        277,
+        302
+      ]
+    },
+    {
+      "name": "刘海",
+      "orig_name": "刘海",
+      "kra_layer": "layer23",
+      "file": "刘海.png",
+      "z_index": 26,
+      "center_offset": [
+        68.0,
+        -1048.0
+      ],
+      "size": [
+        94,
+        134
+      ],
+      "rect": [
+        648,
+        88,
+        94,
+        134
+      ]
+    },
+    {
+      "name": "前发2",
+      "orig_name": "前发2",
+      "kra_layer": "layer24",
+      "file": "前发2.png",
+      "z_index": 25,
+      "center_offset": [
+        99.0,
+        -1046.5
+      ],
+      "size": [
+        142,
+        195
+      ],
+      "rect": [
+        655,
+        59,
+        142,
+        195
+      ]
+    },
+    {
+      "name": "小腿2",
+      "orig_name": "小腿",
+      "kra_layer": "layer25",
+      "file": "小腿2.png",
+      "z_index": 24,
+      "center_offset": [
+        87.5,
+        -216.0
+      ],
+      "size": [
+        113,
+        306
+      ],
+      "rect": [
+        658,
+        834,
+        113,
+        306
+      ]
+    },
+    {
+      "name": "小腿1",
+      "orig_name": "小腿",
+      "kra_layer": "layer26",
+      "file": "小腿1.png",
+      "z_index": 23,
+      "center_offset": [
+        -60.0,
+        -155.0
+      ],
+      "size": [
+        128,
+        402
+      ],
+      "rect": [
+        503,
+        847,
+        128,
+        402
+      ]
+    },
+    {
+      "name": "足1",
+      "orig_name": "足",
+      "kra_layer": "layer27",
+      "file": "足1.png",
+      "z_index": 22,
+      "center_offset": [
+        -70.5,
+        -18.5
+      ],
+      "size": [
+        121,
+        125
+      ],
+      "rect": [
+        496,
+        1122,
+        121,
+        125
+      ]
+    },
+    {
+      "name": "足2",
+      "orig_name": "足",
+      "kra_layer": "layer28",
+      "file": "足2.png",
+      "z_index": 21,
+      "center_offset": [
+        129.0,
+        -37.5
+      ],
+      "size": [
+        168,
+        115
+      ],
+      "rect": [
+        672,
+        1108,
+        168,
+        115
+      ]
+    },
+    {
+      "name": "前发",
+      "orig_name": "前发",
+      "kra_layer": "layer29",
+      "file": "前发.png",
+      "z_index": 20,
+      "center_offset": [
+        -94.0,
+        -939.5
+      ],
+      "size": [
+        374,
+        403
+      ],
+      "rect": [
+        346,
+        62,
+        374,
+        403
+      ]
+    },
+    {
+      "name": "头",
+      "orig_name": "头",
+      "kra_layer": "layer30",
+      "file": "头.png",
+      "z_index": 19,
+      "center_offset": [
+        40.5,
+        -980.0
+      ],
+      "size": [
+        179,
+        256
+      ],
+      "rect": [
+        578,
+        95,
+        179,
+        256
+      ]
+    },
+    {
+      "name": "后发",
+      "orig_name": "后发",
+      "kra_layer": "layer31",
+      "file": "后发.png",
+      "z_index": 18,
+      "center_offset": [
+        -83.0,
+        -817.0
+      ],
+      "size": [
+        260,
+        476
+      ],
+      "rect": [
+        414,
+        148,
+        260,
+        476
+      ]
+    },
+    {
+      "name": "后发2",
+      "orig_name": "后发2",
+      "kra_layer": "layer32",
+      "file": "后发2.png",
+      "z_index": 17,
+      "center_offset": [
+        102.0,
+        -995.0
+      ],
+      "size": [
+        126,
+        284
+      ],
+      "rect": [
+        666,
+        66,
+        126,
+        284
+      ]
+    },
+    {
+      "name": "大腿2",
+      "orig_name": "大腿2",
+      "kra_layer": "layer33",
+      "file": "大腿2.png",
+      "z_index": 16,
+      "center_offset": [
+        97.0,
+        -443.0
+      ],
+      "size": [
+        94,
+        290
+      ],
+      "rect": [
+        677,
+        615,
+        94,
+        290
+      ]
+    },
+    {
+      "name": "大腿1",
+      "orig_name": "大腿1",
+      "kra_layer": "layer34",
+      "file": "大腿1.png",
+      "z_index": 15,
+      "center_offset": [
+        3.5,
+        -443.5
+      ],
+      "size": [
+        137,
+        301
+      ],
+      "rect": [
+        562,
+        609,
+        137,
+        301
+      ]
+    },
+    {
+      "name": "裙底",
+      "orig_name": "裙底",
+      "kra_layer": "layer35",
+      "file": "裙底.png",
+      "z_index": 14,
+      "center_offset": [
+        4.5,
+        -276.5
+      ],
+      "size": [
+        445,
+        103
+      ],
+      "rect": [
+        409,
+        875,
+        445,
+        103
+      ]
+    },
+    {
+      "name": "后兜帽",
+      "orig_name": "后兜帽",
+      "kra_layer": "layer36",
+      "file": "后兜帽.png",
+      "z_index": 13,
+      "center_offset": [
+        45.5,
+        -997.0
+      ],
+      "size": [
+        265,
+        244
+      ],
+      "rect": [
+        540,
+        84,
+        265,
+        244
+      ]
+    },
+    {
+      "name": "后披风",
+      "orig_name": "后披风",
+      "kra_layer": "layer37",
+      "file": "后披风.png",
+      "z_index": 12,
+      "center_offset": [
+        -92.0,
+        -585.0
+      ],
+      "size": [
+        630,
+        606
+      ],
+      "rect": [
+        220,
+        315,
+        630,
+        606
+      ]
+    },
+    {
+      "name": "正面",
+      "orig_name": "正面",
+      "kra_layer": "layer47",
+      "file": "正面.png",
+      "z_index": 2,
+      "center_offset": [
+        3.5,
+        -571.5
+      ],
+      "size": [
+        711,
+        1245
+      ],
+      "rect": [
+        275,
+        9,
+        711,
+        1245
+      ]
+    }
+  ]
+}

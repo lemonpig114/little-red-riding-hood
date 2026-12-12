@@ -1,0 +1,298 @@
+{
+  "categories": [
+    {
+      "id": "whoosh",
+      "title": "剑呼啸声",
+      "items": [
+        {
+          "id": "01_swish3_deep",
+          "label": "1. 丝滑低沉剑风 (Swish-3)",
+          "res_path": "res://assets/audio/candidates/whoosh/01_swish3_deep.wav",
+          "duration": 0.13
+        },
+        {
+          "id": "02_swish2_fast",
+          "label": "2. 干脆利落剑风 (Swish-2)",
+          "res_path": "res://assets/audio/candidates/whoosh/02_swish2_fast.wav",
+          "duration": 0.08
+        },
+        {
+          "id": "03_swish7_broad",
+          "label": "3. 宽厚双手剑风 (Swish-7)",
+          "res_path": "res://assets/audio/candidates/whoosh/03_swish7_broad.wav",
+          "duration": 0.18
+        },
+        {
+          "id": "04_swish8_clean",
+          "label": "4. 平衡冷冽挥剑 (Swish-8)",
+          "res_path": "res://assets/audio/candidates/whoosh/04_swish8_clean.wav",
+          "duration": 0.13
+        },
+        {
+          "id": "05_swish9_long",
+          "label": "5. 大弧沉重扫风 (Swish-9)",
+          "res_path": "res://assets/audio/candidates/whoosh/05_swish9_long.wav",
+          "duration": 0.18
+        },
+        {
+          "id": "06_rpg_swing2",
+          "label": "6. 沉稳重刃空挥 (RPG-Swing2)",
+          "res_path": "res://assets/audio/candidates/whoosh/06_rpg_swing2.wav",
+          "duration": 0.14
+        },
+        {
+          "id": "07_rpg_swing1",
+          "label": "7. 压迫感双手挥砍 (RPG-Swing1)",
+          "res_path": "res://assets/audio/candidates/whoosh/07_rpg_swing1.wav",
+          "duration": 0.21
+        },
+        {
+          "id": "08_remaxim_dark",
+          "label": "8. 极低暗黑重斩风 (Remaxim)",
+          "res_path": "res://assets/audio/candidates/whoosh/08_remaxim_dark.wav",
+          "duration": 0.34
+        },
+        {
+          "id": "09_swish7_heavy",
+          "label": "9. 深沉巨剑重呼啸 (Swish7降调)",
+          "res_path": "res://assets/audio/candidates/whoosh/09_swish7_heavy.wav",
+          "duration": 0.22
+        },
+        {
+          "id": "10_silk_arc",
+          "label": "10. 弧光破风（混合合成）",
+          "res_path": "res://assets/audio/candidates/whoosh/10_silk_arc.wav",
+          "duration": 0.156
+        }
+      ]
+    },
+    {
+      "id": "hit",
+      "title": "剑命中声",
+      "items": [
+        {
+          "id": "01_meat02_deep",
+          "label": "1. 沉重血肉斩击 (Qubodup-Meat2)",
+          "res_path": "res://assets/audio/candidates/hit/01_meat02_deep.wav",
+          "duration": 0.36
+        },
+        {
+          "id": "02_meat01_crisp",
+          "label": "2. 凌厉血肉切入 (Qubodup-Meat1)",
+          "res_path": "res://assets/audio/candidates/hit/02_meat01_crisp.wav",
+          "duration": 0.36
+        },
+        {
+          "id": "03_melee_heavy",
+          "label": "3. 极低沉重锤命中 (Remaxim-Melee)",
+          "res_path": "res://assets/audio/candidates/hit/03_melee_heavy.wav",
+          "duration": 0.38
+        },
+        {
+          "id": "04_animal_rend",
+          "label": "4. 暗黑深沉撕裂斩 (Remaxim-Rend)",
+          "res_path": "res://assets/audio/candidates/hit/04_animal_rend.wav",
+          "duration": 0.4
+        },
+        {
+          "id": "05_wood_thwack",
+          "label": "5. 沉实躯干/木桩重击 (ImpactWood)",
+          "res_path": "res://assets/audio/candidates/hit/05_wood_thwack.wav",
+          "duration": 0.34
+        },
+        {
+          "id": "06_crack10_bone",
+          "label": "6. 低沉脆裂斩断 (Crack10)",
+          "res_path": "res://assets/audio/candidates/hit/06_crack10_bone.wav",
+          "duration": 0.34
+        },
+        {
+          "id": "07_sword5_steel",
+          "label": "7. 暖化暗钢切肉 (StarSword5)",
+          "res_path": "res://assets/audio/candidates/hit/07_sword5_steel.wav",
+          "duration": 0.38
+        },
+        {
+          "id": "08_meat_blood_mix",
+          "label": "8. 污血爆溅深斩 (Meat2+湿血层)",
+          "res_path": "res://assets/audio/candidates/hit/08_meat_blood_mix.wav",
+          "duration": 0.36
+        },
+        {
+          "id": "09_edge_flesh",
+          "label": "9. 刃口切入与短促湿裂",
+          "res_path": "res://assets/audio/candidates/hit/09_edge_flesh.wav",
+          "duration": 0.245
+        },
+        {
+          "id": "10_blade_bite",
+          "label": "10. 亮刃咬切",
+          "res_path": "res://assets/audio/candidates/hit/10_blade_bite.wav",
+          "duration": 0.19
+        },
+        {
+          "id": "11_silver_cut",
+          "label": "11. 银刃切响（混合合成）",
+          "res_path": "res://assets/audio/candidates/hit/11_silver_cut.wav",
+          "duration": 0.255
+        }
+      ]
+    },
+    {
+      "id": "parry",
+      "title": "弹刀声",
+      "items": [
+        {
+          "id": "01_still_parry1",
+          "label": "1. 真钢沉稳弹刀A (StillNorth#1)",
+          "res_path": "res://assets/audio/candidates/parry/01_still_parry1.wav",
+          "duration": 0.36
+        },
+        {
+          "id": "02_still_parry3",
+          "label": "2. 真钢清脆弹刀B (StillNorth#3)",
+          "res_path": "res://assets/audio/candidates/parry/02_still_parry3.wav",
+          "duration": 0.44
+        },
+        {
+          "id": "03_still_parry5",
+          "label": "3. 真钢厚重拼刀C (StillNorth#5)",
+          "res_path": "res://assets/audio/candidates/parry/03_still_parry5.wav",
+          "duration": 0.46
+        },
+        {
+          "id": "04_still_deep",
+          "label": "4. 超低沉重刃弹反 (StillNorth深沉)",
+          "res_path": "res://assets/audio/candidates/parry/04_still_deep.wav",
+          "duration": 0.48
+        },
+        {
+          "id": "05_impact_metal",
+          "label": "5. 低沉铁刃硬碰 (Qubodup-Metal)",
+          "res_path": "res://assets/audio/candidates/parry/05_impact_metal.wav",
+          "duration": 0.42
+        },
+        {
+          "id": "06_star_clash1",
+          "label": "6. 暗黑双剑格挡1 (StarClash1暖化)",
+          "res_path": "res://assets/audio/candidates/parry/06_star_clash1.wav",
+          "duration": 0.52
+        },
+        {
+          "id": "07_star_clash8",
+          "label": "7. 沉厚钢刃交锋8 (StarClash8暖化)",
+          "res_path": "res://assets/audio/candidates/parry/07_star_clash8.wav",
+          "duration": 0.52
+        },
+        {
+          "id": "08_metal_ring",
+          "label": "8. 空灵冷铁弹鸣 (RPG-MetalRing)",
+          "res_path": "res://assets/audio/candidates/parry/08_metal_ring.wav",
+          "duration": 0.48
+        }
+      ]
+    },
+    {
+      "id": "footstep",
+      "title": "脚步与落地",
+      "items": [
+        {
+          "id": "01_stone_l1",
+          "label": "1. 沉稳石砖脚步A (Fantozzi-L1)",
+          "res_path": "res://assets/audio/candidates/footstep/01_stone_l1.wav",
+          "duration": 0.22
+        },
+        {
+          "id": "02_stone_r2",
+          "label": "2. 低沉石板靴步B (Fantozzi-R2)",
+          "res_path": "res://assets/audio/candidates/footstep/02_stone_r2.wav",
+          "duration": 0.22
+        },
+        {
+          "id": "03_stone_r1",
+          "label": "3. 扎实石地迈步C (Fantozzi-R1)",
+          "res_path": "res://assets/audio/candidates/footstep/03_stone_r1.wav",
+          "duration": 0.22
+        },
+        {
+          "id": "04_stone_l2",
+          "label": "4. 轻沉石板快步D (Fantozzi-L2)",
+          "res_path": "res://assets/audio/candidates/footstep/04_stone_l2.wav",
+          "duration": 0.22
+        },
+        {
+          "id": "05_impact_stone",
+          "label": "5. 厚重石砖闷响 (ImpactStone)",
+          "res_path": "res://assets/audio/candidates/footstep/05_impact_stone.wav",
+          "duration": 0.28
+        }
+      ]
+    },
+    {
+      "id": "dash",
+      "title": "冲刺与披风",
+      "items": [
+        {
+          "id": "01_cloth_heavy",
+          "label": "1. 沉厚红披风拂动 (ClothHeavy)",
+          "res_path": "res://assets/audio/candidates/dash/01_cloth_heavy.wav",
+          "duration": 0.28
+        },
+        {
+          "id": "02_cloth_light",
+          "label": "2. 轻盈布料疾风 (Cloth)",
+          "res_path": "res://assets/audio/candidates/dash/02_cloth_light.wav",
+          "duration": 0.26
+        },
+        {
+          "id": "03_swish6_air",
+          "label": "3. 低沉破风疾冲 (Swish-6)",
+          "res_path": "res://assets/audio/candidates/dash/03_swish6_air.wav",
+          "duration": 0.14
+        },
+        {
+          "id": "04_swish1_deep",
+          "label": "4. 深沉暗影气浪 (Swish-1降调)",
+          "res_path": "res://assets/audio/candidates/dash/04_swish1_deep.wav",
+          "duration": 0.14
+        },
+        {
+          "id": "05_cloth_dash_mix",
+          "label": "5. 披风+低风混音 (Cloth+Swish6)",
+          "res_path": "res://assets/audio/candidates/dash/05_cloth_dash_mix.wav",
+          "duration": 0.26
+        },
+        {
+          "id": "06_cloak_air",
+          "label": "6. 披风起势与掠风",
+          "res_path": "res://assets/audio/candidates/dash/06_cloak_air.wav",
+          "duration": 0.205
+        },
+        {
+          "id": "07_velvet_rush",
+          "label": "7. 绒衣掠风（混合合成）",
+          "res_path": "res://assets/audio/candidates/dash/07_velvet_rush.wav",
+          "duration": 0.242
+        }
+      ]
+    },
+    {
+      "id": "ambience",
+      "title": "墓室暗夜底噪",
+      "items": [
+        {
+          "id": "01_dungeon_crypt",
+          "label": "1. 哥特墓室低频回响 (Dungeon)",
+          "res_path": "res://assets/audio/candidates/ambience/01_dungeon_crypt.ogg",
+          "duration": 20.0
+        },
+        {
+          "id": "02_crypt_wind",
+          "label": "2. 极低暗夜冷风 (WindLoop)",
+          "res_path": "res://assets/audio/candidates/ambience/02_crypt_wind.ogg",
+          "duration": 7.63
+        }
+      ]
+    }
+  ]
+}

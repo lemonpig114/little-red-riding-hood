@@ -1,0 +1,119 @@
+﻿param(
+    [ValidateSet("run", "editor", "study")]
+    [string]$Mode = "run",
+    [switch]$SyncKra
+)
+
+$ErrorActionPreference = "Stop"
+$ProjectRoot = Split-Path -Parent $PSScriptRoot
+$GodotProjectDir = Join-Path $ProjectRoot "godot_project"
+$ConfigFile = Join-Path $ProjectRoot "godot_path.txt"
+
+function Find-GodotExe {
+    # 1. 优先读取保存的路径
+    if (Test-Path $ConfigFile) {
+        $saved = (Get-Content -Path $ConfigFile -Raw -Encoding UTF8).Trim().Trim('"')
+        if ($saved -and (Test-Path $saved)) {
+            return $saved
+        }
+    }
+
+    # 2. 检查环境变量 GODOT_BIN 或 PATH
+    if ($env:GODOT_BIN -and (Test-Path $env:GODOT_BIN)) {
+        return $env:GODOT_BIN
+    }
+    foreach ($cmdName in @("godot4", "godot", "godot.exe", "godot4.exe")) {
+        $cmd = Get-Command $cmdName -ErrorAction SilentlyContinue
+        if ($cmd -and $cmd.Source -and (Test-Path $cmd.Source)) {
+            return $cmd.Source
+        }
+    }
+
+    # 3. 检查常见安装路径
+    $searchDirs = @(
+        "C:\Godot",
+        "D:\Godot",
+        "E:\Godot",
+        "$env:ProgramFiles\Godot",
+        "${env:ProgramFiles(x86)}\Godot",
+        "${env:ProgramFiles(x86)}\Steam\steamapps\common\Godot Engine",
+        "D:\SteamLibrary\steamapps\common\Godot Engine",
+        "E:\SteamLibrary\steamapps\common\Godot Engine",
+        "$env:USERPROFILE\scoop\apps\godot\current",
+        "$env:USERPROFILE\Desktop",
+        "$env:USERPROFILE\Downloads",
+        "$env:LOCALAPPDATA\Programs\Godot"
+    )
+
+    $candidates = @()
+    foreach ($dir in $searchDirs) {
+        if (Test-Path $dir) {
+            $found = Get-ChildItem -Path $dir -Filter "*Godot*.exe" -Recurse -Depth 2 -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -notmatch "console" -and $_.Name -notmatch "unins" }
+            if ($found) {
+                $candidates += $found
+            }
+        }
+    }
+
+    if ($candidates.Count -gt 0) {
+        # 优先选择包含 4 的最新版本
+        $best = $candidates | Sort-Object @{Expression = { $_.Name -match "v?4\." }; Descending = $true }, LastWriteTime -Descending | Select-Object -First 1
+        return $best.FullName
+    }
+
+    # 4. 弹出文件选择框让用户选一次
+    Write-Host "未自动检测到 Godot 4 程序，请在弹出的窗口中选择你的 Godot_v4.x.exe ..." -ForegroundColor Yellow
+    Add-Type -AssemblyName System.Windows.Forms
+    $dialog = New-Object System.Windows.Forms.OpenFileDialog
+    $dialog.Title = "请选择你的 Godot 4 可执行文件 (例如 Godot_v4.3-stable_win64.exe)"
+    $dialog.Filter = "Godot 可执行文件 (*.exe)|*.exe"
+    if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+        return $dialog.FileName
+    }
+
+    return $null
+}
+
+if ($SyncKra) {
+    Write-Host "[1/2] 正在从 小红帽.kra 导出最新切图..." -ForegroundColor Cyan
+    $pngDir = Join-Path $GodotProjectDir "assets\character\red_riding_hood"
+    if (Test-Path $pngDir) {
+        Get-ChildItem -Path $pngDir -Filter "*.png" -ErrorAction SilentlyContinue | Remove-Item -Force
+    }
+    python (Join-Path $ProjectRoot "tools\export_kra_to_godot.py")
+    if ($LASTEXITCODE -ne 0) { throw "导出 KRA 失败！" }
+
+    Write-Host "[2/2] 正在重建 Godot 骨骼场景..." -ForegroundColor Cyan
+    python (Join-Path $ProjectRoot "tools\build_godot_rig.py")
+    if ($LASTEXITCODE -ne 0) { throw "重建 player.tscn 失败！" }
+}
+
+$GodotExe = Find-GodotExe
+if (-not $GodotExe) {
+    Write-Host "未选择 Godot 路径，已取消启动。" -ForegroundColor Red
+    exit 1
+}
+
+# 保存路径，下次直接秒开
+Set-Content -Path $ConfigFile -Value $GodotExe -Encoding UTF8
+Write-Host "使用 Godot: $GodotExe" -ForegroundColor Green
+
+$importedDir = Join-Path $GodotProjectDir ".godot\imported"
+if ($Mode -ne "editor" -and ($SyncKra -or -not (Test-Path $importedDir))) {
+    Write-Host "正在自动导入纹理资源（首次或同步后需要几秒）..." -ForegroundColor Cyan
+    Start-Process -FilePath $GodotExe -ArgumentList @("--headless", "--path", $GodotProjectDir, "--import") -Wait -NoNewWindow
+}
+
+$argsList = @("--path", $GodotProjectDir)
+if ($Mode -eq "editor") {
+    $argsList = @("-e", "--path", $GodotProjectDir)
+    Write-Host "正在打开 Godot 编辑器..." -ForegroundColor Cyan
+} elseif ($Mode -eq "study") {
+    $argsList += @("--windowed", "--resolution", "1280x720", "res://scenes/red_hood_study.tscn")
+    Write-Host "正在打开小红帽美术对比..." -ForegroundColor Cyan
+} else {
+    Write-Host "正在启动小红帽测试场景..." -ForegroundColor Cyan
+}
+
+Start-Process -FilePath $GodotExe -ArgumentList $argsList

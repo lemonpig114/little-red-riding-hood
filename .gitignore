@@ -1,0 +1,12 @@
+.godot/
+__pycache__/
+*.pyc
+*~
+*.blend[0-9]
+godot_path.txt
+.env
+.env.*
+export_credentials.cfg
+Thumbs.db
+.DS_Store
+/参考素材/
