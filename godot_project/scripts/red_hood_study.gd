@@ -13,6 +13,15 @@ var close_up := true
 var actor: Node2D
 var label_font := SystemFont.new()
 var animation: AnimationPlayer
+var compare_v1 := false
+var outer_skirt := true
+var cape_mode := 0
+var fabrics: Array[ShaderMaterial] = []
+const CAPES := ["双层披风", "短肩披", "无披风"]
+const FABRIC := {
+	"Cloak": 1, "Capelet": 1, "Hood": 1, "Petticoat": 2, "Apron": 2, "Overskirt": 2,
+	"Boots_and_stockings": 3, "Sleeves_and_hands": 4, "Bodice": 4, "Fastenings": 4
+}
 
 func _ready() -> void:
 	label_font.font_names = PackedStringArray(["Microsoft YaHei UI", "Microsoft YaHei"])
@@ -31,7 +40,15 @@ func _ready() -> void:
 	for part: MeshInstance3D in $Studio/Model.find_children("*", "MeshInstance3D", true, false):
 		part.material_override = ink_material
 		part.lod_bias = 128.0
-	$View.texture = $Studio.get_texture()
+	for id in 5:
+		var material := ink_material.duplicate() as ShaderMaterial
+		material.set_shader_parameter("fabric", id)
+		fabrics.append(material)
+	for part: MeshInstance3D in $Tailoring/Model.find_children("*", "MeshInstance3D", true, false):
+		part.material_override = fabrics[FABRIC.get(String(part.name), 0)]
+		part.lod_bias = 128.0
+	$View.texture = $Tailoring.get_texture()
+	$Original.texture = $Studio.get_texture()
 	get_viewport().size_changed.connect(_place)
 	_place()
 	_turn(angle)
@@ -43,15 +60,34 @@ func _process(delta: float) -> void:
 	if running:
 		phase += delta * 2.15
 		ink_material.set_shader_parameter("phase", phase)
+		for material in fabrics:
+			material.set_shader_parameter("phase", phase)
 		for fabric in wind:
 			fabric.set_shader_parameter("wind_phase", phase)
+		_refresh()
+
+
+func _refresh() -> void:
+	if compare_v1:
 		$Studio.render_target_update_mode = SubViewport.UPDATE_ONCE
+	$Tailoring.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+func _layers() -> void:
+	actor.visible = not compare_v1
+	$Original.visible = compare_v1
+	$Tailoring/Model/Cloak.visible = cape_mode == 0
+	$Tailoring/Model/Capelet.visible = cape_mode < 2
+	$Tailoring/Model/Overskirt.visible = outer_skirt
+	_refresh()
+	queue_redraw()
 
 
 func _turn(degrees: float) -> void:
 	angle = clampf(degrees, -90, 90)
 	$Studio/Model.rotation_degrees.y = angle
-	$Studio.render_target_update_mode = SubViewport.UPDATE_ONCE
+	$Tailoring/Model.rotation_degrees.y = angle
+	_refresh()
 	queue_redraw()
 
 
@@ -65,6 +101,8 @@ func _place() -> void:
 	var model_factor := factor * 1205.0 / 1245.0
 	$View.scale = Vector2.ONE * model_factor * 1440.0 / 1920.0
 	$View.position = Vector2(407, floor_y - 622.5 * model_factor)
+	$Original.scale = $View.scale
+	$Original.position = Vector2(-407, $View.position.y)
 	queue_redraw()
 
 
@@ -78,6 +116,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_1: _turn(0)
 			KEY_2: _turn(40)
 			KEY_3: _turn(78)
+			KEY_V:
+				if not event.echo:
+					compare_v1 = not compare_v1
+					_layers()
+			KEY_C:
+				if not event.echo:
+					cape_mode = (cape_mode + 1) % CAPES.size()
+					_layers()
+			KEY_L:
+				if not event.echo:
+					outer_skirt = not outer_skirt
+					_layers()
 			KEY_P:
 				if not event.echo:
 					running = not running
@@ -93,7 +143,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _text_at(x: float, y: float, text: String, px: int, tint: Color) -> void:
-	draw_string(label_font, Vector2(x - 400, y), text, HORIZONTAL_ALIGNMENT_CENTER, 800, px, tint)
+	var width := 1640 if y > 450 else 800
+	draw_string(label_font, Vector2(x - width / 2.0, y), text, HORIZONTAL_ALIGNMENT_CENTER, width, px, tint)
 
 
 func _draw() -> void:
@@ -105,26 +156,34 @@ func _draw() -> void:
 	draw_line(Vector2(0,-412), Vector2(0,420), faint, 1.2,true)
 	draw_line(Vector2(-850,-437),Vector2(850,-437),faint,1.4,true)
 	draw_line(Vector2(-850,450),Vector2(850,450),faint,1.4,true)
+	var left := "V1    /    三渲二原版" if compare_v1 else "2D    /    原画骨骼"
+	var right := "V2    /    %s  ·  %s     %d°" % [CAPES[cape_mode], "外裙" if outer_skirt else "衬裙", roundi(angle)]
 	for x in [-407,407]:
-		_text_at(x,-468,"01    /    2D   原画骨骼" if x < 0 else "02    /    3D   三渲二     %d°" % roundi(angle),29,red)
+		_text_at(x,-468,left if x < 0 else right,29,red)
 		var k := 1.0 if close_up else 0.375
 		draw_set_transform(Vector2(x,410 if close_up else 160),0,Vector2(k,k*.064))
 		for j in 16:
 			draw_circle(Vector2.ZERO,160-j*8,Color(0.08,0.045,0.035,.017),true,-1,true)
 		draw_set_transform(Vector2.ZERO)
-	_text_at(0,503,"拖动旋转   ·   1 / 2 / 3  视角   ·   空格  尺寸   ·   B  明暗   ·   P  " + ("暂停" if running else "继续"),21,ink)
+	_text_at(0,503,"V  切换对照    ·    C  披风    ·    L  外裙    ·    拖动旋转    ·    1 / 2 / 3  视角    ·    空格  尺寸    ·    B  明暗    ·    P  " + ("暂停" if running else "继续"),21,ink)
 
 
 func _capture() -> void:
 	for i in 10:
 		await get_tree().process_frame
-	for name in ["comparison","game_scale","front_compare"]:
+	running = false
+	animation.pause()
+	for name in ["comparison","game_scale","front_compare","before_after","side","layers","short"]:
+		compare_v1 = name in ["before_after", "side"]
+		cape_mode = 2 if name == "layers" else (1 if name == "short" else 0)
+		outer_skirt = name != "layers"
+		_layers()
 		dark = name == "game_scale"
 		close_up = not dark
 		_place()
-		_turn(0 if name == "front_compare" else 40)
+		_turn(0 if name == "front_compare" else (78 if name == "side" else 40))
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		var frame := get_viewport().get_texture().get_image()
-		frame.save_png(ProjectSettings.globalize_path("res://../art/red_hood/" + name + ".png"))
+		frame.save_png(ProjectSettings.globalize_path("res://../art/red_hood/v2/study_" + name + ".png"))
 	get_tree().quit()

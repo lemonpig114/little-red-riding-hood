@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled, shadows_disabled;
 uniform sampler2D painting : source_color, filter_linear_mipmap, repeat_disable;
 uniform float phase = 0.0;
+// V1, face and curls use 0. V2 separates red cloth, skirt, leather and bodice.
+uniform int fabric = 0;
 varying vec3 local_point;
 
 void vertex() {
@@ -11,6 +13,11 @@ void vertex() {
 	float wave = sin(phase * 1.69 + VERTEX.z * 10.0 + VERTEX.x * 3.0);
 	VERTEX.y += upper * sin(phase) * .004 + cloth * wave * .015;
 	VERTEX.z += upper * cos(phase) * .003 + cloth * sin(phase * 1.69 + VERTEX.y * 6.0) * .013;
+	if (fabric == 2) {
+		float flare = 1.0 - smoothstep(.30,.78,local_point.y);
+		VERTEX.z += flare * .006 * sin(phase * 1.69 + local_point.x * 12.0);
+		VERTEX.x += flare * .004 * cos(phase * 1.69 + local_point.z * 13.0);
+	}
 }
 
 float hash(vec2 p) {
@@ -46,6 +53,34 @@ void fragment() {
 		}
 	} else if (tile == 2.) {
 		tone *= .64;
+	}
+	if (fabric != 0) {
+		// Fold shadows are authored on the pattern, so they move with the cloth.
+		float dye = COLOR.r * 1.15;
+		vec2 grain = p * mat2(vec2(1.1,.53),vec2(-.64,1.0));
+		float daub = noise2(grain*82.0+noise2(p*29.)*.87);
+		float scuff = smoothstep(.69,.81,daub) * smoothstep(.48,.75,noise2(p*51.));
+		float fleck = smoothstep(.73,.87,noise2(p*339.)) * smoothstep(.53,.81,daub);
+		float broken = (floor(daub*5.)*.2-.4);
+		if (fabric == 1) {
+			paint = mix(paint,vec3(.465,.20,.192),tile == 2. ? .06 : .29);
+			paint *= vec3(1.05,1.02,.99);
+			paint += vec3(.069,.044,.026)*(scuff+fleck*1.6);
+			tone += .17*broken + .065;
+		} else if (fabric == 2) {
+			paint = mix(paint,vec3(.28,.233,.207),.105);
+			paint += vec3(.059,.05,.043)*(scuff+fleck);
+			tone += .091*broken + .053;
+		} else if (fabric == 3) {
+			paint = mix(paint,vec3(.28,.241,.218),.29);
+			paint += .072*smoothstep(.87,.96,key);
+			tone += .05;
+		} else if (tile == 1.) {
+			paint *= vec3(.98,.88,.83);
+			tone *= .89+.15*smoothstep(-.3,.57,key);
+		}
+		tone *= clamp(dye,.22,1.15);
+		edge *= .85;
 	}
 	paint *= tone;
 	paint = mix(paint,vec3(.13,.074,.066),edge*.75);
