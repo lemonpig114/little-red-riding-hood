@@ -27,6 +27,10 @@ func _ready() -> void:
 		part.material_override = _ink
 		part.lod_bias = 128.0
 	$View.texture = portrait.get_texture()
+	# Cache the portrait after the imported model and camera have settled.
+	portrait.msaa_3d = Viewport.MSAA_4X
+	portrait.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	await RenderingServer.frame_post_draw
 	portrait.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 

@@ -51,7 +51,9 @@ void fragment() {
 	paint *= mix(vec3(1.0), vec3(0.97,0.74,0.61), smoothstep(0.48,0.84,stain - rest.y*0.065));
 	paint *= 1.0 - 0.45 * edge;
 	// Cold backlight separates the fur from the dark training stage.
-	paint += vec3(0.14,0.16,0.19) * smoothstep(0.65,0.97,n.y - 0.33*n.z + stain*0.24);
+	float moon = smoothstep(0.48,0.97,n.y + 0.24*n.x - 0.33*n.z + stain*0.24);
+	paint += vec3(0.17,0.21,0.26) * moon;
+	paint += vec3(0.07,0.095,0.12) * smoothstep(1.0,3.4,rest.y) * (0.4 + stain);
 	if (slot >= 9) {
 		paint = pigments[slot];
 	}

@@ -38,6 +38,9 @@ func _physics_process(delta: float) -> void:
 		stride += travel * signf(dx) / 13.0
 		walking = travel > 0.0
 	step_amount = move_toward(step_amount, 1.0 if walking else 0.0, 8.0 * delta)
+	if _warden:
+		_paint.set_shader_parameter("stride", stride)
+		_paint.set_shader_parameter("walking", step_amount)
 
 
 func take_hit(damage: int, hit_dir: int, slash_angle_deg: float, is_heavy: bool = false,

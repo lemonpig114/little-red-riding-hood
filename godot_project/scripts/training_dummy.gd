@@ -88,7 +88,21 @@ static func _ensure_mist_textures() -> void:
 			_mist_textures.append(tex)
 
 
+@export var warden_art: Texture2D
+var _warden: Sprite2D
+var _paint := ShaderMaterial.new()
+
+
 func _ready() -> void:
+	if warden_art:
+		_warden = Sprite2D.new()
+		_warden.texture = warden_art
+		_warden.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_warden.offset.y = -warden_art.get_height() * 0.5
+		_paint.shader = preload("res://shaders/warden.gdshader")
+		_paint.set_shader_parameter("phase", position.x * 0.13)
+		_warden.material = _paint
+		add_child(_warden)
 	_rng.randomize()
 	_ensure_mist_textures()
 	add_to_group("enemies")
@@ -320,7 +334,15 @@ func take_hit(
 			"hk_white": true,
 		})
 
-		var spark_n := 16 if is_kill else (13 if is_heavy else 10)
+		# Throw petals out of the wound in world space, independent of knockback.
+		for i in range(9 if heavy_eff else 5):
+			var launch := Vector2(hit_dir, -0.45).rotated(_rng.randf_range(-1.0, 0.85))
+			_hit_sparks.append({
+				"petal": true, "pos": to_global(mark_pos), "vel": launch * _rng.randf_range(360, 760),
+				"age": 0.0, "life": _rng.randf_range(0.42, 0.78), "spin": _rng.randf_range(-9, 9),
+				"len": _rng.randf_range(6, 12), "color": Color("a33949") if i % 2 else Color("632434")
+			})
+		var spark_n := 11 if is_kill else (9 if is_heavy else 6)
 		for i in range(spark_n):
 			var spread := TAU * (i + _rng.randf_range(-0.29, 0.29)) / spark_n
 			var dir_vec := slash_dir.rotated(spread)
@@ -702,6 +724,12 @@ func _process(delta: float) -> void:
 		var spark_dt := flash_dt if _hit_sparks[i].get("shard", false) else dt
 		_hit_sparks[i]["age"] += spark_dt
 		_hit_sparks[i]["pos"] += _hit_sparks[i]["vel"] * spark_dt
+		if _hit_sparks[i].get("petal", false):
+			_hit_sparks[i]["vel"] *= exp(-4.6 * spark_dt)
+			_hit_sparks[i]["vel"].y += 520.0 * spark_dt
+			if _hit_sparks[i]["age"] >= _hit_sparks[i]["life"]:
+				_hit_sparks.remove_at(i)
+			continue
 		_hit_sparks[i]["vel"] *= exp((-4.0 if _hit_sparks[i].get("is_ember", false) else -8.0) * spark_dt)
 		if _hit_sparks[i].get("is_ember", false):
 			_hit_sparks[i]["vel"].y += 180.0 * dt
@@ -887,11 +915,18 @@ func _draw() -> void:
 	var base_pos := pose.origin
 	var base_scale := pose.get_scale()
 	var draw_order := ["iron_stake", "tattered_hem", "cloak_torso", "cross_arms", "shoulder_mantle", "head_mask", "crown_horns"]
-	for cname in draw_order:
-		for c in _components:
-			if String(c["id"]) == cname:
-				_draw_component(c, body_col, dark_col, rim_col, eye_col, base_pos, pose.get_rotation(), base_scale)
-				break
+	if _warden:
+		var art_scale := dummy_height * 1.12 / warden_art.get_height()
+		_warden.transform = pose.scaled_local(Vector2.ONE * art_scale)
+		_paint.set_shader_parameter("dissolve", 1.0 - avg_alive)
+		_paint.set_shader_parameter("flash", smoothstep(0.0, 0.05, _white_flash_timer))
+		_paint.set_shader_parameter("ember", smoothstep(0.0, 0.11, _flash_timer))
+	else:
+		for cname in draw_order:
+			for c in _components:
+				if String(c["id"]) == cname:
+					_draw_component(c, body_col, dark_col, rim_col, eye_col, base_pos, pose.get_rotation(), base_scale)
+					break
 
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
@@ -1008,11 +1043,13 @@ func _draw_feedback() -> void:
 			if core > 0.01:
 				_feedback.draw_circle(pos, radius * 0.31, Color(1.0, 0.85, 0.75, 0.21 * core), true, -1.0, true)
 				_feedback.draw_circle(pos, radius * 0.17 * core, Color(1.0, 1.0, 0.98, core), true, -1.0, true)
-			for j in range(4):
-				var angle := axis + j * PI * 0.5 + ip * 0.38
-				var span := (0.65 if j % 2 == 0 else 0.38) * (1.0 - ip * 0.6)
-				var r := rr * (0.76 if j == 2 else 1.0)
-				_feedback.draw_arc(pos, r, angle - span, angle + span, 18, Color(1.0, 0.97, 0.92, fade * 0.83), 3.6 * fade, true)
+			for j in [-1, 1]:
+				var ray := Vector2.from_angle(axis + j * 0.21) * rr
+				var tip := pos + ray * (1.32 if j > 0 else 0.84)
+				var root := pos + ray * ip * 0.55
+				var mid := root.lerp(tip, 0.32)
+				var normal := ray.normalized().orthogonal() * 2.8
+				_feedback.draw_colored_polygon(PackedVector2Array([root, mid + normal, tip, mid - normal]), Color(1.0, 0.91, 0.77, fade))
 		else:
 			_feedback.draw_arc(pos, rr, 0.0, TAU, 24, Color(0.02, 0.015, 0.02, fade * 0.85), 5.5 * fade, true)
 			_feedback.draw_arc(pos, rr * 0.92, 0.0, TAU, 24, Color(1.85, 0.92, 0.88, fade * 0.95), 2.2 * fade, true)
@@ -1036,7 +1073,15 @@ func _draw_feedback() -> void:
 		var p: Vector2 = sp["pos"]
 		var col: Color = sp["color"]
 		col.a *= t
-		if sp.get("is_ember", false):
+		if sp.get("petal", false):
+			var spin := float(sp["spin"]) * float(sp["age"])
+			var a := Vector2.from_angle(spin) * float(sp["len"])
+			var b := a.orthogonal() * (0.16 + 0.41 * absf(cos(spin * 1.4)))
+			p = to_local(p) + Vector2(sin(spin * 2.0) * 6.0, 0.0)
+			col.a = smoothstep(0.0, 0.5, t)
+			_feedback.draw_colored_polygon(PackedVector2Array([p-a, p+b, p+a*0.67+b*0.8, p+a, p-b*0.8]), col)
+			_feedback.draw_line(p-a*0.7, p+a*0.8+b*0.45, Color(0.98,0.51,0.48,col.a*0.82), 1.25, true)
+		elif sp.get("is_ember", false):
 			_feedback.draw_circle(p, float(sp["len"]) * 0.45 * t, col)
 		else:
 			var v: Vector2 = sp["vel"]

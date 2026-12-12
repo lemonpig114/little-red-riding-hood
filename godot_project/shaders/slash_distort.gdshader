@@ -31,7 +31,7 @@ void fragment() {
 	vec2 pixel_dir = normal * SCREEN_PIXEL_SIZE / SCREEN_PIXEL_SIZE.y;
 	float crest = strength * (0.25 + 0.75 * band);
 	vec2 sample_uv = SCREEN_UV + pixel_dir * (ripple + 0.48 * band) * distort_strength * strength;
-	vec2 dispersion = pixel_dir * distort_strength * 0.265 * crest;
+	vec2 dispersion = pixel_dir * distort_strength * 0.064 * crest;
 	vec3 warped = vec3(
 		texture(screen_texture, sample_uv + dispersion).r,
 		texture(screen_texture, sample_uv).g,

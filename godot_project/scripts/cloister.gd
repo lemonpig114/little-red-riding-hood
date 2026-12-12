@@ -36,6 +36,6 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event.pressed and not event.echo and event.keycode == KEY_F8:
+	if event.pressed and not event.echo and event.keycode == KEY_H:
 		visible = not visible
 		old_stage.visible = not visible
