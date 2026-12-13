@@ -1,0 +1,37 @@
+# 篱笆外的白蝴蝶 · 四版概念图
+
+使用内置 imagegen。四次均以 `art/red_hood/full_current.png` 为角色参考，每次将通用段和对应版本段拼接。
+
+## 通用段
+
+Use case: stylized-concept. Create one finished wide landscape 16:9 art-direction illustration for our original side-scrolling fairy tale game "Half an Hour". Input image 1 is the user's original Little Red Riding Hood 2D game character design to adapt. Completely replace the blue test grid, floor and lighting. Hand-draw her afresh in the requested design language so she belongs to the same hand and world as the landscape. Preserve her unmistakable deep madder-red hood with a pointed folded back and a windblown double cape, soft silver-ivory loose curls, delicate young face and blue-grey eyes, charcoal and ivory layered knee-length dress, opaque stockings, and sturdy dark lace-up boots. She is a child. Keep her graceful and appealing.
+Shared story moment: on her way to Grandma's, she has noticed a single small white butterfly just on the far side of a gap in a very old leaning split-wood fence beneath a crooked apple tree. Full little figure, facing right in a readable 3/4 side view, near 38% of the width, roughly 55-63% of the frame height, hood through both boots visible. A small woven covered lunch basket hangs from one arm. A breeze carries her cape LEFT. Her eyes follow that white butterfly. Readable horizontal, stepped mossy stone footpath across the frame, an inviting pocket of light around her silhouette, distant tiny crooked cottage to the left, faded rolling hills and a slender village clock tower far behind, on the right the fence leads into an enormous, mysterious shaded wood. Soft late afternoon light from upper left. Red is reserved for HER. Make the environment as authored and memorable as the girl. Leave quiet passages of air. One cohesive single image, absolutely no text or lettering, no UI, no borders, no panels, no signatures, no other humans, no wolf. Avoid glitter, generic fantasy spectacle, golden haze, over-rendered foliage, camera blur, plastic 3D or photographic rendering.
+
+## A · 精致与脆弱
+
+[查看原图](A.png)
+
+Specific direction for this illustration:
+PORCELAIN — refined gothic storybook fantasy. A faithful costume refinement of the original. Preserve her facial proportions and the fineness of her silver ringlets. Keep the tiny dark ribbon and worn brass clasp, asymmetric scalloped capelet, black overskirt, individually designed tiers of cream lace and slender black boots. A beautiful fragile stillness like an antique porcelain doll: she has stopped with feet close together, chin slightly tucked, cupping the basket handle with both hands before her; a faint look of wonder in her eyes. Everything already seems a little haunted. Delicate tapered fine lines, luminous skin, translucent watercolour overlaid with opaque gouache and broken dry-brushed facets in fabric, stone and bark. Elegant pointed rooflines, a traceried wrought-iron repair on the fence and an arch of pale apple blossom; echo the lace in a few leaf silhouettes. Cool dove grey, dusty blue-green, charcoal plum and bone china, very quiet silver light. A sumptuously illustrated melancholy fairy tale, never a glossy anime poster.
+
+## B · 乡村里的孩子
+
+[查看原图](B.png)
+
+Specific direction for this illustration:
+THE BAKER'S ERRAND — rustic, lively European village storybook. Keep the heroine's particular pretty face, the fine white flyaways beneath the hood and the original airy silhouette. Redesign the outfit as well-loved clothing a seamstress grandmother made: roomy, slightly oversized hand-hemmed red wool cloak with ONE discernible darker square repair near its long trailing tip, ochre thread, simple black ribbon clasp, charcoal linen pinafore over a cream puff-sleeved blouse, one scalloped petticoat, scuffed lace-up boots. She is a playful, bright, very real kid in motion. A little private, closed-mouth mischievous smile, lightly leaning towards the butterfly, her far heel kicked back mid-skip over a puddle while her free hand lifts the edge of her overskirt a little, basket swinging naturally. No big cartoon grin. Give the same grace to her gesture as to the original portrait. Warm matte gouache on buff paper; broad sure directional marks, softened contours and thin coloured-pencil accents at fingers, hair and wild herbs. Wobbly thatch, patched fence, a crooked apple bough, tiny white daisies, sunlit sage and russet earth; shapes rounded and tactile, not sugary. Make a lived-in rural world that she belongs in.
+
+## C · 安静与预感
+
+[查看原图](C.png)
+
+Specific direction for this illustration:
+THE OLD TALE — a true turn-of-the-20th-century European illustrated fairy-tale plate, sepia crowquill pen and translucent hand-coloured watercolour on uncoated warm ivory paper, inspired by the exquisite line rhythms of Arthur Rackham and the elegant negative shapes of Kay Nielsen. Radically reinterpret both the girl and the entire environment in that historical idiom. Gently stylised elongated, lyrical silhouette, small thoughtful profile, delicate ink lashes and soft cheek, expressive natural eyes, graceful tapering fingers, silver curls drawn as flowing ribbons and loose hatching. Long red wool cloak falling in one graphic, ragged-edged triangular sweep with an embroidered border, nearly black bell skirt with one pale hem. Her step arrested, head tilted in quiet recognition as if she has seen this white butterfly long ago; one hand rests at the clasp on her heart, other carries basket low. Restrained melancholy, no tears. A vast ancient apple tree bends like an old storyteller, impossibly long expressive branches suggest fingers; the trunks create an ambiguous animal profile only in the SPACE BETWEEN them. Whimsically leaning cottage and needlelike tower, tiny hedgerow, misty layers of delicate grey woodland receding into bare paper. Muted lichen, walnut, faded blue-grey washes. Hand-inked contours of varied widths, hatch sparingly. Beautiful, slightly uncanny, emphatically vintage pen drawing, avoid modern anime face and digital rendering.
+
+## D · 好奇与勇气
+
+[查看原图](D.png)
+
+Specific direction for this illustration:
+ONE STEP FURTHER — expressive original hand-drawn 2D action platformer art, designed to read instantly at gameplay scale. Radically simplify the girl and the world together in a unified confident graphic language. Her recognisable fine silver curls grouped into three tapered swoops, small pretty face with slightly larger head than the reference but NOT chibi, clear blue-grey eyes, big triangular folded red hood paired with two ribbonlike cape tails, one crisp charcoal bell skirt, one ivory scalloped underlayer, tiny black bow, compact boots. A child quietly determined to find out what lies beyond the fence: chin up, subtly focused brows, slightly raised corner of mouth, one boot planted firmly on the higher step, weight moving forward, holds basket back and reaches an open hand towards the white butterfly. Brave and curious without swagger or anger. Strong silhouette and elegant arcs. Beautiful economical brush-ink contours with variation in width, limited two or three gouache tones per object, large interlocking masses of moss jade, cool smoky teal, warm ivory and ink aubergine, rich dry painted edges only at focal details, elegant exaggeration. A bold sweeping trunk, graphic clumps of foliage framing luminosity, angular storybook rooftops, dark foreground cutouts below easy-to-read landing ledges, distinct layered parallax scenery. Charming handcrafted animation art, no vector clip art, no heavy uniform outlines or detailed shading.
+

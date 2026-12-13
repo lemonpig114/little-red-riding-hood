@@ -1,5 +1,5 @@
 ﻿param(
-    [ValidateSet("run", "editor", "study", "export")]
+    [ValidateSet("run", "editor", "study", "stitch", "yard", "orchard", "export")]
     [string]$Mode = "run",
     [switch]$SyncKra
 )
@@ -93,7 +93,13 @@ Set-Content -Path $ConfigFile -Value $GodotExe -Encoding UTF8
 Write-Host "使用 Godot: $GodotExe" -ForegroundColor Green
 
 $importedDir = Join-Path $GodotProjectDir ".godot\imported"
-if ($Mode -ne "editor" -and -not (Test-Path $importedDir)) {
+$yardNeedsImport = $Mode -eq "yard" -and
+    (@(Get-ChildItem -Path $importedDir -Filter '*.ctex' -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '^(linen|valley|kit|apple)\.png-' }).Count -lt 4)
+$orchardNeedsImport = $Mode -eq "orchard" -and
+    (@(Get-ChildItem -Path $importedDir -Filter '*.ctex' -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '^(ochre|nocturne|valley)\.png-' }).Count -lt 3)
+if ($Mode -ne "editor" -and ($yardNeedsImport -or $orchardNeedsImport -or -not (Test-Path $importedDir))) {
     Write-Host "正在自动导入纹理资源（首次或同步后需要几秒）..." -ForegroundColor Cyan
     Start-Process -FilePath $GodotExe -ArgumentList @("--headless", "--path", $GodotProjectDir, "--import") -Wait -NoNewWindow
 }
@@ -102,6 +108,14 @@ $argsList = @("--path", $GodotProjectDir)
 if ($Mode -eq "editor") {
     $argsList = @("-e", "--path", $GodotProjectDir)
     Write-Host "正在打开 Godot 编辑器..." -ForegroundColor Cyan
+} elseif ($Mode -eq "orchard") {
+    $argsList += @("--windowed", "--resolution", "1280x720", "res://orchard/orchard.tscn")
+} elseif ($Mode -eq "yard") {
+    $argsList += @("--windowed", "--resolution", "1280x720", "res://courtyard/yard.tscn")
+    Write-Host "正在打开外婆的后院..." -ForegroundColor Cyan
+} elseif ($Mode -eq "stitch") {
+    $argsList += @("--windowed", "--resolution", "1280x720", "res://silver_stitch/silver_stitch.tscn")
+    Write-Host "正在打开银绣与篱笆试片..." -ForegroundColor Cyan
 } elseif ($Mode -eq "study") {
     $argsList += @("--windowed", "--resolution", "1280x720", "res://scenes/red_hood_study.tscn")
     Write-Host "正在打开小红帽美术对比..." -ForegroundColor Cyan

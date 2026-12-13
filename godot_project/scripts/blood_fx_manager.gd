@@ -50,6 +50,7 @@ const PUDDLE_PATHS: Array[String] = [
 	"res://assets/vfx/blood/blood_puddle_3.png",
 ]
 
+const DROP_SHADER := preload("res://shaders/blood_drop.gdshader")
 const MAX_JETS := 40
 const IMPACT_PIVOT_X_RATIO: float = 0.234
 const MAX_AIR_MISTS: int = 80
@@ -82,6 +83,7 @@ var _wall_layer: _BloodWallLayer = null
 var _curb_layer: _BloodCurbLayer = null
 var _mist_layer: _BloodMistLayer = null
 var _spray_layer: _BloodSprayLayer = null
+var _drop_layer: Node2D
 var _speck_layer: _BloodSpeckLayer = null
 
 var _burst_mat: ShaderMaterial = null
@@ -232,6 +234,13 @@ func _ready() -> void:
 	_speck_layer.z_index = 44
 	add_child(_speck_layer)
 
+	_drop_layer = Node2D.new()
+	var drop_material := ShaderMaterial.new()
+	drop_material.shader = DROP_SHADER
+	_drop_layer.material = drop_material
+	_drop_layer.draw.connect(_draw_drops)
+	_speck_layer.add_child(_drop_layer)
+
 
 func set_style_mode(mode: int) -> void:
 	active_style_mode = mode
@@ -294,7 +303,7 @@ class BloodJet:
 	func draw(canvas: CanvasItem) -> void:
 		var tip := point(age)
 		var body := 1.0 - smoothstep(tail_time, tail_time * 3.4, age)
-		var radius := width * (0.42 + 0.58 * body)
+		var radius := minf(width * 0.41, 2.2) * (0.52 + 0.48 * body)
 		var start := maxf(0.0, age - tail_time * body)
 		# Skip the ribbon at the apex of nearly vertical flights.
 		if age - start > 0.003 and tip.distance_squared_to(point(start)) > radius * radius * 4.0:
@@ -315,10 +324,12 @@ class BloodJet:
 				if index >= 5:
 					highlights.append(center - offset * 0.55)
 			other.reverse()
-			canvas.draw_colored_polygon(edge + other, color)
+			var ribbon := edge + other
+			if not Geometry2D.triangulate_polygon(ribbon).is_empty():
+				canvas.draw_colored_polygon(ribbon, color)
 			if radius > 1.8:
 				canvas.draw_polyline(highlights, Color(0.99, 0.24, 0.24, 0.48 * body), 0.85, true)
-		canvas.draw_circle(tip, radius * (1.0 - 0.24 * body), color, true, -1.0, true)
+		canvas.draw_circle(tip, radius * (1.0 - 0.55 * body), color, true, -1.0, true)
 
 
 func _add_jet(pos: Vector2, velocity: Vector2, width: float, tail: float) -> void:
@@ -342,7 +353,7 @@ func _spawn_jet_fan(pos: Vector2, direction: Vector2, facing: int, heavy: bool, 
 		var axis := direction.rotated(spread * facing)
 		var speed := _rng.randf_range(720.0, 1230.0) * (1.13 if heavy else 1.0)
 		var width := _rng.randf_range(2.2, 4.8) * power
-		_add_jet(pos, axis * speed, width, _rng.randf_range(0.062, 0.125))
+		_add_jet(pos, axis * speed, width, _rng.randf_range(0.035, 0.073))
 
 
 func _advance_jets(dt: float) -> void:
@@ -353,8 +364,9 @@ func _advance_jets(dt: float) -> void:
 		if head.y >= FLOOR_SURFACE_Y:
 			var previous := jet.point(jet.age - dt)
 			var t := clampf((FLOOR_SURFACE_Y - previous.y) / maxf(head.y - previous.y, 0.001), 0.0, 1.0)
-			var vx := jet.velocity.x * exp(-jet.drag * jet.age)
-			_add_floor_splatter(lerpf(previous.x, head.x, t), FLOOR_SURFACE_Y, vx, jet.width * 0.19, jet.width > 4.6)
+			var decay := exp(-jet.drag * (jet.age - dt + dt * t))
+			var impact := jet.velocity * decay + Vector2.DOWN * jet.gravity * (1.0 - decay) / jet.drag
+			_add_floor_splatter(lerpf(previous.x, head.x, t), FLOOR_SURFACE_Y, impact, jet.width * 0.19, jet.width > 4.6)
 			_jets.remove_at(i)
 		elif jet.age >= 2.5:
 			_jets.remove_at(i)
@@ -486,9 +498,10 @@ func _spawn_crimson_micro_particles(pos: Vector2, hit_dir: int, spray_dir: Vecto
 		})
 
 	# B. 大血滴（4~6px，带泪滴尾巴，必落地成血泊并溅起小点）
-	var drop_n := (3 if is_heavy else 2)
-	for _d in range(drop_n):
-		var ld := spray_dir.rotated(_rng.randf_range(-0.45, 0.25) * float(hit_dir)).normalized()
+	var drop_n := roundi((5 if is_heavy else 3) * intensity)
+	for d in range(drop_n):
+		var spread := lerpf(-0.58, 0.32, (d + _rng.randf()) / drop_n)
+		var ld := spray_dir.rotated(spread * hit_dir)
 		var col_d := COL_MID.lerp(COL_DARK, _rng.randf_range(0.1, 0.4))
 		col_d.a = 0.97
 		_push_speck({
@@ -503,7 +516,7 @@ func _spawn_crimson_micro_particles(pos: Vector2, hit_dir: int, spray_dir: Vecto
 			"splat_scale": _rng.randf_range(0.8, 1.15),
 			"allow_drip": is_heavy and (_rng.randf() < 0.35),
 			"age": 0.0,
-			"life": _rng.randf_range(0.9, 1.4),
+			"life": 1.85,
 		})
 
 	# C. 中粒（2~3px）+ D. 微尘（~1px，数量最多），大小对比出层次
@@ -562,9 +575,10 @@ func _push_speck(entry: Dictionary) -> void:
 	_specks.append(entry)
 
 
-func _add_floor_splatter(x: float, y: float, vx: float, splat_scale: float, allow_curb_drip: bool) -> void:
+func _add_floor_splatter(x: float, y: float, impact: Vector2, splat_scale: float, allow_curb_drip: bool) -> void:
 	if _puddle_textures.is_empty():
 		return
+	var vx := impact.x
 	var floor_y := y + _rng.randf_range(1.5, 11.5)
 
 	var merged := false
@@ -606,27 +620,19 @@ func _add_floor_splatter(x: float, y: float, vx: float, splat_scale: float, allo
 			if _curb_drips.size() > MAX_CURB_DRIPS:
 				_curb_drips.remove_at(0)
 
-	# 砸地瞬间弹起 2 颗极小鲜红碎粒
-	if splat_scale >= 0.62 and _rng.randf() < 0.45:
-		for _b in range(2):
-			var bvx := vx * _rng.randf_range(0.20, 0.48) + _rng.randf_range(-60.0, 60.0)
-			var bvel := Vector2(bvx, -_rng.randf_range(70.0, 155.0))
+	# 由下落速度和水滴大小决定回溅力度，二次小滴不再生成血泊。
+	var bounce := smoothstep(100.0, 540.0, impact.y) * minf(splat_scale, 1.0)
+	if bounce > 0.24:
+		for i in range(1 + roundi(bounce * 2.0)):
+			var side := (1.0 if i % 2 == 0 else -1.0) * flip_x
+			var horizontal := vx * 0.23 + side * _rng.randf_range(40.0, 135.0) * bounce
+			var lift := _rng.randf_range(85.0, 185.0) * sqrt(bounce)
 			_push_speck({
-				"kind": 1,
-				"pos": Vector2(x, FLOOR_SURFACE_Y - 1.0),
-				"vel": bvel,
-				"size": _rng.randf_range(1.1, 2.2),
-				"aspect": 1.6,
-				"rot": _rng.randf_range(0.0, TAU),
-				"rot_vel": _rng.randf_range(-7.0, 7.0),
-				"gravity": 780.0,
-				"drag": 2.2,
-				"color": Color(0.58, 0.042, 0.062, 0.88),
+				"kind": 2, "pos": Vector2(x, y - 1.0),
+				"vel": Vector2(horizontal, -lift),
+				"size": _rng.randf_range(0.8, 1.55), "color": COL_MID.lerp(COL_CRIMSON, bounce * 0.55),
+				"gravity": 1050.0, "drag": 2.2, "age": 0.0, "life": 0.36,
 				"can_splat": false,
-				"splat_scale": 0.0,
-				"allow_drip": false,
-				"age": 0.0,
-				"life": _rng.randf_range(0.16, 0.28),
 			})
 
 
@@ -729,9 +735,12 @@ func _process(delta: float) -> void:
 			_specks.remove_at(i)
 			continue
 		var vel: Vector2 = s["vel"]
-		vel *= exp(-float(s["drag"]) * dt)
-		vel.y += float(s["gravity"]) * dt
-		var next_pos: Vector2 = (s["pos"] as Vector2) + vel * dt
+		# 与喷流使用相同的阻力公式，避免低帧率下飞行距离缩短。
+		var drag := float(s["drag"])
+		var terminal := Vector2.DOWN * (float(s["gravity"]) / drag)
+		var decay := exp(-drag * dt)
+		var next_pos: Vector2 = s["pos"] + terminal * dt + (vel - terminal) * ((1.0 - decay) / drag)
+		vel = terminal + (vel - terminal) * decay
 		if next_pos.y >= FLOOR_SURFACE_Y:
 			_specks.remove_at(i)
 			if bool(s["can_splat"]):
@@ -747,7 +756,7 @@ func _process(delta: float) -> void:
 			s["rot"] = float(s["rot"]) + float(s["rot_vel"]) * dt
 
 	for s in landings:
-		_add_floor_splatter(s["pos"].x, FLOOR_SURFACE_Y, s["vel"].x, float(s["splat_scale"]), bool(s["allow_drip"]))
+		_add_floor_splatter(s["pos"].x, FLOOR_SURFACE_Y, s["vel"], float(s["splat_scale"]), bool(s["allow_drip"]))
 
 	# 6. 推进地面血泊、石墙血渍与立面垂滴的自然氧化干涸
 	var need_floor := false
@@ -778,6 +787,7 @@ func _process(delta: float) -> void:
 		_spray_layer.queue_redraw()
 	if _speck_layer:
 		_speck_layer.queue_redraw()
+		_drop_layer.queue_redraw()
 
 
 func _draw() -> void:
@@ -888,10 +898,33 @@ func _draw_directional_sprays(canvas: CanvasItem) -> void:
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
+# 四边形的 UV 以滴头为原点，单位为血滴半径。纹理种子只取初始尺寸，避免逐帧跳动。
+func _draw_drops() -> void:
+	for s in _specks:
+		if int(s.kind) != 2:
+			continue
+		var fade := 1.0 - smoothstep(0.72, 1.0, float(s.age) / float(s.life))
+		if fade < 0.01:
+			continue
+		var vel: Vector2 = s.vel
+		var stretch := smoothstep(65.0, 680.0, vel.length())
+		var radius := float(s["size"]) * (0.75 + 0.35 * fade)
+		var seed_value := fposmod(float(s["size"]) * 7.31, 1.0)
+		var left := -1.5 - 3.2 * stretch
+		var uv := PackedVector2Array([Vector2(left, -1.5), Vector2(1.5, -1.5),
+			Vector2(1.5, 1.5), Vector2(left, 1.5)])
+		var pose := Transform2D(vel.angle(), Vector2.ONE * radius, 0.0, s.pos)
+		var col: Color = s.color
+		var data := Color(col.r, stretch, seed_value, col.a * fade)
+		_drop_layer.draw_colored_polygon(pose * uv, data, uv)
+
+
 func _draw_crimson_specks(canvas: CanvasItem) -> void:
 	for jet in _jets:
 		jet.draw(canvas)
 	for s in _specks:
+		if int(s.kind) == 2:
+			continue
 		var p := clampf(float(s["age"]) / float(s["life"]), 0.0, 1.0)
 		var fade := 1.0 - smoothstep(0.62, 1.0, p)
 		if fade <= 0.01:
@@ -900,21 +933,7 @@ func _draw_crimson_specks(canvas: CanvasItem) -> void:
 		var vel: Vector2 = s["vel"]
 		var col: Color = s["color"]
 		col.a *= fade
-		if int(s["kind"]) == 2:
-			# 大血滴：圆头 + 沿速度拉长的泪滴尾巴（减速下落时尾巴拉长）
-			var spd2 := vel.length()
-			var d2 := vel / spd2 if spd2 > 1.0 else Vector2.DOWN
-			var r: float = float(s["size"]) * (0.7 + 0.3 * fade)
-			var tail := r * clampf(1.6 + spd2 / 180.0, 1.6, 5.0)
-			var pp := Vector2(-d2.y, d2.x)
-			canvas.draw_colored_polygon(PackedVector2Array([
-				pos + pp * r,
-				pos - d2 * tail,
-				pos - pp * r,
-			]), col)
-			canvas.draw_circle(pos, r, col)
-			canvas.draw_circle(pos + d2 * (r * 0.25), r * 0.5, col.lerp(COL_CRIMSON, 0.35 * fade))
-		elif int(s["kind"]) == 0:
+		if int(s["kind"]) == 0:
 			# 极细锐利高速血针（两端收尖的细长菱形，比直线更有锋锐刀气血丝感！）
 			var dir := vel.normalized() if vel.length_squared() > 1.0 else Vector2.RIGHT
 			var perp := Vector2(-dir.y, dir.x)

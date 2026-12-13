@@ -2,7 +2,7 @@ extends Node2D
 class_name TrainingDummy
 
 ## 会复活的 7 组件暗影哥特测试靶：
-## - 偏黑暗黑童话敌人剪影 + 动态血条
+## - 偏黑暗黑童话敌人剪影
 ## - 《终焉的莉莉》式优雅消散：7 个肢体组件按次序在原地缓缓变淡化开（清晰可见身体轮廓逐渐虚化），
 ##   从边缘化作轻薄通透的暗红/炭黑血雾与细腻血粒子，顺着克制的刀风余流与轻涡旋飘散，绝不糊屏！
 
@@ -28,7 +28,6 @@ static var _mist_textures: Array[Texture2D] = []
 @export var respawn_wait_sec: float = 0.90
 
 var _hp: int = 100
-var _hp_trail: float = 100.0
 var _state: String = "alive" # alive / dying / dead_wait / respawning
 var _state_timer: float = 0.0
 var _death_wind_dir: float = 1.0
@@ -108,7 +107,6 @@ func _ready() -> void:
 	add_to_group("enemies")
 	z_index = -2
 	_hp = max_hp
-	_hp_trail = float(max_hp)
 	_init_components()
 
 	# 柔边丝缕血雾独立子节点（位于木桩主体背后，启用流动 + fBm 噪波侵蚀 Shader）
@@ -334,14 +332,6 @@ func take_hit(
 			"hk_white": true,
 		})
 
-		# Throw petals out of the wound in world space, independent of knockback.
-		for i in range(9 if heavy_eff else 5):
-			var launch := Vector2(hit_dir, -0.45).rotated(_rng.randf_range(-1.0, 0.85))
-			_hit_sparks.append({
-				"petal": true, "pos": to_global(mark_pos), "vel": launch * _rng.randf_range(360, 760),
-				"age": 0.0, "life": _rng.randf_range(0.42, 0.78), "spin": _rng.randf_range(-9, 9),
-				"len": _rng.randf_range(6, 12), "color": Color("a33949") if i % 2 else Color("632434")
-			})
 		var spark_n := 11 if is_kill else (9 if is_heavy else 6)
 		for i in range(spark_n):
 			var spread := TAU * (i + _rng.randf_range(-0.29, 0.29)) / spark_n
@@ -578,7 +568,6 @@ func _process(delta: float) -> void:
 					float(item.get("wound_scale", 1.0))
 				)
 
-	_hp_trail = move_toward(_hp_trail, float(_hp), maxf(85.0, absf(_hp_trail - float(_hp)) * 3.8) * dt)
 
 	if _flash_timer > 0.0:
 		_flash_timer = maxf(_flash_timer - dt, 0.0)
@@ -659,7 +648,6 @@ func _process(delta: float) -> void:
 			_state = "alive"
 			_state_timer = 0.0
 			_hp = max_hp
-			_hp_trail = float(max_hp)
 			_init_components()
 
 	# 推进轻薄 2D 血雾（顺刀风与涡旋自然飘散，速度平滑克制）
@@ -724,12 +712,6 @@ func _process(delta: float) -> void:
 		var spark_dt := flash_dt if _hit_sparks[i].get("shard", false) else dt
 		_hit_sparks[i]["age"] += spark_dt
 		_hit_sparks[i]["pos"] += _hit_sparks[i]["vel"] * spark_dt
-		if _hit_sparks[i].get("petal", false):
-			_hit_sparks[i]["vel"] *= exp(-4.6 * spark_dt)
-			_hit_sparks[i]["vel"].y += 520.0 * spark_dt
-			if _hit_sparks[i]["age"] >= _hit_sparks[i]["life"]:
-				_hit_sparks.remove_at(i)
-			continue
 		_hit_sparks[i]["vel"] *= exp((-4.0 if _hit_sparks[i].get("is_ember", false) else -8.0) * spark_dt)
 		if _hit_sparks[i].get("is_ember", false):
 			_hit_sparks[i]["vel"].y += 180.0 * dt
@@ -1071,17 +1053,11 @@ func _draw_feedback() -> void:
 	for sp in _hit_sparks:
 		var t := 1.0 - float(sp["age"]) / float(sp["life"])
 		var p: Vector2 = sp["pos"]
+		if t < 0.012:
+			continue
 		var col: Color = sp["color"]
 		col.a *= t
-		if sp.get("petal", false):
-			var spin := float(sp["spin"]) * float(sp["age"])
-			var a := Vector2.from_angle(spin) * float(sp["len"])
-			var b := a.orthogonal() * (0.16 + 0.41 * absf(cos(spin * 1.4)))
-			p = to_local(p) + Vector2(sin(spin * 2.0) * 6.0, 0.0)
-			col.a = smoothstep(0.0, 0.5, t)
-			_feedback.draw_colored_polygon(PackedVector2Array([p-a, p+b, p+a*0.67+b*0.8, p+a, p-b*0.8]), col)
-			_feedback.draw_line(p-a*0.7, p+a*0.8+b*0.45, Color(0.98,0.51,0.48,col.a*0.82), 1.25, true)
-		elif sp.get("is_ember", false):
+		if sp.get("is_ember", false):
 			_feedback.draw_circle(p, float(sp["len"]) * 0.45 * t, col)
 		else:
 			var v: Vector2 = sp["vel"]
@@ -1095,24 +1071,11 @@ func _draw_feedback() -> void:
 				continue
 			_feedback.draw_line(p - dir * float(sp["len"]) * 0.35 * t, p + dir * float(sp["len"]) * t, col, 2.5 * t, true)
 
-	# 暗黑哥特血条
-	if _state == "alive" and _hp < max_hp:
-		var bar_w := 76.0
-		var bar_h := 6.0
-		var bx := -bar_w * 0.5 + _recoil_x * 0.45
-		var by := -dummy_height - 46.0
-		var hp_ratio := clampf(float(_hp) / float(max_hp), 0.0, 1.0)
-		var trail_ratio := clampf(_hp_trail / float(max_hp), 0.0, 1.0)
-		_feedback.draw_rect(Rect2(bx - 2.0, by - 2.0, bar_w + 4.0, bar_h + 4.0), Color(0.03, 0.02, 0.04, 0.85))
-		if trail_ratio > hp_ratio:
-			_feedback.draw_rect(Rect2(bx, by, bar_w * trail_ratio, bar_h), Color(0.88, 0.78, 0.80, 0.82))
-		_feedback.draw_rect(Rect2(bx, by, bar_w * hp_ratio, bar_h), Color(0.80, 0.05, 0.08, 0.96))
-		_feedback.draw_rect(Rect2(bx - 1.5, by - 1.5, bar_w + 3.0, bar_h + 3.0), Color(0.42, 0.24, 0.30, 0.75), false, 1.2)
 	var font := ThemeDB.fallback_font
 	for pop in _damage_pops:
 		var t := 1.0 - float(pop["age"]) / float(pop["life"])
-		var size := 28 if pop["is_heavy"] else 21
-		var col := Color(1.65, 0.16, 0.22, t) if pop["is_heavy"] else Color(0.95, 0.82, 0.84, t)
+		var size := 26 if pop["is_heavy"] else 20
+		var col := Color(1.0, 0.63, 0.51, t) if pop["is_heavy"] else Color(0.98, 0.92, 0.84, t)
 		_feedback.draw_string_outline(font, pop["pos"], pop["text"], HORIZONTAL_ALIGNMENT_CENTER, -1, size, 4, Color(0.045, 0.018, 0.045, t))
 		_feedback.draw_string(font, pop["pos"], pop["text"], HORIZONTAL_ALIGNMENT_CENTER, -1, size, col)
 

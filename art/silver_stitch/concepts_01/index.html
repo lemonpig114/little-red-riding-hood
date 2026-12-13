@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>半个钟头 · 外婆的银绣</title>
+<style>
+*{box-sizing:border-box}
+body{background:#12161e;color:#f3e9d8;margin:auto;padding:42px 4vw 70px;max-width:1410px;font:16px/1.7 "Microsoft YaHei",sans-serif}
+h1,h2,figcaption{font-family:"Songti SC",SimSun,serif}h1{font-size:clamp(28px,4vw,46px);line-height:1.2;margin:10px 0 22px}h2{margin:32px 0 8px}p{color:#c6c8cf;max-width:47em;margin:8px 0 20px}
+small{letter-spacing:3px;color:#d7b080}nav{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:20px}button{background:none;font:inherit;font-size:14px;color:#e1d7c9;border:1px solid #565961;padding:6px 15px;border-radius:3px;cursor:pointer}button[aria-pressed=true]{color:#221d1c;background:#ead8bf;border-color:#ead8bf}button:hover{border-color:#ead8bf}
+#gallery{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}figure{margin:0;min-width:0}figure a{display:grid;place-items:center;background:#1e2430;overflow:hidden;height:var(--size, min(59vh,35vw));min-height:0}
+img{display:block;max-width:100%}figure img{height:100%;width:100%;position:absolute;object-fit:contain}figure a{position:relative}
+figcaption{padding:12px 0 0;font-size:17px}figcaption b{color:#dfbd90;margin-right:.5em;font:13px Georgia}section{border-top:1px solid #40424a;margin-top:34px;display:grid;grid-template-columns:2fr 1fr;gap:4%;align-items:center;padding-top:32px}section h2{margin-top:0}section p{font-size:15px}
+@media(max-width:780px){body{padding-top:24px}#gallery{grid-template-columns:repeat(2,1fr)}figure a{height:var(--size,76vw)}figcaption{font-size:15px}section{display:block}section h2{margin-top:16px}}
+</style>
+<header><small>半个钟头　/　银绣与篱笆　　01</small><h1>外婆的银绣</h1></header>
+<nav aria-label="图片显示大小">
+<button aria-pressed="true" data-h="">并排看</button><button aria-pressed="false" data-h="180px">缩到 180 px</button><button aria-pressed="false" data-h="110px">缩到 110 px</button>
+</nav>
+<div id="gallery">
+<figure><a href="C-star.png"><img src="C-star.png" alt="带红飘带的四芒星与银翼"></a><figcaption><b>01</b>小骑士 · 初稿</figcaption></figure>
+<figure><a href="C2-star-plain.png"><img src="C2-star-plain.png" alt="没有飘带的四芒星与银翼"></a><figcaption><b>01′</b>小骑士 · 无飘带</figcaption></figure>
+<figure><a href="A-silver-loop.png"><img src="A-silver-loop.png" alt="双银线圈与红线结"></a><figcaption><b>02</b>银线结</figcaption></figure>
+<figure><a href="B-lily.png"><img src="B-lily.png" alt="银叶与三朵白铃兰"></a><figcaption><b>03</b>铃兰</figcaption></figure>
+<figure><a href="D-rose.png"><img src="D-rose.png" alt="深色荆棘与红布花"></a><figcaption><b>04</b>荆棘花</figcaption></figure>
+</div>
+<p>按初稿出图顺序排列。点图查看原图。缩小档调整的是整张图的显示高度，用来比较远景轮廓，实际游戏比例待试片确认。</p>
+<section>
+<a href="shadow-linen.png"><img src="shadow-linen.png" alt="日光下，小红帽双手低垂，晾布上的影子先举起了剑"></a>
+<div><small>候选插页　/　影子先动了</small><h2>隔了半拍的骑士</h2>
+<p>童年的院子里，外婆晾过一张白床单。长大以后，小红帽指尖勾住银线的一瞬间，那张床单又在她眼前鼓了起来。</p>
+<p>她的手还垂着，布上的影子已经举起了剑。星星透过一线日光。下一镜，同一颗星在斗篷的红布上亮了一下。</p>
+<p>先看人物与影子的不同姿态，再试按星纹的位置接回现实。影子作为插页备选，银绣离开布面的动作仍须独立看懂。</p></div>
+</section>
+<script>
+const gallery=document.getElementById('gallery'),buttons=document.querySelectorAll('button');
+for(const button of buttons)button.onclick=()=>{for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));gallery.style.setProperty('--size',button.dataset.h)};
+</script>
+</html>
