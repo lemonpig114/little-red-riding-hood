@@ -13,13 +13,16 @@ var close_up := true
 var actor: Node2D
 var label_font := SystemFont.new()
 var animation: AnimationPlayer
-enum Reference { RIG, V2, V1 }
+enum Reference { RIG, V3, V2, V1 }
+var face := ShaderMaterial.new()
+var eyes_closed := false
 var reference := Reference.RIG
 var fists := true
 var detail := 0
 var outer_skirt := true
 var cape_mode := 0
 var fabrics: Array[ShaderMaterial] = []
+var posed_fabrics: Array[ShaderMaterial] = []
 const CAPES := ["双层披风", "短肩披", "无披风"]
 const FABRIC := {
 	"Cloak": 1, "Capelet": 1, "Hood": 1, "Petticoat": 2, "Apron": 2, "Overskirt": 2,
@@ -42,6 +45,10 @@ func _ready() -> void:
 			wind.append(patch.material)
 	ink_material.shader = STUDY
 	ink_material.set_shader_parameter("painting", PAINT)
+	face.shader = preload("res://shaders/red_hood_face.gdshader")
+	face.set_shader_parameter("portrait", preload("res://assets/character/red_riding_hood/头.png"))
+	face.set_shader_parameter("half_lid", preload("res://assets/character/red_riding_hood/眨眼1.png"))
+	face.set_shader_parameter("shut_lid", preload("res://assets/character/red_riding_hood/闭眼脸1.png"))
 	for part: MeshInstance3D in $Studio/Model.find_children("*", "MeshInstance3D", true, false):
 		part.material_override = ink_material
 		part.lod_bias = 128.0
@@ -49,12 +56,18 @@ func _ready() -> void:
 		var material := ink_material.duplicate() as ShaderMaterial
 		material.set_shader_parameter("fabric", id)
 		fabrics.append(material)
+		var posed := material.duplicate() as ShaderMaterial
+		posed.set_shader_parameter("posed", true)
+		posed_fabrics.append(posed)
 	for part: MeshInstance3D in $Studio/V2.find_children("*", "MeshInstance3D", true, false):
 		part.material_override = fabrics[0 if part.name == &"Curls" else FABRIC.get(String(part.name), 0)]
 		part.lod_bias = 128.0
-	for part: MeshInstance3D in $Tailoring/Model.find_children("*", "MeshInstance3D", true, false):
-		part.material_override = fabrics[FABRIC.get(String(part.name), 0)]
-		part.lod_bias = 128.0
+	for model in [$Studio/V3, $Tailoring/Model]:
+		var palette := fabrics if model == $Studio/V3 else posed_fabrics
+		for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			part.material_override = palette[FABRIC.get(String(part.name), 0)]
+			part.lod_bias = 128.0
+	$Tailoring/Model/Face.material_override = face
 	$View.texture = $Tailoring.get_texture()
 	$Original.texture = $Studio.get_texture()
 	get_viewport().size_changed.connect(_place)
@@ -69,7 +82,13 @@ func _process(delta: float) -> void:
 	if running:
 		phase += delta * 2.15
 		ink_material.set_shader_parameter("phase", phase)
+		face.set_shader_parameter("phase", phase)
+		var elapsed := fmod(phase / 2.15, 4.65)
+		var lid := smoothstep(2.72, 2.81, elapsed) * (1.0 - smoothstep(2.86, 2.99, elapsed))
+		face.set_shader_parameter("blink", 1.0 if eyes_closed else lid)
 		for material in fabrics:
+			material.set_shader_parameter("phase", phase)
+		for material in posed_fabrics:
 			material.set_shader_parameter("phase", phase)
 		for fabric in wind:
 			fabric.set_shader_parameter("wind_phase", phase)
@@ -87,9 +106,11 @@ func _layers() -> void:
 	$Original.visible = not actor.visible
 	$Studio/Model.visible = reference == Reference.V1
 	$Studio/V2.visible = reference == Reference.V2
-	$Tailoring/Model/Fists.visible = fists
-	$Tailoring/Model/OpenHands.visible = not fists
-	for model in [$Tailoring/Model, $Studio/V2]:
+	$Studio/V3.visible = reference == Reference.V3
+	for model in [$Tailoring/Model, $Studio/V3]:
+		model.get_node("Fists").visible = fists
+		model.get_node("OpenHands").visible = not fists
+	for model in [$Tailoring/Model, $Studio/V2, $Studio/V3]:
 		model.get_node("Cloak").visible = cape_mode == 0
 		model.get_node("Capelet").visible = cape_mode < 2
 		model.get_node("Overskirt").visible = outer_skirt
@@ -101,6 +122,7 @@ func _turn(degrees: float) -> void:
 	angle = clampf(degrees, -90, 90)
 	$Studio/Model.rotation_degrees.y = angle
 	$Studio/V2.rotation_degrees.y = angle
+	$Studio/V3.rotation_degrees.y = angle
 	$Tailoring/Model.rotation_degrees.y = angle
 	_frame_cameras()
 	_refresh()
@@ -129,8 +151,8 @@ func _place() -> void:
 
 func _frame_cameras() -> void:
 	for camera: Camera3D in [$Studio/Camera3D, $Tailoring/Camera3D]:
-		camera.size = [1.44, .745, .742][detail]
-		var center := Vector3([0., -.077, .07][detail]*sin(deg_to_rad(angle)), [.6225, 1.03, .637][detail], 0)
+		camera.size = [1.44, .449, .745, .742][detail]
+		var center := Vector3([0., .033, -.077, .07][detail]*sin(deg_to_rad(angle)), [.6225, 1.064, 1.03, .637][detail], 0)
 		camera.position = center + Vector3(0, .28, 4)
 		camera.look_at(center)
 
@@ -147,20 +169,25 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_3: _turn(78)
 			KEY_V:
 				if not event.echo:
-					reference = ((reference + 1) % 3) as Reference
+					reference = ((reference + 1) % Reference.size()) as Reference
 					if reference == Reference.RIG:
 						detail = 0
 						_place()
 					_layers()
+			KEY_E:
+				if not event.echo:
+					eyes_closed = not eyes_closed
+					face.set_shader_parameter("blink", 1.0 if eyes_closed else 0.0)
+					_refresh()
 			KEY_H:
 				if not event.echo:
 					fists = not fists
 					_layers()
 			KEY_Z:
 				if not event.echo:
-					detail = (detail + 1) % 3
+					detail = (detail + 1) % 4
 					if reference == Reference.RIG:
-						reference = Reference.V2
+						reference = Reference.V3
 					close_up = true
 					_layers()
 					_place()
@@ -201,8 +228,8 @@ func _draw() -> void:
 	draw_line(Vector2(0,-412), Vector2(0,420), faint, 1.2,true)
 	draw_line(Vector2(-850,-437),Vector2(850,-437),faint,1.4,true)
 	draw_line(Vector2(-850,450),Vector2(850,450),faint,1.4,true)
-	var left: String = ["2D    /    原画骨骼", "V2    /    服装版", "V1    /    三渲二原版"][reference]
-	var right := "V3    /    %s  ·  %s  ·  %s     %d°" % [CAPES[cape_mode], "外裙" if outer_skirt else "衬裙", "握拳" if fists else "松手", roundi(angle)]
+	var left: String = ["2D    /    原画骨骼", "V3    /    旧版", "V2    /    服装版", "V1    /    三渲二原版"][reference]
+	var right := "V4    /    %s  ·  %s  ·  %s     %d°" % [CAPES[cape_mode], "外裙" if outer_skirt else "衬裙", "握拳" if fists else "松手", roundi(angle)]
 	for x in [-407,407]:
 		_text_at(x,-468,left if x < 0 else right,29,red)
 		if detail != 0:
@@ -212,7 +239,7 @@ func _draw() -> void:
 		for j in 16:
 			draw_circle(Vector2.ZERO,160-j*8,Color(0.08,0.045,0.035,.017),true,-1,true)
 		draw_set_transform(Vector2.ZERO)
-	_text_at(0,503,"V  对照   ·   H  手势   ·   Z  特写   ·   C  披风   ·   L  外裙   ·   拖动旋转   ·   1 / 2 / 3  视角   ·   空格  尺寸   ·   B  明暗   ·   P  " + ("暂停" if running else "继续"),21,ink)
+	_text_at(0,503,"V  对照   ·   Z  特写   ·   E  闭眼   ·   H  手势   ·   C  披风   ·   L  外裙   ·   拖动旋转   ·   1 / 2 / 3  视角   ·   空格  尺寸   ·   B  明暗   ·   P  " + ("暂停" if running else "继续"),21,ink)
 
 
 func _capture() -> void:
@@ -220,9 +247,10 @@ func _capture() -> void:
 		await get_tree().process_frame
 	running = false
 	animation.pause()
-	for name in ["comparison","game_scale","front_compare","before_after","side","layers","hair","hands","fists"]:
-		reference = Reference.RIG if name in ["comparison","game_scale"] else Reference.V2
-		detail = 1 if name == "hair" else (2 if name in ["hands","fists"] else 0)
+	for name in ["comparison","game_scale","before_after","side","layers","hair","hands","face","profile","front","blink"]:
+		reference = Reference.RIG if name in ["comparison","game_scale"] else Reference.V3
+		detail = 1 if name in ["face","profile","front","blink"] else (2 if name == "hair" else (3 if name == "hands" else 0))
+		face.set_shader_parameter("blink", 1.0 if name == "blink" else 0.0)
 		fists = name in ["comparison","game_scale","fists"]
 		cape_mode = 2 if name == "layers" else (1 if name == "short" else 0)
 		outer_skirt = name != "layers"
@@ -230,10 +258,10 @@ func _capture() -> void:
 		dark = name == "game_scale"
 		close_up = not dark
 		_place()
-		_turn(0 if name == "front_compare" else (78 if name == "side" else 40))
+		_turn(0 if name == "front" else (78 if name in ["side","profile"] else 40))
 		for pass_index in 4:
 			_refresh()
 			await RenderingServer.frame_post_draw
 		var frame := get_viewport().get_texture().get_image()
-		frame.save_png(ProjectSettings.globalize_path("res://../art/red_hood/v3/study_" + name + ".png"))
+		frame.save_png(ProjectSettings.globalize_path("res://../art/red_hood/v4/study_" + name + ".png"))
 	get_tree().quit()

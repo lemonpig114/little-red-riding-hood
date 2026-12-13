@@ -15,14 +15,20 @@ func _check() -> void:
 	assert(model.find_children("*","MeshInstance3D",true,false).size() == 14)
 	var v2: Node3D = study.get_node("Studio/V2")
 	assert(v2.find_children("*","MeshInstance3D",true,false).size() == 12)
-	var old_face: Array = v2.get_node("Face").mesh.surface_get_arrays(0)
+	var v3: Node3D = study.get_node("Studio/V3")
+	var old_face: Array = v3.get_node("Face").mesh.surface_get_arrays(0)
 	var new_face: Array = model.get_node("Face").mesh.surface_get_arrays(0)
-	assert(old_face == new_face)
+	assert(old_face[Mesh.ARRAY_VERTEX].size() < new_face[Mesh.ARRAY_VERTEX].size())
+	assert(model.get_node("Face").material_override == study.face)
+	assert(study.face.get_shader_parameter("portrait") is Texture2D)
 	for part: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
 		assert(part.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_COLOR)
+		if part.name == &"Face":
+			continue
+		assert(part.material_override.get_shader_parameter("posed") == true)
 		assert(part.material_override.get_shader_parameter("fabric") == study.FABRIC.get(String(part.name), 0))
-	var references := [1, 2, 0]
-	for key in [KEY_V, KEY_C, KEY_L, KEY_C, KEY_C, KEY_L, KEY_V, KEY_V, KEY_H, KEY_Z, KEY_Z, KEY_H, KEY_Z, KEY_V, KEY_V]:
+	var references := [1, 2, 3, 0]
+	for key in [KEY_V, KEY_C, KEY_L, KEY_C, KEY_C, KEY_L, KEY_V, KEY_V, KEY_V, KEY_H, KEY_Z, KEY_E, KEY_E, KEY_Z, KEY_H, KEY_Z, KEY_Z, KEY_V, KEY_V, KEY_V]:
 		var toggle := InputEventKey.new()
 		toggle.keycode = key
 		toggle.pressed = true
@@ -32,8 +38,12 @@ func _check() -> void:
 			assert(study.reference == references.pop_front())
 		assert(study.actor.visible == (study.reference == 0))
 		assert(study.get_node("Original").visible == (study.reference != 0))
-		assert(v2.visible == (study.reference == 1))
-		assert(study.get_node("Studio/Model").visible == (study.reference == 2))
+		assert(v3.visible == (study.reference == 1))
+		assert(v2.visible == (study.reference == 2))
+		assert(study.get_node("Studio/Model").visible == (study.reference == 3))
+		if key == KEY_E:
+			assert(is_equal_approx(study.face.get_shader_parameter("blink"), 1.0 if study.eyes_closed else 0.0))
+		assert(v3.get_node("Fists").visible == study.fists)
 		assert(model.get_node("Fists").visible == study.fists)
 		assert(model.get_node("OpenHands").visible != study.fists)
 		assert(study.get_node("Studio/Camera3D").transform == study.get_node("Tailoring/Camera3D").transform)
@@ -43,6 +53,7 @@ func _check() -> void:
 		assert(model.get_node("Petticoat").visible and model.get_node("Apron").visible)
 	assert(study.cape_mode == 0 and study.outer_skirt and study.reference == 0)
 	assert(study.fists and study.detail == 0)
+	assert(not study.eyes_closed)
 	for key in [KEY_1, KEY_3, KEY_2, KEY_SPACE, KEY_B, KEY_P]:
 		var event := InputEventKey.new()
 		event.keycode = key

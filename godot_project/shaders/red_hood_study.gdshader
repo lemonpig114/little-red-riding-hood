@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled, shadows_disabled;
+#include "red_hood_idle.gdshaderinc"
+uniform bool posed = false;
 uniform sampler2D painting : source_color, filter_linear_mipmap, repeat_disable;
 uniform float phase = 0.0;
 // V1, face and curls use 0. V2 separates red cloth, skirt, leather and bodice.
@@ -8,6 +10,14 @@ varying vec3 local_point;
 
 void vertex() {
 	local_point = VERTEX;
+	if (posed) {
+		VERTEX = idle_posture(VERTEX, phase);
+		if (fabric == 4 || fabric == 6) {
+			float wrist = smoothstep(.45,.58,local_point.y)*(1.-smoothstep(.62,.88,local_point.y));
+			VERTEX.z += wrist*.006*sin(phase-.75+local_point.x*4.);
+			VERTEX.x -= wrist*local_point.x*.015*cos(phase);
+		}
+	}
 	float upper = smoothstep(0.42, 0.95, VERTEX.y);
 	float cloth = smoothstep(0.15, 0.395, -VERTEX.z) * smoothstep(0.27,0.46,VERTEX.y);
 	float wave = sin(phase * 1.69 + VERTEX.z * 10.0 + VERTEX.x * 3.0);
