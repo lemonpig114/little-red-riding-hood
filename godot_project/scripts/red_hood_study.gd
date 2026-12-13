@@ -13,17 +13,22 @@ var close_up := true
 var actor: Node2D
 var label_font := SystemFont.new()
 var animation: AnimationPlayer
-var compare_v1 := false
+enum Reference { RIG, V2, V1 }
+var reference := Reference.RIG
+var fists := true
+var detail := 0
 var outer_skirt := true
 var cape_mode := 0
 var fabrics: Array[ShaderMaterial] = []
 const CAPES := ["双层披风", "短肩披", "无披风"]
 const FABRIC := {
 	"Cloak": 1, "Capelet": 1, "Hood": 1, "Petticoat": 2, "Apron": 2, "Overskirt": 2,
-	"Boots_and_stockings": 3, "Sleeves_and_hands": 4, "Bodice": 4, "Fastenings": 4
+	"Boots_and_stockings": 3, "Sleeves_and_hands": 4, "Bodice": 4, "Fastenings": 4,
+	"Curls": 5, "OpenHands": 6, "Fists": 6
 }
 
 func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	label_font.font_names = PackedStringArray(["Microsoft YaHei UI", "Microsoft YaHei"])
 	# Load the same skeleton, meshes, wind materials and idle clip without combat/HUD logic.
 	actor = rig.instantiate()
@@ -40,16 +45,20 @@ func _ready() -> void:
 	for part: MeshInstance3D in $Studio/Model.find_children("*", "MeshInstance3D", true, false):
 		part.material_override = ink_material
 		part.lod_bias = 128.0
-	for id in 5:
+	for id in 7:
 		var material := ink_material.duplicate() as ShaderMaterial
 		material.set_shader_parameter("fabric", id)
 		fabrics.append(material)
+	for part: MeshInstance3D in $Studio/V2.find_children("*", "MeshInstance3D", true, false):
+		part.material_override = fabrics[0 if part.name == &"Curls" else FABRIC.get(String(part.name), 0)]
+		part.lod_bias = 128.0
 	for part: MeshInstance3D in $Tailoring/Model.find_children("*", "MeshInstance3D", true, false):
 		part.material_override = fabrics[FABRIC.get(String(part.name), 0)]
 		part.lod_bias = 128.0
 	$View.texture = $Tailoring.get_texture()
 	$Original.texture = $Studio.get_texture()
 	get_viewport().size_changed.connect(_place)
+	_layers()
 	_place()
 	_turn(angle)
 	if "--capture-study" in OS.get_cmdline_user_args():
@@ -68,17 +77,22 @@ func _process(delta: float) -> void:
 
 
 func _refresh() -> void:
-	if compare_v1:
+	if reference != Reference.RIG:
 		$Studio.render_target_update_mode = SubViewport.UPDATE_ONCE
 	$Tailoring.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func _layers() -> void:
-	actor.visible = not compare_v1
-	$Original.visible = compare_v1
-	$Tailoring/Model/Cloak.visible = cape_mode == 0
-	$Tailoring/Model/Capelet.visible = cape_mode < 2
-	$Tailoring/Model/Overskirt.visible = outer_skirt
+	actor.visible = reference == Reference.RIG
+	$Original.visible = not actor.visible
+	$Studio/Model.visible = reference == Reference.V1
+	$Studio/V2.visible = reference == Reference.V2
+	$Tailoring/Model/Fists.visible = fists
+	$Tailoring/Model/OpenHands.visible = not fists
+	for model in [$Tailoring/Model, $Studio/V2]:
+		model.get_node("Cloak").visible = cape_mode == 0
+		model.get_node("Capelet").visible = cape_mode < 2
+		model.get_node("Overskirt").visible = outer_skirt
 	_refresh()
 	queue_redraw()
 
@@ -86,7 +100,9 @@ func _layers() -> void:
 func _turn(degrees: float) -> void:
 	angle = clampf(degrees, -90, 90)
 	$Studio/Model.rotation_degrees.y = angle
+	$Studio/V2.rotation_degrees.y = angle
 	$Tailoring/Model.rotation_degrees.y = angle
+	_frame_cameras()
 	_refresh()
 	queue_redraw()
 
@@ -101,9 +117,22 @@ func _place() -> void:
 	var model_factor := factor * 1205.0 / 1245.0
 	$View.scale = Vector2.ONE * model_factor * 1440.0 / 1920.0
 	$View.position = Vector2(407, floor_y - 622.5 * model_factor)
+	if detail != 0:
+		$View.scale = Vector2.ONE * .42
+		$View.position.y = 0
 	$Original.scale = $View.scale
 	$Original.position = Vector2(-407, $View.position.y)
+	_frame_cameras()
+	_refresh()
 	queue_redraw()
+
+
+func _frame_cameras() -> void:
+	for camera: Camera3D in [$Studio/Camera3D, $Tailoring/Camera3D]:
+		camera.size = [1.44, .745, .742][detail]
+		var center := Vector3([0., -.077, .07][detail]*sin(deg_to_rad(angle)), [.6225, 1.03, .637][detail], 0)
+		camera.position = center + Vector3(0, .28, 4)
+		camera.look_at(center)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -118,8 +147,23 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_3: _turn(78)
 			KEY_V:
 				if not event.echo:
-					compare_v1 = not compare_v1
+					reference = ((reference + 1) % 3) as Reference
+					if reference == Reference.RIG:
+						detail = 0
+						_place()
 					_layers()
+			KEY_H:
+				if not event.echo:
+					fists = not fists
+					_layers()
+			KEY_Z:
+				if not event.echo:
+					detail = (detail + 1) % 3
+					if reference == Reference.RIG:
+						reference = Reference.V2
+					close_up = true
+					_layers()
+					_place()
 			KEY_C:
 				if not event.echo:
 					cape_mode = (cape_mode + 1) % CAPES.size()
@@ -137,6 +181,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				dark = not dark
 				queue_redraw()
 			KEY_SPACE:
+				detail = 0
 				close_up = not close_up
 				_place()
 			KEY_ESCAPE: get_tree().quit()
@@ -156,16 +201,18 @@ func _draw() -> void:
 	draw_line(Vector2(0,-412), Vector2(0,420), faint, 1.2,true)
 	draw_line(Vector2(-850,-437),Vector2(850,-437),faint,1.4,true)
 	draw_line(Vector2(-850,450),Vector2(850,450),faint,1.4,true)
-	var left := "V1    /    三渲二原版" if compare_v1 else "2D    /    原画骨骼"
-	var right := "V2    /    %s  ·  %s     %d°" % [CAPES[cape_mode], "外裙" if outer_skirt else "衬裙", roundi(angle)]
+	var left: String = ["2D    /    原画骨骼", "V2    /    服装版", "V1    /    三渲二原版"][reference]
+	var right := "V3    /    %s  ·  %s  ·  %s     %d°" % [CAPES[cape_mode], "外裙" if outer_skirt else "衬裙", "握拳" if fists else "松手", roundi(angle)]
 	for x in [-407,407]:
 		_text_at(x,-468,left if x < 0 else right,29,red)
+		if detail != 0:
+			continue
 		var k := 1.0 if close_up else 0.375
 		draw_set_transform(Vector2(x,410 if close_up else 160),0,Vector2(k,k*.064))
 		for j in 16:
 			draw_circle(Vector2.ZERO,160-j*8,Color(0.08,0.045,0.035,.017),true,-1,true)
 		draw_set_transform(Vector2.ZERO)
-	_text_at(0,503,"V  切换对照    ·    C  披风    ·    L  外裙    ·    拖动旋转    ·    1 / 2 / 3  视角    ·    空格  尺寸    ·    B  明暗    ·    P  " + ("暂停" if running else "继续"),21,ink)
+	_text_at(0,503,"V  对照   ·   H  手势   ·   Z  特写   ·   C  披风   ·   L  外裙   ·   拖动旋转   ·   1 / 2 / 3  视角   ·   空格  尺寸   ·   B  明暗   ·   P  " + ("暂停" if running else "继续"),21,ink)
 
 
 func _capture() -> void:
@@ -173,8 +220,10 @@ func _capture() -> void:
 		await get_tree().process_frame
 	running = false
 	animation.pause()
-	for name in ["comparison","game_scale","front_compare","before_after","side","layers","short"]:
-		compare_v1 = name in ["before_after", "side"]
+	for name in ["comparison","game_scale","front_compare","before_after","side","layers","hair","hands","fists"]:
+		reference = Reference.RIG if name in ["comparison","game_scale"] else Reference.V2
+		detail = 1 if name == "hair" else (2 if name in ["hands","fists"] else 0)
+		fists = name in ["comparison","game_scale","fists"]
 		cape_mode = 2 if name == "layers" else (1 if name == "short" else 0)
 		outer_skirt = name != "layers"
 		_layers()
@@ -182,8 +231,9 @@ func _capture() -> void:
 		close_up = not dark
 		_place()
 		_turn(0 if name == "front_compare" else (78 if name == "side" else 40))
-		await RenderingServer.frame_post_draw
-		await RenderingServer.frame_post_draw
+		for pass_index in 4:
+			_refresh()
+			await RenderingServer.frame_post_draw
 		var frame := get_viewport().get_texture().get_image()
-		frame.save_png(ProjectSettings.globalize_path("res://../art/red_hood/v2/study_" + name + ".png"))
+		frame.save_png(ProjectSettings.globalize_path("res://../art/red_hood/v3/study_" + name + ".png"))
 	get_tree().quit()

@@ -1,10 +1,11 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/red_hood_study.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/character/red_hood_study.glb" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3"]
 [ext_resource type="Shader" path="res://shaders/red_hood_print.gdshader" id="4"]
 [ext_resource type="PackedScene" path="res://assets/character/red_hood_v2.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/character/red_hood_v3.glb" id="6"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ink"]
 shader = ExtResource("4")
@@ -21,6 +22,10 @@ render_target_update_mode = 1
 msaa_3d = 1
 
 [node name="Model" parent="Studio" instance=ExtResource("2")]
+visible = false
+
+[node name="V2" parent="Studio" instance=ExtResource("5")]
+visible = false
 
 [node name="Camera3D" type="Camera3D" parent="Studio"]
 projection = 1
@@ -39,7 +44,7 @@ size = Vector2i(1440, 1920)
 render_target_update_mode = 1
 msaa_3d = 1
 
-[node name="Model" parent="Tailoring" instance=ExtResource("5")]
+[node name="Model" parent="Tailoring" instance=ExtResource("6")]
 
 [node name="Camera3D" type="Camera3D" parent="Tailoring"]
 projection = 1

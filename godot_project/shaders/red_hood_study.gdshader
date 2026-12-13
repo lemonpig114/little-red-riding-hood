@@ -18,6 +18,11 @@ void vertex() {
 		VERTEX.z += flare * .006 * sin(phase * 1.69 + local_point.x * 12.0);
 		VERTEX.x += flare * .004 * cos(phase * 1.69 + local_point.z * 13.0);
 	}
+	if (fabric == 5) {
+		float loose = smoothstep(.09,.23,abs(local_point.x)) * smoothstep(.25,.93,COLOR.b);
+		VERTEX.y += loose * .011 * sin(phase * 1.82 + local_point.z * 19.0 + local_point.y * 14.0);
+		VERTEX.z += loose * .008 * sin(phase * 1.82 + local_point.x * 9.0);
+	}
 }
 
 float hash(vec2 p) {
@@ -54,7 +59,27 @@ void fragment() {
 	} else if (tile == 2.) {
 		tone *= .64;
 	}
-	if (fabric != 0) {
+	if (fabric == 5) {
+		float w = COLOR.g;
+		float t = COLOR.b;
+		float curl = w + .036*sin(t*11. + w*4.);
+		float depth = COLOR.r*1.15;
+		float brush = noise2(vec2(curl*33.,t*4.))-.5;
+		float gloss = 1.-smoothstep(.015,.12,abs(t-.55+.12*w+.04*brush));
+		float streak = 1.-smoothstep(.009,.031,abs(curl-.32));
+		paint = mix(vec3(.43,.33,.30),vec3(.955,.902,.845),smoothstep(.52,1.09,depth));
+		paint += .076*brush + .085*wash + gloss*(.051+brush*.06) + streak*.056;
+		tone = .75 + .115*smoothstep(-.2,.06,key)+.096*smoothstep(.25,.45,key);
+		tone -= .21*smoothstep(.37,.5,abs(w-.5));
+		tone -= .085*smoothstep(.125,.225,abs(local_point.x))*(1.-smoothstep(.57,.86,t));
+		edge *= .72;
+	} else if (fabric == 6) {
+		float shade = smoothstep(.54,1.018,COLOR.r*1.15);
+		paint = mix(vec3(.6,.394,.333),vec3(.987,.89,.842),shade);
+		paint.g -= .036*smoothstep(.62,.9,COLOR.b);
+		tone = .855+.135*smoothstep(-.37,.36,key);
+		edge *= 1.19;
+	} else if (fabric != 0) {
 		// Fold shadows are authored on the pattern, so they move with the cloth.
 		float dye = COLOR.r * 1.15;
 		vec2 grain = p * mat2(vec2(1.1,.53),vec2(-.64,1.0));
