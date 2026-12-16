@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>银绣与篱笆　／　第二稿 · 分镜台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#17191e;color:#f5eddb;font:15px/1.65 "Microsoft YaHei",sans-serif;--accent:#e3ba84}
+main{width:min(1180px,96vw);margin:2.6vh auto}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font:600 24px/1.4 SimSun,serif;letter-spacing:.17em;margin:0}small,.muted{color:#a9a5a1;letter-spacing:.08em;font-size:13px}
+header{margin-bottom:16px}article{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px}
+article.clean{grid-template-columns:1fr;max-width:min(100%,max(710px,calc((100vh - 230px)*1.7778)));margin:auto}article.clean aside{display:none}
+#board{position:relative;cursor:pointer;outline:1px solid #393330;overflow:hidden}
+svg{display:block;width:100%}#cap{pointer-events:none;position:absolute;bottom:4%;text-shadow:1px 1px 4px #17131b;text-align:center;width:100%;font:bold clamp(13px,1.66vw,23px)/1.8 SimSun,serif}
+#cap span{color:#ecc398;font-size:.78em}
+aside{padding:8px 10px}h2{font:600 22px/1.5 SimSun,serif;margin:14px 0}p{color:#cac4b8;margin:10px 0 20px}b{color:var(--accent);font-weight:500}
+button{background:#26272d;color:inherit;border:1px solid #45444a;border-radius:4px;padding:8px 14px;cursor:pointer;font:inherit}
+button:hover,button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}button:disabled{opacity:.3;cursor:default}
+button#next{background:#ecd0a5;color:#2b2123;border-color:#ecd0a5}
+#rail{display:flex;gap:3px;margin:14px 0 16px}#rail button{padding:5px 0;flex:1;min-width:0;border:0;border-top:3px solid #655052;font:13px/1.3 monospace;color:#beb5ac}
+#rail .yard{border-color:#b0996e}#rail .night{border-color:#687896}#rail .now{background:#e3ba84;color:#201d24;border-color:#e3ba84}
+footer{margin-top:15px;border-top:1px solid #35353a;padding:12px 0;color:#a9a5a1;font-size:13px}
+#number{font:16px monospace;letter-spacing:.04em}#cue{position:absolute;bottom:12%;width:100%;text-align:center;font-size:clamp(12px,1.45vw,20px);pointer-events:none}
+#cue span{background:#211e27e6;color:#ffefd1;padding:.44em 1em;border:1px solid #ffefd177;border-radius:4px}
+@media(max-width:890px){article{display:block}aside{padding:0}h2{font-size:19px;margin:0}aside p{margin:4px 0}button{padding:5px 8px;font-size:13px}#rail button{font-size:10px}#rail{margin:8px 0}.muted{font-size:11px}main{margin:10px auto}}
+</style>
+<main>
+<header><div class="row"><h1>银绣与篱笆</h1><small>半个钟头　 /　分镜草案 02</small></div>
+<div class="row"><button id="captions" aria-pressed="true">对白</button><button id="notes" aria-pressed="false">导演批注</button><button id="match">对照两次挥剑</button></div></header>
+<article id="layout" class="clean">
+<section>
+<div id="board"><svg viewBox="0 0 960 540" id="frame" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="day" x2="0" y2="1"><stop stop-color="#95aaa4"/><stop offset=".63" stop-color="#fce5b1"/><stop offset="1" stop-color="#e8aa74"/></linearGradient>
+<linearGradient id="home" x2="0" y2="1"><stop stop-color="#84968a"/><stop offset=".59" stop-color="#ffe7ad"/><stop offset="1" stop-color="#e3b66c"/></linearGradient>
+<linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#263257"/><stop offset=".48" stop-color="#bd7585"/><stop offset=".75" stop-color="#ffc37c"/><stop offset="1" stop-color="#774b68"/></linearGradient>
+<linearGradient id="cloth" x2="1" y2=".18"><stop stop-color="#dfc9a4"/><stop offset=".38" stop-color="#fff3d3"/><stop offset=".62" stop-color="#f1debb"/><stop offset=".82" stop-color="#ffedc5"/><stop offset="1" stop-color="#caa786"/></linearGradient>
+<linearGradient id="red" x2=".5" y2="1"><stop stop-color="#d05543"/><stop offset="1" stop-color="#792c34"/></linearGradient>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".58" numOctaves="2" stitchTiles="stitch"/></filter>
+<g id="star" fill="#fff4c8"><path d="M0 -12 Q1 -1 8 0 Q1 1 0 12 Q-1 1 -8 0 Q-1 -1 0 -12"/></g>
+</defs><g id="draw" stroke-linejoin="round" stroke-linecap="round"></g>
+<rect width="960" height="540" filter="url(#grain)" opacity=".095" style="mix-blend-mode:multiply"/></svg>
+<div id="cap"></div><div id="cue"></div></div>
+<div id="rail"></div>
+<nav><div class="row"><button id="prev">←</button><button id="next">下一格 →</button><button id="play">连看</button><button id="reset">重看</button></div><b id="number"></b></nav>
+</section><aside><small id="where"></small><h2 id="name"></h2><p id="direction"></p><b>这一格看哪里</b><p id="gaze"></p><small id="clock"></small></aside>
+</article>
+<footer>逐格构图稿　·　点画面或用 ← → 翻页，空格连看或暂停。两处交互停下等你，按 D 追上去，按 J 挥剑。H 隐藏对白。笔触、人物比例与动作只用于标记走位，实机仍沿用原画。</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),ink='#241f2b',dark='#41303a',paper='#fff0cf',silver='#e6efe8',skin='#f8cc9f'
+const P=(d,c=ink,s='none',w=1,more='')=>'<path d="'+d+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+w+'" '+more+'/>'
+const L=(d,c,w,more='')=>P(d,'none',c,w,more), G=(x,y,z,s=1,extra='')=>'<g transform="translate('+x+' '+y+') scale('+s+')" '+extra+'>'+z+'</g>'
+const C=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
+const R=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>'
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const star=(x,y,s=1)=>G(x,y,'<use href="#star"/>',s)
+const blade=(x,y,a,s,col=ink)=>G(x,y,P('M-6 4 L-7 -137 L0 -161 L7 -137 L6 4 Z M-32 -1 Q0 -14 32 -1 Q6 0 4 9 L4 29 L0 35 L-4 29 L-4 9 Q-6 0 -32 -1',col,ink,1.5)+(col==ink?'':L('M0 -150 L0 -5','#7990a1',2)+star(0,-4,.84)),s,'style="transform-origin:0 0"').replace('scale('+s+')','rotate('+a+') scale('+s+')')
+function twig(x,y,a,s=1){
+ return '<g transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')">'+L('M0 20 L0 -48 L6 -75 L4 -146 M5 -87 L-16 -114 M4 -119 L18 -137','#684133',7)+'</g>'
+}
+function girl(x,y,s=1,pose='rest',shadow=false){
+ const red=shadow?ink:'url(#red)', white=shadow?ink:paper, face=shadow?ink:skin
+ let arm={raise:[84,-174],cut:[102,-74],reach:[92,-118],hide:[48,-165],stop:[74,-130],touch:[60,-104],run:[-50,-90]}[pose]||[31,-77]
+ const [a,b]=arm
+ return G(x,y,
+ L(pose=='run'?'M-8 -70 L-37 -30 L-65 -25 M16 -63 L49 -50 L39 -4 L54 -4':'M-8 -70 L-13 -6 L-1 -5 M13 -66 L24 -5 L38 -5',ink,15)+
+ P('M-22 -137 Q-21 -98 -66 -59 Q-26 -36 60 -49 L30 -82 L17 -132 Z',ink)+P('M-7 -105 L26 -110 Q39 -70 52 -62 Q22 -47 -6 -58 Z',white)+
+ P(pose=='run'?'M-18 -164 Q-59 -151 -148 -113 Q-128 -113 -119 -102 L-140 -88 Q-91 -102 -40 -77 L8 -143 Z':'M-23 -165 Q-46 -130 -88 -78 L-72 -79 L-87 -61 Q-56 -73 -30 -65 L-11 -85 L10 -149 Z',red,ink,2)+
+ P('M-29 -178 Q-55 -165 -53 -132 L-76 -111 Q-41 -106 -25 -129 L7 -115 L21 -162 Z',white,ink,2)+
+ P('M-22 -202 Q16 -219 35 -180 L42 -171 L34 -168 Q30 -153 14 -155 L-18 -162 Z',face,ink,2)+
+ P('M-29 -188 Q1 -217 38 -185 L15 -190 L19 -179 L4 -185 Q-4 -155 -27 -150 Z',white)+
+ P('M-53 -158 L-42 -187 Q-15 -260 38 -199 L47 -180 Q35 -196 12 -195 Q-17 -176 -18 -154 L27 -142 L20 -132 Q-14 -131 -53 -158 Z',red,ink,2)+
+ (shadow?'':C(27,-174,3,ink)+L('M-36 -195 Q-10 -236 26 -207','#f18b63',3)+C(18,-141,4,'#e6b676'))+
+ L('M2 -128 L'+(a*.46)+' '+(b*.55-48)+' L'+a+' '+b,ink,17)+C(a,b,8,face),s)
+}
+function gran(x,y,s=1,shadow=false,embrace=false){
+ let apron=shadow?ink:'#e0c599',hair=shadow?ink:'#e2d6bf',f=shadow?ink:skin
+ return G(x,y,P('M-44 -206 Q35 -241 54 -135 L82 -9 L-82 -9 L-60 -126 Z',ink)+
+ P('M-32 -150 Q-53 -93 -66 -31 Q-48 -21 31 -34 L2 -142 Z',apron)+
+ C(26,-237,26,hair)+C(-12,-209,47,hair)+P('M-53 -219 Q-68 -198 -76 -193 L-65 -189 Q-57 -167 -27 -171 L-2 -209 Z',f)+
+ P('M-60 -223 Q-47 -252 -4 -236 L22 -198 Q-28 -187 -60 -223',hair)+
+ L('M-64 -202 Q-57 -184 -47 -204 L-24 -211',ink,3)+L('M-60 -182 Q-51 -179 -44 -186',ink,2)+
+ (embrace?L('M-40 -149 Q-76 -130 -135 -118',ink,24):L('M-38 -159 Q-88 -116 -110 -195 M-9 -147 Q65 -85 94 -196',ink,20)+C(-110,-201,11,f)+C(94,-200,11,f)+L('M-118 -208 l-6 -8 M-112 -206 l-5 -14 M-106 -205 l0 -13 M92 -201 l2 -16 M97 -201 l6 -11',f,5)),s)
+}
+const basket=(x,y,s=1)=>G(x,y,L('M-34 -31 C-34 -99 34 -99 34 -31','#634033',6)+P('M-47 -40 L45 -40 L32 0 L-34 0 Z','#915636',ink,3)+L('M-41 -30 H39 M-39 -21 H36 M-35 -12 H35','#d39853',4)+P('M-31 -43 Q-15 -56 23 -42 L-2 -21 Z',paper),s)
+function wolf(x,y,s=1){
+ return G(x,y,P('M-42 -68 Q-112 -38 -146 -68 Q-115 -22 -63 -40 L-78 -7 L-61 -2 L-44 -33 L-34 -55 L12 -51 L26 -1 L44 -2 L37 -11 L35 -65 L57 -98 L37 -133 L32 -105 L8 -136 L7 -108 L-34 -92 L-19 -83 L13 -81 Q-44 -90 -58 -76 Z','#5d5350',ink,3)+P('M-27 -90 L17 -94 L30 -73 L43 -90 L26 -47 L18 -71 Z','#dfcda4')+C(4,-99,3,'#ffdf93'),s)
+}
+function bg(home=false,night=false){
+ let b=R(0,0,960,540,home?'url(#home)':'url(#day)')
+ if(night)b+=R(404,0,556,540,'url(#dusk)')+C(694,110,36,'#ffedba')+C(706,99,34,'#635171')
+ b+=rep(41,i=>G(i*26-20,450,P('M-53 0 L-23 -83 H-36 L-12 -156 H-27 L0 -222 L32 -133 L17 -133 L49 -54 L33 -63 L56 0',night&&i>15?'#4b495d':'#838264'),.61+.48*Math.sin(42*i)**2,'opacity=".52"'))
+ if(night)b+=G(620,426,P('M-52 0 V-155 H-26 V-190 H-35 L0 -275 L35 -190 H26 V-130 H56 V0','#504258')+C(0,-160,15,'#ffd597')+L('M0 -170 V-160 L8 -155',ink,2))
+ b+=P('M0 0 H102 Q48 107 108 371 L228 435 H0 M54 159 Q93 67 321 -18 H211 Q119 11 54 88',home?'#6e523c':dark)
+ b+=rep(13,i=>G(36+i*77,435,P('M-11 0 L-10 -105 L0 -114 L12 -106 L11 0',night&&i>5?'#302637':'#74503c')))
+ b+=L('M0 357 L965 343 M0 401 L955 383',dark,13)
+ b+=rep(53,i=>C(19*i,4+19*Math.sin(i*.35),21+24*Math.sin(i*1.33)**2,home?'#666342':'#39333a'))
+ return b
+}
+const ground=()=>P('M0 434 Q228 428 415 439 L960 428 V540 H0 Z',ink)+rep(129,i=>G(i*7.6,438,P('M-5 3 L-9 -13 L-2 -5 L2 -18 L6 -8 L12 -11 L7 6',ink),.45+Math.sin(122*i)**2))
+function thorn(x,y,angle,s){
+ return '<g transform="translate('+x+' '+y+') rotate('+angle+') scale('+s+')">'+L('M0 0 Q-14 -43 32 -72 T66 -146 Q46 -200 110 -269',dark,16)+
+ P('M3 -40 L-29 -60 L13 -55 M50 -91 L93 -79 L62 -113 M67 -162 L37 -197 L65 -186 M77 -217 L120 -224 L83 -233',dark)+L('M-1 -4 Q-13 -44 33 -72 T67 -144','#aa6852',2)+'</g>'
+}
+function hedge(open=false,split=false){
+ let d=rep(17,i=>thorn(490+i*34,482,i%2?18:-17,1.52+(i%4)*.29))
+ if(!open&&!split)d+=rep(12,i=>thorn(570+i*39,72,155+(i%4)*16,1.53))
+ if(split)return G(0,0,d,1,'clip-path="url(#part)"')
+ if(!open)return d
+ return G(0,0,d,1,'clip-path="url(#part)"')+L('M475 0 Q470 275 372 440 M704 0 Q743 266 845 436',ink,16)
+}
+const clip='<defs><clipPath id="part"><path d="M0 0 H490 Q501 190 333 437 H0 M688 0 Q742 313 820 458 H960 V0"/></clipPath></defs>'
+function sheets(open=false){
+ return L('M0 39 Q563 98 960 34',ink,4)+P(open?'M18 46 Q241 62 470 66 Q471 215 354 394 L9 423 Z':'M18 46 Q241 62 594 66 Q566 230 616 408 L9 423 Z','url(#cloth)')+P(open?'M693 57 L965 38 V397 L817 391 Q722 278 693 57':'M593 65 L965 38 V397 L580 402 Q615 235 593 65','url(#cloth)')+
+ rep(5,i=>L('M'+[50,230,381,754,899][i]+' 49 l3 31','#89614c',8))
+}
+// Reuse the very same hem, opening and finger placement on either side of the memory.
+function hem(state){
+ const old=['new','sew','in','start','small'].includes(state),hook=state==='hook'
+ let b=bg(old)+(old?sheets():'')+R(0,0,960,540,old?'#d39c6330':'#39283e55')
+ b+=P('M-40 115 Q233 123 398 174 Q608 247 785 176 Q731 302 554 406 Q296 534 -10 519','url(#red)',ink,6)
+ b+=L('M-16 153 Q258 146 421 209 Q582 255 739 211 Q646 335 463 410 Q187 485 -4 477','#e0a06d',5,'stroke-dasharray="10 11"')
+ b+=P('M20 376 Q142 197 399 231 Q240 245 161 326 Q299 286 421 309 Q208 288 20 376','#682a35')
+ if(hook)b+=G(941,66,P('M44 -27 Q-97 11 -145 106 Q-170 136 -225 148 Q-184 165 -152 145 Q-42 257 64 234 L24 186 L-77 86 L-34 97 Z M-95 43 L-132 -17 L-117 72',dark,ink,4))
+ // The upper edge is open. The lower seam has two long stitches and one short stitch.
+ b+=P('M384 252 Q471 284 557 256 Q518 326 463 344 Q416 333 384 252','#562732',ink,3)+
+ P('M384 252 Q476 312 557 256 Q534 340 468 355 Q391 345 384 252',old?'#b14a3e':'#983039',ink,3)+
+ L('M399 285 Q404 303 419 316 M430 325 Q448 339 468 340 M483 339 L494 333 M509 323 Q532 303 540 282',silver,5)
+ if(!old)b+=L('M307 412 l31 -23 l41 12 l29 -17 M319 412 l2 13 m14 -25 l3 12 m12 -8 l2 12','#e3b387',4)
+ if(state==='in'||state==='out'||state==='start')b+=G(0,0,blade(474,state==='start'?100:207,174,1.12,ink),1,'clip-path="url(#pocket)" opacity=".86"')
+ if(state==='new')b+=G(193,235,twig(0,0,87,2.95))
+ if(state==='sew')b+=L('M472 342 Q588 399 645 276 Q543 185 529 313',silver,3)+L('M515 332 L615 220','#faf4ca',6)
+ if(state==='now'||state==='hook'||state==='out')b+=star(418,314,.98)
+ if(!hook&&state!=='new'&&state!=='start')b+=G(state==='sew'?608:544,state==='sew'?211:265,
+ P('M-4 -10 Q-31 6 -51 4 Q-87 2 -75 -15 L-15 -48 Q14 -85 77 -101 L188 -192 L290 -102 L172 -44 Q116 19 66 46 L-7 55 Q-32 54 -26 39 L40 17 L91 -30 L30 -7 Z',skin,ink,4)+
+ L('M36 25 L88 -1 M49 38 L95 13','#a96253',3)+P('M97 -121 L165 -178 L290 -122 L205 -53 Z',old?'#67756a':paper,ink,3),
+ state==='small'?.78:1)
+ return b
+}
+const pocketClip='<defs><clipPath id="pocket"><path d="M0 0 H960 V232 L557 256 Q476 312 384 252 H0Z"/></clipPath></defs>'
+function panel(i){
+ if(i===1.5)return bg()+hedge()+girl(289,435,1.13,'run')+basket(221,375,.78)+thorn(528,447,-46,.68)+ground()
+ if(i===4.5)return pocketClip+hem('now')+P('M950 -10 H701 Q784 154 640 540 H970 Z','url(#cloth)')
+ if(i===9.5)return bg(true)+sheets(true)+G(411,435,gran(40,0,1.05,false,true)+girl(-42,0,.84,'reach')+L('M69 -150 Q43 -94 -58 -124',ink,26)+C(-59,-124,11,skin))+twig(529,433,88,.94)+ground()
+ if(i===12.5)return pocketClip+hem('start')
+ if(i===13.5)return pocketClip+hem('small')
+ const road=i<=3||i>=15, lifted=i===7||i===8||i===9||i===17||i===18
+ const figure=(i===7||i===8)?'raise':i===9?'cut':'rest'
+ if([4,11,12,13,14].includes(i))return pocketClip+hem(({4:'hook',11:'sew',12:'new',13:'in',14:'out'})[i])
+ if(i===3)return bg()+hedge()+G(406,521,girl(0,0,1,'reach'),1.9,'')+
+ P('M347 233 Q513 296 633 325 L531 369 Q440 356 314 332','url(#red)',ink,4)+
+ L('M372 326 L535 352 L617 331',silver,4,'stroke-dasharray="6 9"')+
+ P('M774 148 Q675 153 643 289 Q636 322 603 328 Q656 344 694 258 L743 258 L704 237 L772 192',dark,ink,4)+
+ star(605,331)+basket(181,479,1.44)
+ if(road){
+ const beyond=i>=20
+ let b=clip+bg(false,beyond)
+ if(i>=15&&!beyond)b+=P('M75 124 L549 98 L560 409 L68 420 Z','#e4bf85')+rep(9,j=>L('M'+(80+52*j)+' 121 l8 289','#b38b6f',2))
+ b+=hedge(beyond,i===1)
+ if(i===0)b+=girl(195,431,1.1,'hide')+wolf(423,428,1.14)+basket(164,383,.8)
+ if(i===1)b+=girl(231,432,1.13,'run')+basket(166,374,.78)+G(545,239,P('M205 -19 Q73 130 -58 32 Q37 75 161 -69 Z','#5d5350',ink,3))+thorn(741,287,126,.87)+thorn(755,305,151,.97)+thorn(652,215,166,.86)+thorn(708,375,-8,.9)
+ if(i===2)b+=girl(333,434,1.15,'stop')+basket(206,436)+thorn(528,447,-46,.68)+L('M420 293 Q455 271 491 302 M436 323 Q457 311 469 324',paper,4)
+ if(i>=15){
+ let arm=i===16?'reach':lifted?'raise':i===19||i===20?'cut':'rest'
+ if(i<20)b+=G(0,0,girl(369,410,1,arm,true)+(i>=16&&i<=18?blade(i===16?461:453,i===16?292:236,i===16?7:31,.84):''),1,'opacity=".65"')
+ b+=girl(i===21?537:249,435,1.13,arm)+basket(124,434,.91)
+ if(i===17)b+=L('M208 323 Q298 324 344 238 Q365 206 418 156',silver,3)+star(344,238)
+ if(i===18)b+=blade(352,227,37,1.04,silver)+star(447,100)
+ if(i===19||i===20)b+=blade(376,352,99,1.21,silver)+(i===19?L('M440 124 Q638 175 570 384',paper,6)+star(529,363,1.9):'')
+ if(i===19)b+=L('M511 344 L563 361 L577 332 M521 362 L613 419',paper,3)
+ if(i===21)b+=star(149,378)+rep(18,j=>C(516+(j*131%444),273+Math.sin(j*7)*126,2.5,'#ffdd8d'))
+ }
+ return b+ground()
+ }
+ let b=bg(true)
+ if(i===9||i===10)b+=gran(592,438,1.13)
+ b+=sheets(i===9||i===10)
+ if(i<=8)b+=G(0,0,gran(784,403,1.15,true),1,'opacity=".55"')
+ if(i===6)b+=P('M594 105 Q556 153 594 224 Q617 188 594 105',dark)+C(590,165,10,skin)+C(585,163,4,ink)
+ if(i<=8)b+=G(0,0,girl(410,416,1,figure,true)+(i===7?twig(495,242,36,1):i===8?blade(503,230,37,1):twig(441,339,105,.95)),1,'opacity=".72"')
+ if(i===10)b+=G(0,0,girl(315,436,.87,'touch')+twig(367,345,70,.78))
+ else b+=girl(i===9?249:181,434,.88,figure)+twig(i===9?339:lifted?255:208,i===9?369:lifted?282:366,i===9?99:lifted?37:105,.85)
+ return b+ground()
+}
+const original=[
+// seconds, caption, heading, blocking, focus
+[5,'小红帽　我可没告诉你，外婆住哪儿。','话还没说出口','同框。她捂住嘴。狼本来已经往前走，又回了头。实机接在第一次倒走之后。','她的手。完整游戏若有前一趟的铺垫，可以只保留捂嘴。'],
+[5,'狼　三棵大橡树底下。我记得。','跟上它','先露出篱笆的缺口。尾巴刚抽走，枝条像松手的弓一样弹回去。保持侧面，交还移动。','它能过去的路。先让玩家看见路，再封住它。'],
+[3.6,'','她试了一次','玩家靠近时小红帽放稳篮子，侧身钻过去。枝条被拨开一掌宽，马上压回。她只得后退。','手和缺口。两个动作都要发生在同一根枝条上。'],
+[2.8,'','她退了，衣角没退','刚才被顶开的横刺夹住了翻到身前的衣角。她退半步，布绷紧，肩膀才被拽回去。','刺尖停在原处。别把人物和刺一起向后移。'],
+[3.5,'小红帽　……还在呀。','旧口袋','顺她的手推近，保留右侧的刺、远处的篱笆和左边的红布。她解下衣角，看见里面歪歪的三针。','手抚过口袋。外婆在下一格的求救先出现半拍。'],
+[3.6,'外婆　哎呀，谁来救救我呀？','床单里面有人','风起。院里的两幅白床单紧贴在一起。一个盘着发髻的人隔着布冲孩子招手。','先让眼睛认出外婆抬起的手。童年用更矮的身量与两条辫子。'],
+[3.1,'外婆　荆棘都长到窗台上啦。','同一堵墙','孩子回头张望。院子里只有她。外婆故意把布撑开一小条缝，偷看，又合上。','白布中缝正对现实中狼经过的位置。'],
+[2.3,'小红帽　我来！','举起树枝','她认认真真把一根分叉的树枝举到头顶。手和影子先一起动。','第一次举起。给观众一拍看清树枝末端的分叉。'],
+[2.8,'','只有影子变了','孩子手里仍是树枝。布上的分叉合到一起，长出小小的星形护手。她偷偷看了一眼。','让两种形状留在同一个画面里。'],
+[4.3,'外婆　谢谢你，小骑士。','第一次救到她','一挥。外婆用两只手从中间揭开床单，弯下腰把她接进怀里。保留两只抓布的手。','是外婆配合她的游戏。这个构图留给第 26 格。'],
+[4.4,'小红帽　可是……我的裙子没有口袋呀。','天快黑了，收剑吧','外婆要她收好剑，孩子拿树枝比了比，认真地摸自己裙子两侧。','她在发愁。别急着接话。'],
+[3.4,'外婆　来，伸一根手指给我。','一块碎布','外婆坐在后院台阶上。她折起一小块衬布，比着孩子的指头缝三针，歪了最后一针。','保持手和红布的位置。镜头不离开后院。'],
+[3.1,'小红帽　这么小，连树枝都放不下。','试一试','孩子试着把树枝横放在口袋上，超出好大一截。外婆把衣角贴在白床单上。','先让观众觉得这个口袋太小了。'],
+[4.4,'外婆　那，试试它的影子。','收进去','先在床单上找到剑影。外婆托起口袋。孩子慢慢放下树枝，影子从尖端一点点没入袋口，只剩剑柄。','这个动作必须看全。最后用小手压一下袋口。'],
+[3.1,'','同一针','同一个构图。指头大了，衬里磨破了，旧补丁多了一块。手离开时，一小截影子从同一针旁探出来。','按下和松开跨了好多年。镜头稍退，右侧再露出刚才的刺。'],
+[3.2,'','这回没有人替她拉开','回到篱笆。镜头留在当初外婆站的位置。只有风，她等了一下。','短暂的空缺。保留日色，黄昏尚不可见。'],
+[2.8,'','影子记得','她把指头伸进口袋。浅色木板上，影子已经攥住了剑柄。她自己的手还是空的。','影子先于实物。别用光效遮挡二者。'],
+[2.9,'小红帽　外婆。','轮到她了','她抬起空手，银线跟着走。木板上的影子和童年的姿势一致。','她认出了小时候的游戏。'],
+[3.3,'小红帽　我来。','等玩家','银线沿剑影凝实，手腕被重量压了一下，重新举稳。镜头恢复游戏距离。等新按下的攻击键，时间不限。','先退去字幕，再显示按键。不要自动挥下。'],
+[.8,'','同一个动作','用原版第一段普通挥剑，击中时先让被碰到的一根枝条断开。','断口与挥砍同帧。'],
+[4.8,'','第二次','从中间向两边分开，和白床单一样的速度。相同的位置空着，只有黄昏和一条通往远处的路。','不插对白。让人有时间找一找外婆。'],
+[5,'','穿过去','交还行走。篮子还在白花旁。她踏出日光后再接旧版的片尾旁白。','最后留下白天和黄昏同框。']
+]
+const add={
+ 1:[1.8,'','路封上了','狼刚才消失的地方完全封住。先留在大景中让玩家自己追，落地靠近缺口才触发下一格。','玩家先走到墙前。'],
+ 4:[1.6,'','摸到那三针','她的手停在那块补布上。风把白床单拍过来，露出院子。','现实里没有晾衣绳。白布属于下一镜。'],
+ 9:[2.5,'外婆　天黑了，收剑吧。','接住她','外婆弯下腰，树枝落在脚边。她拍拍孩子的肩膀，指了指地上。','手臂抱住小红帽，和后半段的空镜呼应。'],
+ 12:[2.5,'外婆　那，试试它的影子。','把口袋举到影子下面','衣角贴在床单上。衣角在前，床单在后，树枝还在小红帽手里。','剑尖先碰到袋口。'],
+ 13:[1.9,'','只剩下三针','外婆握着孩子的手，在袋口轻轻一按。镜头停好，不要移动。','先让影子完全消失。']
+}
+original[13][1]='';original[13][0]=2.6
+const keys=original.flatMap((s,k)=>add[k]?[k,k+.5]:[k])
+const shots=keys.map(k=>original[k]||add[Math.floor(k)])
+let i=0,auto=false,timer=0,caps=true,notes=false
+$('rail').innerHTML=shots.map((_,j)=>'<button class="'+(keys[j]<5?'':keys[j]<14?'yard':'night')+'" onclick="jump('+j+')">'+String(j+1).padStart(2,'0')+'</button>').join('')
+function paint(){
+ const [t,cap,name,dir,gaze]=shots[i]
+ const k=keys[i]
+ $('draw').innerHTML=panel(k)
+ $('cap').innerHTML=caps&&cap?'<span>'+cap.split('　')[0]+'　</span>'+cap.split('　')[1]:''
+ $('cue').innerHTML=[1.5,18].includes(k)?'<span>'+(k===1.5?'D　追上去':'J　挥剑')+'</span>':''
+ $('number').textContent=String(i+1).padStart(2,'0')+' / '+shots.length
+ $('name').textContent=name
+ $('direction').textContent=dir
+ $('gaze').textContent=gaze
+ $('clock').textContent='建议停留 '+t+' 秒'+([1.5,18].includes(k)?'　另等玩家输入':'')
+ $('where').textContent=k<5?'篱笆　／　日':k<14?'外婆的后院　／　多年前':k<20?'篱笆　／　日':'另一边　／　黄昏'
+ $('play').textContent=auto?'暂停':'连看'
+ $('prev').disabled=i===0
+ $('next').textContent=k===21?'回到开头':k===1.5?'追上去 D':k===18?'挥剑 J':'下一格 →'
+ ;[...$('rail').children].forEach((b,j)=>b.classList.toggle('now',i===j))
+ $('layout').classList.toggle('clean',!notes)
+ $('captions').setAttribute('aria-pressed',caps)
+ $('notes').setAttribute('aria-pressed',notes)
+}
+function show(n){
+ clearTimeout(timer);i=Math.max(0,n%shots.length);paint()
+ if(auto&&keys[i]!==1.5&&keys[i]!==18)timer=setTimeout(()=>{if(keys[i]===21){auto=false;paint()}else show(i+1)},1000*shots[i][0])
+}
+function jump(n){auto=false;show(n)}
+$('board').onclick=$('next').onclick=()=>show(i+1)
+$('prev').onclick=()=>jump(i-1)
+$('play').onclick=()=>{auto=!auto;show(keys[i]===21&&auto?0:i)}
+$('reset').onclick=()=>jump(0)
+$('captions').onclick=()=>{caps=!caps;paint()}
+$('notes').onclick=()=>{notes=!notes;paint()}
+$('match').onclick=()=>jump(keys.indexOf(keys[i]===9?20:9))
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
+ switch(e.code){case 'ArrowRight':show(i+1);break;case 'ArrowLeft':jump(i-1);break;case 'Space':e.preventDefault();$('play').click();break;case 'KeyD':if(keys[i]===1.5)show(i+1);break;case 'KeyJ':if(keys[i]===18)show(i+1);break;case 'KeyH':$('captions').click();break}
+})
+show(parseInt(location.hash.slice(1),10)||0)
+</script>
+</html>

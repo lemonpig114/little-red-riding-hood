@@ -823,21 +823,31 @@ func _collect_wind_materials(node: Node) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var ui_mouse_block := _is_mouse_over_interactive_ui() and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	_drive_step(delta, Input.get_axis("move_left", "move_right"),
+		Input.is_action_just_pressed("jump"), Input.is_action_just_released("jump"),
+		Input.is_action_just_pressed("dash"), Input.is_action_just_pressed("attack"),
+		Input.is_action_pressed("attack"), ui_mouse_block)
+
+
+# A director can supply the input for one physics tick without replacing locomotion,
+# collision, cloth, animation or combat, or modifying the global Input singleton.
+func _drive_step(delta: float, dir: float, jump_start: bool, jump_release: bool,
+		dash_start: bool, attack_start: bool, attack_held: bool, ui_mouse_block := false) -> void:
 	var dt := minf(delta, 0.05)
 
 	# 预输入缓冲始终接收（即使在顿帧中按攻击/跳跃也绝不吞键！）
-	if Input.is_action_just_pressed("jump"):
+	if jump_start:
 		_jump_buffer_timer = jump_buffer_time
 	else:
 		_jump_buffer_timer = maxf(_jump_buffer_timer - dt, 0.0)
 
-	var ui_mouse_block := _is_mouse_over_interactive_ui() and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-	if Input.is_action_just_pressed("attack") and not ui_mouse_block:
+	if attack_start and not ui_mouse_block:
 		_attack_buffer_timer = attack_buffer_time
 	else:
 		_attack_buffer_timer = maxf(_attack_buffer_timer - dt, 0.0)
 
-	if Input.is_action_just_pressed("dash"):
+	if dash_start:
 		_dash_buffer_timer = dash_buffer_time
 	else:
 		_dash_buffer_timer = maxf(_dash_buffer_timer - dt, 0.0)
@@ -850,12 +860,11 @@ func _physics_process(delta: float) -> void:
 	var on_floor_before := is_on_floor()
 	if on_floor_before:
 		_air_dash_available = true
-	var dir := Input.get_axis("move_left", "move_right")
 	_dash_attack_window = maxf(_dash_attack_window - dt, 0.0)
 
 	# 《空洞骑士》剑技式无延迟蓄力：按下立刻出轻挥，按住不放则缓缓抬剑聚能，举至头顶满蓄松手释放重斩！
 	var release_charged := false
-	if Input.is_action_pressed("attack") and not ui_mouse_block:
+	if attack_held and not ui_mouse_block:
 		_attack_hold_time += dt
 		var charge_pose_ready := (not hk_sword_mode) or ((not _is_attacking) and _charge_pose_blend >= 0.88)
 		if not _charge_ready and _attack_hold_time >= CHARGE_READY_TIME and charge_pose_ready:
@@ -865,7 +874,7 @@ func _physics_process(delta: float) -> void:
 			_play_sfx("charge_ready", -5.5, 0.03)
 	else:
 		# 蓄满后按持续按键状态结算松手，顿帧和物理帧之间也能收到释放。
-		release_charged = _charge_ready and not _is_dashing and not Input.is_action_pressed("attack")
+		release_charged = _charge_ready and not _is_dashing and not attack_held
 		_attack_hold_time = 0.0
 		_charge_ready = false
 
@@ -991,7 +1000,7 @@ func _physics_process(delta: float) -> void:
 			_spawn_ground_dust("jump", 0.75)
 			_play_sfx("jump", -8.0, 0.08)
 
-	if Input.is_action_just_released("jump") and velocity.y < 0.0:
+	if jump_release and velocity.y < 0.0:
 		velocity.y *= 0.36
 
 	# 左右移动（零溜冰感反向急刹 + 命中微反冲 + 轻挥 100% 保持自由走位）

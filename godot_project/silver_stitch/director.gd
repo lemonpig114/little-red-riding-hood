@@ -9,10 +9,10 @@ const SWISH=preload("res://assets/audio/candidates/whoosh/10_silk_arc.wav")
 const CHIME=preload("res://assets/silver_stitch/stitch.wav")
 const BELL=preload("res://assets/silver_stitch/evening.wav")
 const WIND=preload("res://assets/silver_stitch/wind.wav")
-var garden=Garden.new()
+var garden
 var cam=Camera3D.new()
 var hood=Hood.new()
-var insert=Insert.new()
+var insert
 var dust=Air.new()
 var layers=Node2D.new()
 var hint=Label.new()
@@ -33,6 +33,8 @@ var closing:=false
 const STILLS=[.21,.91,1.39,2.95,3.47,3.72,4.18,5.06,7.46]
 
 func _ready()->void:
+	if garden==null:garden=Garden.new()
+	if insert==null:insert=Insert.new()
 	var args=OS.get_cmdline_user_args()
 	brief=args.has("brief") or args.has("stills")
 	auto_play=args.has("movie") or args.has("stills")
@@ -47,13 +49,14 @@ func _ready()->void:
 	get_viewport().msaa_3d=Viewport.MSAA_2X
 	add_child(hood)
 	var basket=Sprite3D.new()
+	basket.name="Basket"
 	basket.texture=preload("res://assets/silver_stitch/basket.png")
 	basket.position=Vector3(-2.48,.217,.32)
 	basket.pixel_size=.00037
 	basket.shaded=false
 	basket.modulate=Color(.91,.84,.77)
 	add_child(basket)
-	shadow(-2.48,.28,.34)
+	shadow(-2.48,.28,.34).name="BasketShadow"
 	shade=shadow(x,.03,.49)
 	var ui=CanvasLayer.new()
 	add_child(ui)

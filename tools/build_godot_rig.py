@@ -375,109 +375,123 @@ def build_animations(sk: str):
     anims.append(make_anim_block("Animation_reset", "RESET", 0.001, 0, [0.0], [rest_frame()], interp=1))
 
     # ------------------------------------------------------------------
-    # 1. IDLE（双脚 100% 稳踩地面不漂浮！呼吸在胸腔/肩/手肘/头部带微弱延迟）
+    # 辅助：周期 C1 三次 Hermite 样条采样（消除循环首尾重复关键帧导致的切线顿挫）
     # ------------------------------------------------------------------
-    idle_times = [0.0, 0.7, 1.4, 2.1, 2.8]
-    idle_frames = [
-        # t=0.0 呼气末
-        rest_frame(
-            torso_pos=(0.0, -125.0), torso_rot=0.004, head_rot=-0.004,
-            arm1u_rot=-0.015, arm1l_rot=-0.025, hand1_rot=0.01,
-            arm2u_rot=0.015,  arm2l_rot=-0.020, hand2_rot=-0.01,
-            cloak_f_rot=0.0,
-        ),
-        # t=0.7 吸气中段
-        rest_frame(
-            torso_pos=(0.0, -128.5), torso_rot=-0.014, head_rot=0.010,
-            arm1u_rot=0.012,  arm1l_rot=-0.045, hand1_rot=-0.015,
-            arm2u_rot=-0.014, arm2l_rot=-0.040, hand2_rot=0.015,
-            cloak_f_rot=0.012,
-        ),
-        # t=1.4 吸气顶点（胸口柔和微抬 6px，头略微回正，手肘轻舒）
-        rest_frame(
-            torso_pos=(0.0, -131.0), torso_rot=-0.022, head_rot=0.024,
-            arm1u_rot=0.032,  arm1l_rot=-0.055, hand1_rot=-0.025,
-            arm2u_rot=-0.030, arm2l_rot=-0.048, hand2_rot=0.025,
-            cloak_f_rot=0.020,
-        ),
-        # t=2.1 呼气回落（头部与手臂滞后半拍柔和回落）
-        rest_frame(
-            torso_pos=(0.0, -127.0), torso_rot=-0.006, head_rot=0.014,
-            arm1u_rot=0.008,  arm1l_rot=-0.035, hand1_rot=0.005,
-            arm2u_rot=-0.006, arm2l_rot=-0.028, hand2_rot=-0.005,
-            cloak_f_rot=0.008,
-        ),
-        # t=2.8 闭环
-        rest_frame(
-            torso_pos=(0.0, -125.0), torso_rot=0.004, head_rot=-0.004,
-            arm1u_rot=-0.015, arm1l_rot=-0.025, hand1_rot=0.01,
-            arm2u_rot=0.015,  arm2l_rot=-0.020, hand2_rot=-0.01,
-            cloak_f_rot=0.0,
-        ),
-    ]
-    anims.append(make_anim_block("Animation_idle", "idle", 2.8, 1, idle_times, idle_frames))
+    def eval_periodic(arr: list, u: float) -> float:
+        n = len(arr)
+        x = (u % 1.0) * n
+        i = int(math.floor(x)) % n
+        t = x - math.floor(x)
+        p0 = arr[(i - 1) % n]
+        p1 = arr[i]
+        p2 = arr[(i + 1) % n]
+        p3 = arr[(i + 2) % n]
+        m1 = 0.5 * (p2 - p0)
+        m2 = 0.5 * (p3 - p1)
+        t2 = t * t
+        t3 = t2 * t
+        return (2.0 * t3 - 3.0 * t2 + 1.0) * p1 + (t3 - 2.0 * t2 + t) * m1 + (-2.0 * t3 + 3.0 * t2) * p2 + (t3 - t2) * m2
 
     # ------------------------------------------------------------------
-    # 2. RUN（高冲劲剑客疾驰奔跑：明显前倾、大步幅弹性推进、持剑手顺风后掠、副手有力前摆！）
-    # 周期 0.48s -> 节奏明快利落，彻底告别慢跑感！
+    # 1. IDLE（双脚 100% 稳踩地面不漂浮！胸腔 -> 肩大臂 -> 头部 -> 前臂指尖 逐级错相柔和呼吸）
     # ------------------------------------------------------------------
-    leg_cycle = [
-        (-0.56, 0.18, -0.18),  # 0 Contact: 前脚大步跨前轻触地
-        (-0.22, 0.40,  0.00),  # 1 Down:    前掌踩实屈膝蓄力吸震
-        ( 0.18, 0.30,  0.00),  # 2 Mid:     有力蹬地推进
-        ( 0.56, 0.42,  0.46),  # 3 PushOff: 后腿大幅蹬伸发力离地
-        ( 0.52, 0.96,  0.66),  # 4 LiftBack:后小腿干脆折起高抬
-        ( 0.08, 1.08,  0.50),  # 5 Pass:    高速折叠掠过身体下方
-        (-0.38, 0.68,  0.16),  # 6 Forward: 大腿有力前摆展开
-        (-0.62, 0.26, -0.10),  # 7 Reach:   前伸冲刺准备落步
-    ]
+    idle_n = 16
+    idle_len = 2.8
+    idle_times = [round(k * (idle_len / idle_n), 4) for k in range(idle_n)]
+    idle_frames = []
+    for k in range(idle_n):
+        phi = 2.0 * math.pi * (k / idle_n)
+        # 吸气在 u=0.5 达顶峰 (-cos(phi) = +1)，各级关节带真实生物力学相位滞后（Overlapping Action）
+        breath = 0.5 * (1.0 - math.cos(phi))
+        b_torso = 0.5 * (1.0 - math.cos(phi - 0.24))
+        b_shldr = 0.5 * (1.0 - math.cos(phi - 0.44))
+        b_head  = 0.5 * (1.0 - math.cos(phi - 0.66))
+        b_wrist = 0.5 * (1.0 - math.cos(phi - 0.96))
+        idle_frames.append(rest_frame(
+            torso_pos=(0.0, round(-125.0 - 6.0 * breath, 2)),
+            torso_rot=round(0.004 - 0.026 * b_torso, 4),
+            head_rot=round(-0.004 + 0.028 * b_head, 4),
+            arm1u_rot=round(-0.015 + 0.046 * b_shldr, 4),
+            arm1l_rot=round(-0.025 - 0.030 * b_wrist, 4),
+            hand1_rot=round(0.010 - 0.034 * b_wrist, 4),
+            arm2u_rot=round(0.015 - 0.044 * b_shldr, 4),
+            arm2l_rot=round(-0.020 - 0.028 * b_wrist, 4),
+            hand2_rot=round(-0.010 + 0.032 * b_wrist, 4),
+        ))
+    anims.append(make_anim_block("Animation_idle", "idle", idle_len, 1, idle_times, idle_frames))
 
-    # 空手疾跑双臂自然反相有力摆臂（平时无剑，彻底摆脱持械跑动的拘谨！）
-    arm_sprint = [
-        ( 0.50, -0.48, -0.16),
-        ( 0.28, -0.66, -0.08),
-        (-0.04, -0.88,  0.02),
-        (-0.34, -1.12,  0.10),
-        (-0.46, -1.18,  0.14),
-        (-0.24, -1.04,  0.08),
-        ( 0.08, -0.82,  0.00),
-        ( 0.38, -0.58, -0.12),
-    ]
+    # ------------------------------------------------------------------
+    # 2. RUN（16 采样 FK 精确接地短跑生物力学步态：
+    #    触地 -> 屈膝吸震重心最低 -> 伸膝推进 -> 脚踝爆发蹬伸腾空顶点，零入地、零刮地、手肘手腕错相鞭摆！）
+    # ------------------------------------------------------------------
+    ctrl_thigh = [-0.45, -0.18,  0.14,  0.50,  0.48,  0.02, -0.44, -0.55]
+    ctrl_knee  = [ 0.36,  0.64,  0.34,  0.16,  0.96,  1.18,  0.86,  0.48]
+    ctrl_foot  = [-0.20,  0.00,  0.06,  0.50,  0.66,  0.44,  0.12, -0.12]
 
-    hip_y_offsets = [12.0, 26.0, -4.0, -22.0, 12.0, 26.0, -4.0, -22.0]
-    # 明显向前的疾跑压身前倾（总倾角 ~22°），视觉冲刺感立竿见影！
-    hip_pitch   = [0.072, 0.094, 0.078, 0.064, 0.072, 0.094, 0.078, 0.064]
-    torso_pitch = [0.275, 0.315, 0.285, 0.255, 0.275, 0.315, 0.285, 0.255]
-    head_pitch  = [-0.285, -0.325, -0.295, -0.265, -0.285, -0.325, -0.295, -0.265]
-    skirt_sway  = [0.18, 0.24, 0.20, 0.30, 0.18, 0.24, 0.20, 0.30]
+    ctrl_arm_u = [ 0.48,  0.24, -0.06, -0.36, -0.46, -0.22,  0.10,  0.38]
+    ctrl_arm_l = [-0.50, -0.68, -0.90, -1.12, -1.16, -1.02, -0.80, -0.58]
+    ctrl_wrist = [-0.15, -0.07,  0.03,  0.11,  0.14,  0.08, -0.01, -0.11]
 
+    run_n = 16
     run_len = 0.48
-    run_times = [round(i * (run_len / 8.0), 4) for i in range(9)]
-    run_frames = []
-    base_run_hip_y = REST_HIP_POS[1] + 22.0
-    for idx in range(9):
-        i = idx % 8
-        j = (i + 4) % 8
+    run_times = [round(k * (run_len / run_n), 4) for k in range(run_n)]
+    g1_plane, g2_plane = 37.0, 22.5
 
-        h_rot = hip_pitch[i]
-        t_rot = torso_pitch[i]
+    raw_run_hy = []
+    run_sample_cache = []
+    for k in range(run_n):
+        u1 = k / run_n
+        u2 = (u1 + 0.5) % 1.0
+        phi2 = 2.0 * math.pi * (2.0 * u1)
+
+        th1 = eval_periodic(ctrl_thigh, u1)
+        kn1 = max(0.08, eval_periodic(ctrl_knee, u1))
+        fw1 = eval_periodic(ctrl_foot, u1)
+        th2 = eval_periodic(ctrl_thigh, u2)
+        kn2 = max(0.08, eval_periodic(ctrl_knee, u2))
+        fw2 = eval_periodic(ctrl_foot, u2)
+
+        h_rot = round(0.076 + 0.016 * math.sin(phi2), 4)
+        t_rot = round(0.278 + 0.026 * math.sin(phi2 - 0.28), 4)
+        hd_rot = round(-0.292 - 0.024 * math.sin(phi2 - 0.55), 4)
+        sk_rot = round(0.22 + 0.055 * math.sin(phi2 - 0.85), 4)
+
+        t1, s1, f1 = leg_local_rots(1, th1 - 0.02, kn1, h_rot, fw1)
+        t2, s2, f2 = leg_local_rots(2, th2,        kn2, h_rot, fw2)
+
+        # 前臂与手腕相对大臂延迟约 30~55ms，消除木偶直摆臂
+        a1_u = eval_periodic(ctrl_arm_u, u1)
+        a1_l = eval_periodic(ctrl_arm_l, (u1 - 0.055) % 1.0)
+        w1_w = eval_periodic(ctrl_wrist, (u1 - 0.105) % 1.0)
+        a2_u = eval_periodic(ctrl_arm_u, u2)
+        a2_l = eval_periodic(ctrl_arm_l, (u2 - 0.055) % 1.0)
+        w2_w = eval_periodic(ctrl_wrist, (u2 - 0.105) % 1.0)
+
         torso_w = h_rot + t_rot
+        a1u, a1l, w1 = arm_local_rots(1, a1_u, a1_l, w1_w, torso_w)
+        a2u, a2l, w2 = arm_local_rots(2, a2_u, a2_l, w2_w, torso_w)
 
-        t1, s1, f1 = leg_local_rots(1, leg_cycle[i][0] - 0.03, leg_cycle[i][1], h_rot, leg_cycle[i][2])
-        t2, s2, f2 = leg_local_rots(2, leg_cycle[j][0],        leg_cycle[j][1], h_rot, leg_cycle[j][2])
+        y1_r = fk_boot_lowest_y(REST_HIP_POS[1], h_rot, 1, t1, s1, f1)
+        y2_r = fk_boot_lowest_y(REST_HIP_POS[1], h_rot, 2, t2, s2, f2)
+        hy_ceil = min(REST_HIP_POS[1] + (g1_plane - y1_r), REST_HIP_POS[1] + (g2_plane - y2_r))
+        com_wave = -540.0 + 9.5 * math.sin(phi2)
+        raw_run_hy.append(min(hy_ceil, com_wave))
+        run_sample_cache.append((phi2, h_rot, t_rot, hd_rot, sk_rot, t1, s1, f1, t2, s2, f2, a1u, a1l, w1, a2u, a2l, w2, hy_ceil))
 
-        a1u, a1l, w1 = arm_local_rots(1, arm_sprint[i][0], arm_sprint[i][1], arm_sprint[i][2], torso_w)
-        a2u, a2l, w2 = arm_local_rots(2, arm_sprint[j][0], arm_sprint[j][1], arm_sprint[j][2], torso_w)
-
-        hip_y = round(base_run_hip_y + hip_y_offsets[i], 1)
-
+    run_frames = []
+    for k in range(run_n):
+        phi2, h_rot, t_rot, hd_rot, sk_rot, t1, s1, f1, t2, s2, f2, a1u, a1l, w1, a2u, a2l, w2, hy_ceil = run_sample_cache[k]
+        hy_smooth = 0.22 * raw_run_hy[(k - 1) % run_n] + 0.56 * raw_run_hy[k] + 0.22 * raw_run_hy[(k + 1) % run_n]
+        hip_y = round(min(hy_smooth, hy_ceil + 1.2), 1)
+        hip_x = round(REST_HIP_POS[0] + 10.0 + 3.4 * math.sin(phi2 - 0.45), 1)
+        torso_dy = round(-125.0 - 1.8 * math.sin(phi2 - 0.35), 2)
         run_frames.append(rest_frame(
-            hip_pos=(REST_HIP_POS[0] + 10.0, hip_y),
+            hip_pos=(hip_x, hip_y),
             hip_rot=h_rot,
-            torso_pos=REST_TORSO_LOCAL_POS,
+            torso_pos=(0.0, torso_dy),
             torso_rot=t_rot,
-            head_rot=head_pitch[i],
-            skirt_rot=skirt_sway[i],
+            head_rot=hd_rot,
+            skirt_rot=sk_rot,
             thigh1_rot=t1, shin1_rot=s1, foot1_rot=f1,
             thigh2_rot=t2, shin2_rot=s2, foot2_rot=f2,
             arm1u_rot=a1u, arm1l_rot=a1l, hand1_rot=w1,
@@ -487,12 +501,11 @@ def build_animations(sk: str):
     anims.append(make_anim_block("Animation_run", "run", run_len, 1, run_times, run_frames))
 
     # ------------------------------------------------------------------
-    # 3. JUMP_RISE（轻盈跃起：起跳蹬伸 -> 空中优雅提膝收腿）
+    # 3. JUMP_RISE（轻盈跃起：脚踝爆发蹬伸 -> 躯干舒展上拔 -> 空中优雅提膝收腿）
     # ------------------------------------------------------------------
     def make_pose_frame(hip_dy, h_rot, t_rot, hd_rot, sk_rot, cf_rot,
                         leg1_wk, leg2_wk, arm1_wkw, arm2_wkw, ground_lock=False, foot1_w=None, foot2_w=None):
         torso_w = h_rot + t_rot
-        # 落地/站姿默认双靴水平踩死地面(0.0)；空中跃起/飘落默认自然优雅绷脚尖(+0.46)
         f1_w = (0.0 if ground_lock else 0.46) if foot1_w is None else foot1_w
         f2_w = (0.0 if ground_lock else 0.42) if foot2_w is None else foot2_w
         t1, s1, f1 = leg_local_rots(1, leg1_wk[0], leg1_wk[1], h_rot, f1_w)
@@ -516,88 +529,104 @@ def build_animations(sk: str):
             arm2u_rot=a2u, arm2l_rot=a2l, hand2_rot=w2,
         )
 
-    jump_times = [0.0, 0.08, 0.24]
+    jump_times = [0.0, 0.045, 0.11, 0.18, 0.24]
     jump_frames = [
-        # t=0.00 起跳发力舒展
+        # t=0.00 脚尖强力蹬地发力伸展
         make_pose_frame(
-            hip_dy=-14.0, h_rot=-0.02, t_rot=0.07, hd_rot=-0.04, sk_rot=0.04, cf_rot=0.02,
-            leg1_wk=( 0.16, 0.24), leg2_wk=(-0.26, 0.52),
-            arm1_wkw=( 0.24, -0.28, -0.05), arm2_wkw=(-0.22, -0.38, 0.06),
+            hip_dy=-10.0, h_rot=-0.015, t_rot=0.08, hd_rot=-0.05, sk_rot=0.03, cf_rot=0.02,
+            leg1_wk=( 0.20, 0.16), leg2_wk=(-0.18, 0.34),
+            arm1_wkw=( 0.18, -0.26, -0.04), arm2_wkw=(-0.18, -0.34, 0.04),
+            foot1_w=0.54, foot2_w=0.46,
         ),
-        # t=0.08 上升舒展
+        # t=0.045 离地冲刺拉伸
         make_pose_frame(
-            hip_dy=-24.0, h_rot=-0.025, t_rot=0.05, hd_rot=-0.04, sk_rot=0.06, cf_rot=0.035,
-            leg1_wk=( 0.20, 0.56), leg2_wk=(-0.44, 0.92),
-            arm1_wkw=( 0.34, -0.34, -0.08), arm2_wkw=(-0.28, -0.44, 0.08),
+            hip_dy=-19.0, h_rot=-0.022, t_rot=0.06, hd_rot=-0.045, sk_rot=0.05, cf_rot=0.03,
+            leg1_wk=( 0.22, 0.38), leg2_wk=(-0.34, 0.70),
+            arm1_wkw=( 0.28, -0.31, -0.06), arm2_wkw=(-0.24, -0.40, 0.06),
+            foot1_w=0.52, foot2_w=0.44,
         ),
-        # t=0.24 空中跃起定格（前膝优雅上提、后腿自然微屈轻拖，双臂轻柔平衡）
+        # t=0.11 提膝收腿上升
         make_pose_frame(
-            hip_dy=-28.0, h_rot=-0.02, t_rot=0.04, hd_rot=-0.03, sk_rot=0.07, cf_rot=0.045,
+            hip_dy=-25.0, h_rot=-0.025, t_rot=0.048, hd_rot=-0.038, sk_rot=0.065, cf_rot=0.04,
+            leg1_wk=( 0.21, 0.56), leg2_wk=(-0.45, 0.94),
+            arm1_wkw=( 0.35, -0.35, -0.08), arm2_wkw=(-0.29, -0.44, 0.08),
+        ),
+        # t=0.18 接近顶点轻柔舒展
+        make_pose_frame(
+            hip_dy=-27.5, h_rot=-0.022, t_rot=0.042, hd_rot=-0.032, sk_rot=0.07, cf_rot=0.044,
+            leg1_wk=( 0.22, 0.62), leg2_wk=(-0.48, 0.99),
+            arm1_wkw=( 0.38, -0.37, -0.09), arm2_wkw=(-0.31, -0.46, 0.09),
+        ),
+        # t=0.24 空中跃起定格
+        make_pose_frame(
+            hip_dy=-28.0, h_rot=-0.020, t_rot=0.040, hd_rot=-0.030, sk_rot=0.07, cf_rot=0.045,
             leg1_wk=( 0.22, 0.64), leg2_wk=(-0.48, 1.00),
-            arm1_wkw=( 0.38, -0.38, -0.10), arm2_wkw=(-0.30, -0.46, 0.10),
+            arm1_wkw=( 0.39, -0.38, -0.10), arm2_wkw=(-0.31, -0.46, 0.10),
         ),
     ]
     anims.append(make_anim_block("Animation_jump_rise", "jump_rise", 0.24, 0, jump_times, jump_frames))
 
     # ------------------------------------------------------------------
-    # 4. FALL（优雅飘落循环：双臂轻张、双腿柔和舒展准备着陆，带细腻微浮呼吸感）
+    # 4. FALL（8 采样错相飘落循环：躯干、双臂与双腿非同步微浮，消除机械往复感）
     # ------------------------------------------------------------------
-    fall_times = [0.0, 0.30, 0.60]
-    fall_frames = [
-        make_pose_frame(
-            hip_dy=-12.0, h_rot=0.02, t_rot=-0.04, hd_rot=0.07, sk_rot=-0.03, cf_rot=-0.02,
-            leg1_wk=( 0.14, 0.42), leg2_wk=(-0.20, 0.44),
-            arm1_wkw=( 0.42, -0.30, -0.10), arm2_wkw=(-0.38, -0.34, 0.10),
-        ),
-        make_pose_frame(
-            hip_dy=-18.0, h_rot=0.01, t_rot=-0.06, hd_rot=0.09, sk_rot=-0.045, cf_rot=-0.03,
-            leg1_wk=( 0.18, 0.48), leg2_wk=(-0.24, 0.50),
-            arm1_wkw=( 0.48, -0.34, -0.12), arm2_wkw=(-0.44, -0.38, 0.12),
-        ),
-        make_pose_frame(
-            hip_dy=-12.0, h_rot=0.02, t_rot=-0.04, hd_rot=0.07, sk_rot=-0.03, cf_rot=-0.02,
-            leg1_wk=( 0.14, 0.42), leg2_wk=(-0.20, 0.44),
-            arm1_wkw=( 0.42, -0.30, -0.10), arm2_wkw=(-0.38, -0.34, 0.10),
-        ),
-    ]
-    anims.append(make_anim_block("Animation_fall", "fall", 0.60, 1, fall_times, fall_frames))
+    fall_n = 8
+    fall_len = 0.60
+    fall_times = [round(k * (fall_len / fall_n), 4) for k in range(fall_n)]
+    fall_frames = []
+    for k in range(fall_n):
+        phi = 2.0 * math.pi * (k / fall_n)
+        w_body = 0.5 * (1.0 - math.cos(phi))
+        w_arms = 0.5 * (1.0 - math.cos(phi - 0.55))
+        w_legs = 0.5 * (1.0 - math.cos(phi - 0.32))
+        fall_frames.append(make_pose_frame(
+            hip_dy=round(-12.0 - 5.5 * w_body, 2),
+            h_rot=round(0.020 - 0.010 * w_body, 4),
+            t_rot=round(-0.040 - 0.020 * w_body, 4),
+            hd_rot=round(0.070 + 0.020 * w_arms, 4),
+            sk_rot=round(-0.030 - 0.015 * w_body, 4),
+            cf_rot=-0.02,
+            leg1_wk=(round(0.14 + 0.04 * w_legs, 4), round(0.42 + 0.06 * w_legs, 4)),
+            leg2_wk=(round(-0.20 - 0.04 * w_legs, 4), round(0.44 + 0.06 * w_legs, 4)),
+            arm1_wkw=(round(0.42 + 0.07 * w_arms, 4), round(-0.30 - 0.04 * w_arms, 4), round(-0.10 - 0.03 * w_arms, 4)),
+            arm2_wkw=(round(-0.38 - 0.07 * w_arms, 4), round(-0.34 - 0.04 * w_arms, 4), round(0.10 + 0.03 * w_arms, 4)),
+            foot1_w=0.38, foot2_w=0.32,
+        ))
+    anims.append(make_anim_block("Animation_fall", "fall", fall_len, 1, fall_times, fall_frames))
 
     # ------------------------------------------------------------------
-    # 5. LAND（深屈膝砸地吸震缓冲：双靴重砸踩实、深屈膝压低重心吸震 -> 发力撑起回正，0.28s）
+    # 5. LAND（深屈膝砸地吸震缓冲：触地顺压 -> 屈膝最低点 -> 弹性撑起回稳，0.28s）
     # ------------------------------------------------------------------
-    land_times = [0.0, 0.065, 0.145, 0.28]
+    land_times = [0.0, 0.055, 0.125, 0.205, 0.28]
     land_frames = [
-        # t=0.00 触地瞬间顺势压膝
         make_pose_frame(
             hip_dy=0.0, h_rot=0.04, t_rot=0.14, hd_rot=-0.09, sk_rot=0.06, cf_rot=0.03,
             leg1_wk=(-0.22, 0.42), leg2_wk=(-0.28, 0.44),
             arm1_wkw=( 0.42, -0.30, -0.08), arm2_wkw=(-0.36, -0.30, 0.08),
             ground_lock=True,
         ),
-        # t=0.065 深屈膝砸地吸震最低点（大腿 -0.58、膝弯 +0.86，双靴稳扎地面，躯干前压，双臂下压平衡！）
         make_pose_frame(
-            hip_dy=0.0, h_rot=0.085, t_rot=0.29, hd_rot=-0.22, sk_rot=0.14, cf_rot=0.07,
-            leg1_wk=(-0.56, 0.84), leg2_wk=(-0.62, 0.88),
-            arm1_wkw=( 0.62, -0.44, -0.14), arm2_wkw=(-0.52, -0.42, 0.12),
+            hip_dy=0.0, h_rot=0.082, t_rot=0.28, hd_rot=-0.21, sk_rot=0.14, cf_rot=0.07,
+            leg1_wk=(-0.54, 0.82), leg2_wk=(-0.60, 0.86),
+            arm1_wkw=( 0.60, -0.44, -0.14), arm2_wkw=(-0.50, -0.42, 0.12),
             ground_lock=True,
         ),
-        # t=0.145 吸震后稳健发力撑起
         make_pose_frame(
-            hip_dy=0.0, h_rot=0.04, t_rot=0.14, hd_rot=-0.10, sk_rot=0.07, cf_rot=0.03,
-            leg1_wk=(-0.28, 0.44), leg2_wk=(-0.32, 0.46),
-            arm1_wkw=( 0.36, -0.32, -0.06), arm2_wkw=(-0.30, -0.30, 0.06),
+            hip_dy=0.0, h_rot=0.046, t_rot=0.16, hd_rot=-0.12, sk_rot=0.08, cf_rot=0.04,
+            leg1_wk=(-0.32, 0.50), leg2_wk=(-0.36, 0.52),
+            arm1_wkw=( 0.38, -0.34, -0.07), arm2_wkw=(-0.32, -0.32, 0.07),
             ground_lock=True,
         ),
-        # t=0.28 平滑起身回到标准站姿
+        make_pose_frame(
+            hip_dy=0.0, h_rot=0.014, t_rot=0.045, hd_rot=-0.035, sk_rot=0.025, cf_rot=0.01,
+            leg1_wk=(-0.10, 0.16), leg2_wk=(-0.12, 0.16),
+            arm1_wkw=( 0.12, -0.16, -0.02), arm2_wkw=(-0.10, -0.15, 0.02),
+            ground_lock=True,
+        ),
         rest_frame(),
     ]
     anims.append(make_anim_block("Animation_land", "land", 0.28, 0, land_times, land_frames, interp=2))
 
-    # ------------------------------------------------------------------
-    # 6. ATTACK_1（第1段：蓄势憋劲 -> 凶狠低掠顺劈，前摇 0.088s / 总长 0.48s）
-    # ------------------------------------------------------------------
     def make_combat_frame(torso_rot, head_rot, hip_rot, leg1, leg2, arm1, arm2, hip_dx=0.0, hip_dy=0.0, grounded=True, skirt_rot=None):
-        # 地面弓步/蓄力/突刺时：前脚稳稳平踩地面(0.0)，后腿若大角度蹬伸则脚尖压地(+0.18)；空中/冲刺时双脚自然向后绷直(+0.50)！
         f1_w = 0.0 if grounded else 0.48
         f2_w = (0.18 if leg2[0] > 0.65 else 0.0) if grounded else 0.52
         t1, s1, f1 = leg_local_rots(1, leg1[0], leg1[1], hip_rot, f1_w)
@@ -606,10 +635,8 @@ def build_animations(sk: str):
         a1u, a1l, h1 = arm_local_rots(1, arm1[0], arm1[1], arm1[2], tw)
         a2u, a2l, h2 = arm_local_rots(2, arm2[0], arm2[1], arm2[2], tw)
         hy = solve_hip_y_for_ground(hip_rot, t1, s1, f1, t2, s2, f2) if grounded else REST_HIP_POS[1]
-        # 限制动画内部 Hip.x 相对碰撞箱的偏移量（收敛到 22%），让位移由代码物理驱动，取消后摇不再视觉回弹！
         clamped_dx = round(hip_dx * 0.24, 1)
         if skirt_rot is None:
-            # 攻击/冲刺前扑时，裙摆随气流和惯性顺势向后掀飞 (+)，后撤蓄力时微前收 (-)
             auto_skirt = max(-0.12, min(0.28, hip_dx * 0.0018 + torso_rot * 0.14 - hip_rot * 0.15))
         else:
             auto_skirt = skirt_rot
@@ -625,376 +652,40 @@ def build_animations(sk: str):
             arm2u_rot=a2u, arm2l_rot=a2l, hand2_rot=h2,
         )
 
-    atk1_times = [0.0, 0.042, 0.072, 0.095, 0.165, 0.275, 0.380, 0.48]
-    atk1_frames = [
-        # t=0.00 抬臂蓄势
-        make_combat_frame(
-            0.06, -0.06, 0.02,
-            (-0.52, 0.78), (0.54, 0.46),
-            (-2.22, -0.84, -0.26), (0.58, -0.92, 0.14),
-            hip_dx=-18.0,
-        ),
-        # t=0.042 蓄力拉满
-        make_combat_frame(
-            0.00, -0.02, 0.00,
-            (-0.58, 0.88), (0.60, 0.52),
-            (-2.46, -0.78, -0.32), (0.74, -1.04, 0.18),
-            hip_dx=-28.0,
-        ),
-        # t=0.072 蓄势憋劲微停（制造干脆的重量前摇！）
-        make_combat_frame(
-            -0.02, 0.00, -0.01,
-            (-0.60, 0.92), (0.62, 0.56),
-            (-2.52, -0.76, -0.34), (0.78, -1.08, 0.20),
-            hip_dx=-32.0,
-        ),
-        # t=0.095 23ms 暴烈顺劈砸下！！
-        make_combat_frame(
-            0.64, -0.52, 0.21,
-            (-0.94, 1.06), (0.86, 0.14),
-            (-0.30, -0.08, 0.36), (1.38, -0.34, 0.30),
-            hip_dx=78.0,
-        ),
-        # t=0.165 沉重过冲定格
-        make_combat_frame(
-            0.62, -0.50, 0.20,
-            (-0.94, 1.06), (0.86, 0.14),
-            (-0.16, -0.06, 0.42), (1.48, -0.28, 0.34),
-            hip_dx=84.0,
-        ),
-        # t=0.275 低掠戒备残心
-        make_combat_frame(
-            0.42, -0.32, 0.13,
-            (-0.74, 0.86), (0.70, 0.26),
-            (-0.44, -0.30, 0.22), (1.04, -0.68, 0.18),
-            hip_dx=56.0,
-        ),
-        # t=0.380 沉稳收招
-        make_combat_frame(
-            0.16, -0.12, 0.04,
-            (-0.28, 0.32), (0.28, 0.20),
-            (-0.24, -0.50, 0.04), (0.34, -0.46, 0.02),
-            hip_dx=18.0,
-        ),
-        rest_frame(),
-    ]
-    anims.append(make_anim_block("Animation_attack_1", "attack_1", 0.48, 0, atk1_times, atk1_frames, interp=2))
-
     # ------------------------------------------------------------------
-    # 7. ATTACK_2（第2段：深蹲蓄力憋劲 -> 狂野挺身反弓 215° 大上撩，前摇 0.112s / 总长 0.56s）
+    # 6. ATTACK_DASH（冲刺派生双手长剑贴地疾风突刺：收剑腰侧蓄势 -> 极限平刺贯穿，0.50s）
     # ------------------------------------------------------------------
-    atk2_times = [0.0, 0.054, 0.092, 0.120, 0.200, 0.335, 0.450, 0.56]
-    atk2_frames = [
-        # t=0.00 承接1段压低沉肩
-        make_combat_frame(
-            0.54, -0.42, 0.17,
-            (-0.78, 1.00), (0.74, 0.36),
-            (-0.36, -0.58, 0.18), (1.08, -1.06, 0.34),
-            hip_dx=10.0,
-        ),
-        # t=0.054 深蹲伏地蓄撩
-        make_combat_frame(
-            0.60, -0.48, 0.19,
-            (-0.84, 1.14), (0.80, 0.52),
-            (0.70, -1.50, 0.28), (1.30, -1.16, 0.42),
-            hip_dx=-16.0,
-        ),
-        # t=0.092 伏地蓄力憋劲顶点（明显压缩蓄势，爆发反差感拉满！）
-        make_combat_frame(
-            0.64, -0.50, 0.20,
-            (-0.86, 1.18), (0.82, 0.56),
-            (0.78, -1.56, 0.32), (1.36, -1.20, 0.46),
-            hip_dx=-22.0,
-        ),
-        # t=0.120 28ms 炸裂挺身反弓 215° 大上撩！！
-        make_combat_frame(
-            -0.20, 0.20, -0.06,
-            (-0.86, 0.82), (0.82, 0.18),
-            (1.14, -1.36, 0.30), (-2.44, -0.08, -0.38),
-            hip_dx=80.0,
-        ),
-        # t=0.200 反弓过冲定格
-        make_combat_frame(
-            -0.24, 0.24, -0.07,
-            (-0.84, 0.80), (0.80, 0.20),
-            (1.22, -1.42, 0.34), (-2.58, -0.06, -0.42),
-            hip_dx=86.0,
-        ),
-        # t=0.335 沉稳残心
-        make_combat_frame(
-            0.10, -0.06, 0.02,
-            (-0.68, 0.78), (0.66, 0.28),
-            (0.92, -1.30, 0.22), (-1.92, -0.26, -0.24),
-            hip_dx=58.0,
-        ),
-        # t=0.450 稳重收招
-        make_combat_frame(
-            0.10, -0.08, 0.03,
-            (-0.28, 0.32), (0.28, 0.20),
-            (0.30, -0.52, 0.04), (-0.50, -0.48, -0.04),
-            hip_dx=18.0,
-        ),
-        rest_frame(),
-    ]
-    anims.append(make_anim_block("Animation_attack_2", "attack_2", 0.56, 0, atk2_times, atk2_frames, interp=2))
-
-    # ------------------------------------------------------------------
-    # 8. ATTACK_3（第3段：赤狼伏地重蓄力 -> 极限水平飞身突刺，前摇 0.145s / 总长 0.68s）
-    # ------------------------------------------------------------------
-    atk3_times = [0.0, 0.065, 0.112, 0.148, 0.245, 0.420, 0.555, 0.68]
-    atk3_frames = [
-        # t=0.00 压低压缩身体
-        make_combat_frame(
-            0.46, -0.38, 0.15,
-            (-0.76, 1.14), (0.76, 0.66),
-            (0.86, -1.68, 0.32), (-0.98, -1.04, -0.08),
-            hip_dx=-26.0,
-        ),
-        # t=0.065 伏地收肘拉满
-        make_combat_frame(
-            0.58, -0.48, 0.19,
-            (-0.84, 1.24), (0.82, 0.76),
-            (1.06, -1.78, 0.40), (-0.54, -1.26, 0.12),
-            hip_dx=-46.0,
-        ),
-        # t=0.112 赤狼蓄力停顿憋劲顶点（拉满重弓般的压迫蓄势！）
-        make_combat_frame(
-            0.62, -0.50, 0.20,
-            (-0.88, 1.28), (0.86, 0.80),
-            (1.12, -1.82, 0.44), (-0.46, -1.30, 0.14),
-            hip_dx=-52.0,
-        ),
-        # t=0.148 36ms 爆发极限水平飞身穿刺！！
-        make_combat_frame(
-            0.76, -0.62, 0.24,
-            (-0.96, 1.08), (0.88, 0.14),
-            (-1.57, -0.04, 0.0), (1.58, -0.14, 0.38),
-            hip_dx=120.0,
-        ),
-        # t=0.245 穿刺贯穿极限伸展定格
-        make_combat_frame(
-            0.78, -0.64, 0.25,
-            (-0.98, 1.10), (0.90, 0.12),
-            (-1.58, -0.03, 0.0), (1.66, -0.12, 0.42),
-            hip_dx=128.0,
-        ),
-        # t=0.420 沉重扎地穿刺残心
-        make_combat_frame(
-            0.56, -0.44, 0.17,
-            (-0.84, 0.94), (0.78, 0.22),
-            (-1.44, -0.20, 0.0), (1.16, -0.38, 0.24),
-            hip_dx=94.0,
-        ),
-        # t=0.555 稳重起身收刃
-        make_combat_frame(
-            0.22, -0.16, 0.06,
-            (-0.36, 0.40), (0.36, 0.24),
-            (-0.54, -0.52, 0.0), (0.42, -0.46, 0.06),
-            hip_dx=28.0,
-        ),
-        rest_frame(),
-    ]
-    anims.append(make_anim_block("Animation_attack_3", "attack_3", 0.68, 0, atk3_times, atk3_frames, interp=2))
-
-    # ------------------------------------------------------------------
-    # 9. ATTACK_4（第4段终结重斩：腾空反弓长蓄力滞留 -> 雷霆砸地处决重劈，前摇 0.215s / 总长 0.88s）
-    # ------------------------------------------------------------------
-    atk4_times = [0.0, 0.070, 0.125, 0.175, 0.218, 0.340, 0.560, 0.730, 0.88]
-    atk4_frames = [
-        # t=0.00 蹬地跃起扬臂
-        make_combat_frame(
-            0.14, -0.10, 0.04,
-            (-0.68, 1.04), (0.68, 0.56),
-            (-2.18, -0.90, -0.24), (-2.08, -0.92, -0.24),
-            hip_dx=-16.0,
-        ),
-        # t=0.070 腾空跃升反弓拉刀
-        make_combat_frame(
-            -0.20, 0.16, -0.06,
-            (-0.74, 1.24), (0.44, 1.08),
-            (-2.64, -0.74, -0.34), (-2.58, -0.78, -0.32),
-            hip_dx=-32.0, hip_dy=-46.0, grounded=False,
-        ),
-        # t=0.125 悬空蓄力顶峰（高举双匕拉至脑后，聚能环收束！）
-        make_combat_frame(
-            -0.30, 0.24, -0.09,
-            (-0.78, 1.32), (0.48, 1.14),
-            (-2.80, -0.66, -0.40), (-2.74, -0.70, -0.38),
-            hip_dx=-38.0, hip_dy=-56.0, grounded=False,
-        ),
-        # t=0.175 悬空滞留憋大招顶峰（强烈的大招起手压迫感！）
-        make_combat_frame(
-            -0.32, 0.26, -0.10,
-            (-0.80, 1.36), (0.50, 1.18),
-            (-2.84, -0.64, -0.42), (-2.78, -0.68, -0.40),
-            hip_dx=-42.0, hip_dy=-58.0, grounded=False,
-        ),
-        # t=0.218 43ms 雷霆砸地处决重劈！！（从悬空 -58 狂暴砸落至前扑 +122！）
-        make_combat_frame(
-            0.76, -0.62, 0.24,
-            (-0.98, 1.18), (0.92, 0.12),
-            (-0.16, -0.06, 0.44), (-1.74, -0.08, -0.34),
-            hip_dx=122.0,
-        ),
-        # t=0.340 终结处决深压定格（巨型黑红满月 + 裂空X + 炸地焰刺完全绽放！）
-        make_combat_frame(
-            0.80, -0.66, 0.26,
-            (-1.02, 1.22), (0.94, 0.10),
-            (-0.02, -0.05, 0.50), (-1.92, -0.06, -0.40),
-            hip_dx=132.0,
-        ),
-        # t=0.560 霸气沉重双刃处决长残心
-        make_combat_frame(
-            0.56, -0.44, 0.17,
-            (-0.84, 0.96), (0.80, 0.22),
-            (-0.34, -0.28, 0.28), (-1.46, -0.24, -0.22),
-            hip_dx=98.0,
-        ),
-        # t=0.730 沉稳收招起身
-        make_combat_frame(
-            0.22, -0.16, 0.06,
-            (-0.34, 0.38), (0.34, 0.22),
-            (-0.32, -0.48, 0.04), (-0.42, -0.46, -0.02),
-            hip_dx=28.0,
-        ),
-        rest_frame(),
-    ]
-    anims.append(make_anim_block("Animation_attack_4", "attack_4", 0.88, 0, atk4_times, atk4_frames, interp=2))
-
-    # ------------------------------------------------------------------
-    # 10. ATTACK_AIR_1（空中第1段：空中蓄力停顿 -> 暴烈大新月顺劈，前摇 0.072s / 总长 0.42s）
-    # ------------------------------------------------------------------
-    atk_air1_times = [0.0, 0.052, 0.078, 0.160, 0.285, 0.42]
-    atk_air1_frames = [
-        # t=0.00 空中反弓拉刀
-        make_combat_frame(
-            -0.10, 0.08, -0.03,
-            (-0.74, 1.32), (0.32, 1.06),
-            (-2.52, -0.74, -0.34), (0.76, -1.08, 0.20),
-            grounded=False,
-        ),
-        # t=0.052 空中蓄劈憋劲
-        make_combat_frame(
-            -0.16, 0.12, -0.05,
-            (-0.78, 1.38), (0.36, 1.12),
-            (-2.64, -0.70, -0.38), (0.86, -1.14, 0.24),
-            hip_dx=-10.0, grounded=False,
-        ),
-        # t=0.078 空中暴烈大弧顺劈！！
-        make_combat_frame(
-            0.62, -0.50, 0.19,
-            (-0.62, 1.18), (0.78, 0.56),
-            (-0.22, -0.08, 0.40), (1.34, -0.34, 0.30),
-            hip_dx=48.0, grounded=False,
-        ),
-        # t=0.160 空中沉重过冲定格
-        make_combat_frame(
-            0.58, -0.46, 0.17,
-            (-0.56, 1.10), (0.72, 0.54),
-            (-0.10, -0.06, 0.44), (1.44, -0.28, 0.34),
-            hip_dx=44.0, grounded=False,
-        ),
-        make_combat_frame(
-            0.28, -0.22, 0.08,
-            (-0.42, 0.88), (0.46, 0.62),
-            (-0.52, -0.38, 0.16), (0.78, -0.60, 0.14),
-            hip_dx=16.0, grounded=False,
-        ),
-        make_combat_frame(
-            0.06, -0.04, 0.02,
-            (-0.26, 0.66), (0.24, 0.58),
-            (-0.20, -0.54, 0.0), (0.20, -0.48, 0.0),
-            grounded=False,
-        ),
-    ]
-    anims.append(make_anim_block("Animation_attack_air", "attack_air", 0.42, 0, atk_air1_times, atk_air1_frames, interp=2))
-
-    # ------------------------------------------------------------------
-    # 11. ATTACK_AIR_2（空中第2段：空中收肘蓄力 -> 凶猛俯冲斜刺，前摇 0.088s / 总长 0.46s）
-    # ------------------------------------------------------------------
-    atk_air2_times = [0.0, 0.064, 0.094, 0.185, 0.325, 0.46]
-    atk_air2_frames = [
-        # t=0.00 空中收肘压缩
-        make_combat_frame(
-            0.34, -0.26, 0.10,
-            (-0.72, 1.28), (0.48, 0.94),
-            (0.96, -1.70, 0.36), (-0.82, -1.08, 0.08),
-            hip_dx=-16.0, grounded=False,
-        ),
-        # t=0.064 空中蓄刺憋劲顶点
-        make_combat_frame(
-            0.40, -0.32, 0.12,
-            (-0.76, 1.34), (0.54, 1.00),
-            (1.06, -1.78, 0.40), (-0.70, -1.18, 0.12),
-            hip_dx=-24.0, grounded=False,
-        ),
-        # t=0.094 空中凶狠斜前俯冲穿刺！！
-        make_combat_frame(
-            0.72, -0.58, 0.22,
-            (-0.52, 1.24), (0.98, 0.22),
-            (-1.32, -0.04, 0.0), (1.54, -0.14, 0.36),
-            hip_dx=66.0, grounded=False,
-        ),
-        # t=0.185 空中穿刺定格
-        make_combat_frame(
-            0.70, -0.56, 0.21,
-            (-0.50, 1.20), (0.94, 0.24),
-            (-1.34, -0.03, 0.0), (1.60, -0.12, 0.40),
-            hip_dx=64.0, grounded=False,
-        ),
-        make_combat_frame(
-            0.30, -0.24, 0.09,
-            (-0.36, 0.82), (0.48, 0.56),
-            (-0.76, -0.42, 0.0), (0.72, -0.50, 0.14),
-            hip_dx=18.0, grounded=False,
-        ),
-        make_combat_frame(
-            0.06, -0.04, 0.02,
-            (-0.24, 0.62), (0.24, 0.56),
-            (-0.20, -0.52, 0.0), (0.20, -0.48, 0.0),
-            grounded=False,
-        ),
-    ]
-    anims.append(make_anim_block("Animation_attack_air_2", "attack_air_2", 0.46, 0, atk_air2_times, atk_air2_frames, interp=2))
-
-    # ------------------------------------------------------------------
-    # 12. ATTACK_DASH（冲刺派生贴地疾风穿刺：压缩蓄势 -> 极限平刺，前摇 0.072s / 总长 0.50s）
-    # ------------------------------------------------------------------
-    atk_dash_times = [0.0, 0.048, 0.076, 0.195, 0.355, 0.50]
+    atk_dash_times = [0.0, 0.044, 0.076, 0.195, 0.355, 0.50]
     atk_dash_frames = [
-        # t=0.00 冲刺中压缩收肘
         make_combat_frame(
-            0.66, -0.54, 0.20,
-            (-0.62, 1.24), (1.02, 0.20),
-            (0.92, -1.66, 0.34), (1.32, -0.22, 0.30),
-            hip_dx=8.0, hip_dy=30.0, grounded=False,
-        ),
-        # t=0.048 贴地憋劲蓄刺
-        make_combat_frame(
-            0.70, -0.58, 0.22,
-            (-0.68, 1.28), (1.06, 0.24),
-            (1.04, -1.76, 0.40), (1.42, -0.18, 0.34),
-            hip_dx=2.0, hip_dy=24.0, grounded=False,
-        ),
-        # t=0.076 贴地极限水平疾风穿刺！！
-        make_combat_frame(
-            0.80, -0.66, 0.25,
-            (-0.90, 1.06), (1.04, 0.10),
-            (-1.57, -0.03, 0.0), (1.66, -0.12, 0.42),
-            hip_dx=126.0, hip_dy=12.0, grounded=True,
-        ),
-        # t=0.195 高速穿刺惯性滑掠定格
-        make_combat_frame(
-            0.76, -0.62, 0.24,
-            (-0.92, 1.06), (0.98, 0.12),
-            (-1.56, -0.04, 0.0), (1.58, -0.16, 0.36),
-            hip_dx=120.0, grounded=True,
+            0.54, -0.44, 0.18,
+            (-0.72, 1.16), (0.94, 0.24),
+            (0.92, -1.48, 0.24), (0.78, -1.36, 0.20),
+            hip_dx=4.0, hip_dy=22.0, grounded=False,
         ),
         make_combat_frame(
-            0.42, -0.32, 0.12,
-            (-0.66, 0.78), (0.66, 0.28),
-            (-1.02, -0.32, 0.0), (0.86, -0.44, 0.18),
-            hip_dx=64.0, grounded=True,
+            0.62, -0.50, 0.20,
+            (-0.78, 1.22), (0.98, 0.26),
+            (1.06, -1.56, 0.28), (0.92, -1.44, 0.24),
+            hip_dx=-4.0, hip_dy=18.0, grounded=False,
+        ),
+        make_combat_frame(
+            0.74, -0.60, 0.23,
+            (-0.92, 1.08), (0.98, 0.12),
+            (-1.42, -0.14, 0.04), (-1.28, -0.20, 0.04),
+            hip_dx=118.0, hip_dy=8.0, grounded=True,
+        ),
+        make_combat_frame(
+            0.70, -0.56, 0.22,
+            (-0.92, 1.06), (0.94, 0.14),
+            (-1.38, -0.18, 0.06), (-1.24, -0.24, 0.06),
+            hip_dx=112.0, grounded=True,
+        ),
+        make_combat_frame(
+            0.38, -0.30, 0.11,
+            (-0.62, 0.74), (0.62, 0.26),
+            (-0.82, -0.42, 0.08), (-0.70, -0.48, 0.08),
+            hip_dx=58.0, grounded=True,
         ),
         rest_frame(),
     ]
@@ -1359,12 +1050,6 @@ def build_scene(meta_path, output):
         '[sub_resource type="AnimationLibrary" id="AnimationLibrary_main"]\n'
         '_data = {\n'
         '&"RESET": SubResource("Animation_reset"),\n'
-        '&"attack_1": SubResource("Animation_attack_1"),\n'
-        '&"attack_2": SubResource("Animation_attack_2"),\n'
-        '&"attack_3": SubResource("Animation_attack_3"),\n'
-        '&"attack_4": SubResource("Animation_attack_4"),\n'
-        '&"attack_air": SubResource("Animation_attack_air"),\n'
-        '&"attack_air_2": SubResource("Animation_attack_air_2"),\n'
         '&"attack_dash": SubResource("Animation_attack_dash"),\n'
         '&"dash": SubResource("Animation_dash"),\n'
         '&"fall": SubResource("Animation_fall"),\n'

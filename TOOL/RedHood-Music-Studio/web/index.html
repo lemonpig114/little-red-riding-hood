@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>门那边 · 音乐审阅台</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body><main>
+<header><div class="kicker"><span>◈</span> 森林手记　/　SCORE ROOM</div><div class="local"><i></i> 本机 · 离线</div></header>
+<section class="hero" aria-labelledby="title"><div class="chapter">01　/　小红帽配乐草案</div><h1 id="title">小红帽：门那边</h1><p id="subtitle">Little Red Riding Hood / Beyond the Door</p><div id="meta" class="meta">正在打开乐谱…</div>
+<svg class="trees" viewBox="0 0 310 226" aria-hidden="true"><path d="M4 223 64 157l-20 3 44-51-15 4 32-45 32 44-16-3 42 51-21-3 52 66M96 223v-47m36 47 52-60-19 5 47-57-16 6 31-54 34 53-15-4 45 56-19-4 36 59m-79-34v34m-77-82 32-51-13 2 39-52 39 52-13-2 22 39" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="235" cy="43" r="24" fill="none" stroke="currentColor" stroke-width="1.1"/></svg></section>
+<section class="paper" aria-labelledby="scoreHead"><div class="row"><div><div class="eyebrow">01　试听与定位</div><h2 id="scoreHead">听这段<span id="activeSection"></span></h2></div><div class="exports"><button id="midiBtn" disabled>↓ 导出 MIDI</button><button id="mp4Btn" disabled>↓ 导出 MP4</button></div></div>
+<nav id="sections" aria-label="跳到曲段"></nav>
+<div class="roll"><div class="rollhead"><span>音符图谱</span><span id="legend"></span></div><div class="plot"><svg id="pianoRoll" viewBox="0 0 900 160" preserveAspectRatio="none" role="img" aria-label="按音高排列、按声部着色的音符图"></svg><div id="cursor"></div></div><div id="ticks"></div></div>
+<div class="transport"><button id="playBtn" disabled>▶ 播放</button><button id="restartBtn" disabled>↶ 回开头</button><label class="loop"><input id="repeatBox" type="checkbox"> 循环</label><label class="seek" for="seek"><span class="sr">播放位置</span><input id="seek" type="range" min="0" max="37" value="0" step="0.01" disabled></label><output id="clock">0:00 / 0:00</output></div>
+<audio id="mainAudio" preload="auto"></audio><p id="status" aria-live="polite">正在生成试听…</p><p id="capability"></p>
+</section>
+<section class="paper"><div class="eyebrow">02　看这段怎么写</div><div class="row"><h2>审阅手记</h2><div class="exports"><button id="copyReview" disabled>复制审阅稿</button><button id="saveReview" disabled>↓ Markdown</button></div></div><div id="review"></div><p id="reviewStatus" class="muted" aria-live="polite"></p></section>
+<details class="paper" id="editorPanel"><summary><span class="eyebrow">03　改一改</span><span class="detailtitle">编辑或导入乐谱</span></summary><p class="muted">每个音符为 [起点, 长度, MIDI 音高, 力度, 动机 ID]。时间以八分音符为 1 单位；没标动机用空字符串。修改或导入后，点「应用并试听」。</p><label class="sr" for="scoreEditor">乐谱 JSON</label><textarea id="scoreEditor" spellcheck="false" rows="17"></textarea><div class="editorbuttons"><button id="applyScore" disabled>应用并试听</button><button id="saveScore" disabled>↓ 当前乐谱 JSON</button><label class="file">导入 JSON<input id="loadScore" type="file" accept=".json,application/json"></label></div><p id="editorStatus" class="muted" aria-live="polite"></p></details>
+<footer>门那边 · 本地音乐工作台 <span>不联网，不上传</span></footer></main></body></html>

@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大灰狼 · 头颈对照</title>
+<style>
+body{margin:3vh auto;width:min(1140px,95%);background:#211f20;color:#f4e9d8;font:16px system-ui}
+h1{font:normal 27px Georgia,serif;letter-spacing:2px}button{font:inherit;cursor:pointer;border:1px solid #75675b;color:inherit;background:none;padding:.45em 1em;border-radius:4px}
+.active{background:#e3ccb0;color:#211f20}nav,section{display:flex;flex-wrap:wrap;gap:9px;align-items:center}main{position:relative;overflow:hidden;background:#b6b1ab;margin:18px 0;touch-action:none;cursor:ew-resize}
+img{display:block;width:100%;pointer-events:none}#left,#rule{position:absolute;inset:0}#rule{width:2px;background:white;box-shadow:0 0 5px #222}#left{background:#b6b1ab}input{flex:1;accent-color:#dfb080}p{color:#cfbca9}
+</style>
+<h1>大灰狼　/　头颈对照</h1><nav></nav>
+<main><img id="new" alt="V4"><div id="left"><img id="old" alt="修改前"></div><div id="rule"></div></main>
+<section><button id="before">V3</button><input id="slider" type="range" min="0" max="100" aria-label="左图覆盖比例"><button id="after">V4</button></section>
+<p>拖动画面或滑块，点击两端按钮查看单张。侧面以脚掌对齐，转头和特写保留各自构图。</p>
+<script>
+const get=id=>document.getElementById(id),bar=get('slider'),main=document.querySelector('main')
+function move(x){bar.value=x;get('left').style.clipPath='inset(0 '+(100-bar.value)+'% 0 0)';get('rule').style.left=bar.value+'%'}
+bar.oninput=()=>move(bar.value)
+get('before').onclick=()=>move(100);get('after').onclick=()=>move(0)
+function drag(e){move(100*(e.clientX-main.getBoundingClientRect().left)/main.clientWidth)}
+main.onpointerdown=e=>{main.setPointerCapture(e.pointerId);drag(e)}
+main.onpointermove=e=>{if(main.hasPointerCapture(e.pointerId))drag(e)}
+for(const [name,file,shift,study] of [['侧面','profile',3.40],['转头','listening',2.47],['斜前方','three_quarter',1.98],['头部','portrait',0],['同框','encounter',1.66],['口鼻长度','profile',0,true]]){
+ let btn=document.createElement('button');btn.textContent=name;document.querySelector('nav').append(btn)
+ btn.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(el=>el.classList.toggle('active',el===btn))
+ get('before').textContent=study?'V4 · 缩短前':'V3'
+ get('new').src=file+'.png';get('old').src=study?'long_profile.png':'../v3/'+file+'.png'
+ get('old').style.transform='translateX('+shift+'%)'
+ move(file==='profile'?19:42)
+ }
+}
+document.querySelector('nav button').click()
+</script></html>

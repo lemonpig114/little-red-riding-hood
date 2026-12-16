@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>银绣与篱笆　／　第五稿 · 分镜台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#17191e;color:#f5eddb;font:15px/1.65 "Microsoft YaHei",sans-serif;--accent:#e3ba84}
+main{width:min(1180px,96vw);margin:2.6vh auto}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font:600 24px/1.4 SimSun,serif;letter-spacing:.17em;margin:0}small,.muted{color:#a9a5a1;letter-spacing:.08em;font-size:13px}
+header{margin-bottom:16px}article{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px}
+article.clean{grid-template-columns:1fr;max-width:min(100%,max(710px,calc((100vh - 259px)*1.7778)));margin:auto}article.clean aside{display:none}
+#board{position:relative;cursor:pointer;outline:1px solid #393330;overflow:hidden}
+svg{display:block;width:100%}#cap{pointer-events:none;position:absolute;bottom:4%;text-shadow:1px 1px 4px #17131b;text-align:center;width:100%;font:bold clamp(13px,1.66vw,23px)/1.8 SimSun,serif}
+#cap span{color:#ecc398;font-size:.78em}
+aside{padding:8px 10px}h2{font:600 22px/1.5 SimSun,serif;margin:14px 0}p{color:#cac4b8;margin:10px 0 20px}b{color:var(--accent);font-weight:500}
+button{background:#26272d;color:inherit;border:1px solid #45444a;border-radius:4px;padding:8px 14px;cursor:pointer;font:inherit}
+button:hover,button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}button:disabled{opacity:.3;cursor:default}
+button#next{background:#ecd0a5;color:#2b2123;border-color:#ecd0a5}
+#rail{display:flex;gap:3px;margin:14px 0 16px}#rail button{padding:5px 0;flex:1;min-width:0;border:0;border-top:3px solid #655052;font:13px/1.3 monospace;color:#beb5ac}
+#rail .yard{border-color:#b0996e}#rail .night{border-color:#687896}#rail .now{background:#e3ba84;color:#201d24;border-color:#e3ba84}
+footer{margin-top:15px;border-top:1px solid #35353a;padding:12px 0;color:#a9a5a1;font-size:13px}
+#number{font:16px monospace;letter-spacing:.04em}#cue{position:absolute;bottom:12%;width:100%;text-align:center;font-size:clamp(12px,1.45vw,20px);pointer-events:none}
+#cue span{background:#211e27e6;color:#ffefd1;padding:.44em 1em;border:1px solid #ffefd177;border-radius:4px}
+@media(max-width:890px){article{display:block}aside{padding:0}h2{font-size:19px;margin:0}aside p{margin:4px 0}button{padding:5px 8px;font-size:13px}#rail button{font-size:10px}#rail{margin:8px 0}.muted{font-size:11px}main{margin:10px auto}}
+#scrub{display:block;margin:7px 0 4px;width:100%;height:13px;accent-color:#e3ba84;cursor:ew-resize}
+#rail{margin:8px 0 12px}
+#rail button{font-size:clamp(8px,1vw,13px)}
+#rail button:focus-visible{outline:1px solid #fbdfab}
+#cap{bottom:4.7%;text-shadow:0 1px 3px #17131b,0 0 9px #17131b,0 1px 15px #17131b;pointer-events:none}#cap span{color:#ffd896}
+#board{isolation:isolate;background:#241f2b}
+#rail .active:not(.now){border-color:#85bfb4}
+#cue{bottom:11%}#cue span{font-size:.88em}
+header button{font-size:14px;padding:7px 10px}
+#number{font-size:14px}
+@media(max-width:680px){#rail{display:grid;grid-template-columns:repeat(14,1fr)}#rail button{font-size:11px}#cap{bottom:3.5%}#number{font-size:11px}#cue{bottom:15%}}
+</style>
+<main>
+<header><div class="row"><h1>银绣与篱笆</h1><small>半个钟头　 /　分镜草案 05</small></div>
+<div class="row"><button id="memory">06　披风转场</button><button id="kind">14　缝口袋</button><button id="summon">16　藏起与取回</button><button id="captions" aria-pressed="true">对白</button><button id="notes" aria-pressed="false">导演批注</button><button id="match">对照两次挥剑</button></div></header>
+<article id="layout" class="clean">
+<section>
+<div id="board"><svg viewBox="0 0 960 540" id="frame" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="day" x2="0" y2="1"><stop stop-color="#95aaa4"/><stop offset=".63" stop-color="#fce5b1"/><stop offset="1" stop-color="#e8aa74"/></linearGradient>
+<linearGradient id="home" x2="0" y2="1"><stop stop-color="#84968a"/><stop offset=".59" stop-color="#ffe7ad"/><stop offset="1" stop-color="#e3b66c"/></linearGradient>
+<linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#263257"/><stop offset=".48" stop-color="#bd7585"/><stop offset=".75" stop-color="#ffc37c"/><stop offset="1" stop-color="#774b68"/></linearGradient>
+<linearGradient id="cloth" x2="1" y2=".18"><stop stop-color="#dfc9a4"/><stop offset=".38" stop-color="#fff3d3"/><stop offset=".62" stop-color="#f1debb"/><stop offset=".82" stop-color="#ffedc5"/><stop offset="1" stop-color="#caa786"/></linearGradient>
+<linearGradient id="red" x2=".5" y2="1"><stop stop-color="#d05543"/><stop offset="1" stop-color="#792c34"/></linearGradient>
+<filter id="defocus" x="-10%" y="-15%" width="120%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur id="bgblur" stdDeviation="0"/></filter>
+<filter id="nearsoft" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur id="fgblur" stdDeviation="0"/></filter>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".58" numOctaves="2" stitchTiles="stitch"/></filter>
+<g id="star" fill="#fff4c8"><path d="M0 -12 Q1 -1 8 0 Q1 1 0 12 Q-1 1 -8 0 Q-1 -1 0 -12"/></g>
+</defs><g id="draw" stroke-linejoin="round" stroke-linecap="round"></g>
+<rect width="960" height="540" filter="url(#grain)" opacity=".095" style="mix-blend-mode:multiply"/></svg>
+<div id="cap"></div><div id="cue"></div></div>
+<input id="scrub" type="range" min="0" max="1" step=".001" value="0" aria-label="当前镜头进度"><div id="rail"></div>
+<nav><div class="row"><button id="prev">←</button><button id="next">下一格 →</button><button id="play">连看</button><button id="reset">重看</button></div><b id="number"></b></nav>
+</section><aside><small id="where"></small><h2 id="name"></h2><p id="direction"></p><b>这一格看哪里</b><p id="gaze"></p><small id="clock"></small></aside>
+</article>
+<footer>分镜草案　·　← → 翻格，空格播放或暂停，拖时间条看动作。D 追上去，J 挥剑，H 隐藏对白。上方片段按钮可单独重播。青色标记为动态格。</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),ink='#241f2b',dark='#41303a',paper='#fff0cf',silver='#e6efe8',skin='#f8cc9f'
+const P=(d,c=ink,s='none',w=1,more='')=>'<path d="'+d+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+w+'" '+more+'/>'
+const L=(d,c,w,more='')=>P(d,'none',c,w,more), G=(x,y,z,s=1,extra='')=>'<g transform="translate('+x+' '+y+') scale('+s+')" '+extra+'>'+z+'</g>'
+const C=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
+const R=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>'
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const star=(x,y,s=1)=>G(x,y,'<use href="#star"/>',s)
+const blade=(x,y,a,s,col=ink)=>G(x,y,P('M-6 4 L-7 -137 L0 -161 L7 -137 L6 4 Z M-32 -1 Q0 -14 32 -1 Q6 0 4 9 L4 29 L0 35 L-4 29 L-4 9 Q-6 0 -32 -1',col,ink,1.5)+(col==ink?'':L('M0 -150 L0 -5','#7990a1',2)+star(0,-4,.84)),s,'style="transform-origin:0 0"').replace('scale('+s+')','rotate('+a+') scale('+s+')')
+function twig(x,y,a,s=1,tone="#684133"){
+ return '<g transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')">'+L('M0 20 L0 -48 L6 -75 L4 -146 M5 -87 L-16 -114 M4 -119 L18 -137',tone,7)+'</g>'
+}
+function girl(x,y,s=1,pose='rest',shadow=false,armOn=true,young=false){
+ const red=shadow?ink:'url(#red)', white=shadow?ink:paper, face=shadow?ink:skin
+ let arm=Array.isArray(pose)?pose:{raise:[84,-174],cut:[102,-74],reach:[92,-118],hide:[48,-165],stop:[74,-130],touch:[60,-104],run:[-50,-90]}[pose]||[31,-77]
+ const [a,b]=arm
+ return G(x,y,
+ L(pose=='run'?'M-8 -70 L-37 -30 L-65 -25 M16 -63 L49 -50 L39 -4 L54 -4':'M-8 -70 L-13 -6 L-1 -5 M13 -66 L24 -5 L38 -5',ink,15)+
+ P('M-22 -137 Q-21 -98 -66 -59 Q-26 -36 60 -49 L30 -82 L17 -132 Z',ink)+P('M-7 -105 L26 -110 Q39 -70 52 -62 Q22 -47 -6 -58 Z',white)+
+ (young&&!shadow?youngCape():P(pose=='run'?'M-18 -164 Q-59 -151 -148 -113 Q-128 -113 -119 -102 L-140 -88 Q-91 -102 -40 -77 L8 -143 Z':'M-23 -165 Q-46 -130 -88 -78 L-72 -79 L-87 -61 Q-56 -73 -30 -65 L-11 -85 L10 -149 Z',red,ink,2))+
+ P(young?'M-29 -178 Q-44 -167 -44 -139 L-55 -120 Q-40 -123 -25 -129 L7 -115 L21 -162 Z':'M-29 -178 Q-55 -165 -53 -132 L-76 -111 Q-41 -106 -25 -129 L7 -115 L21 -162 Z',white,ink,2)+
+ P('M-22 -202 Q16 -219 35 -180 L42 -171 L34 -168 Q30 -153 14 -155 L-18 -162 Z',face,ink,2)+
+ P('M-29 -188 Q1 -217 38 -185 L15 -190 L19 -179 L4 -185 Q-4 -155 -27 -150 Z',white)+
+ P('M-53 -158 L-42 -187 Q-15 -260 38 -199 L47 -180 Q35 -196 12 -195 Q-17 -176 -18 -154 L27 -142 L20 -132 Q-14 -131 -53 -158 Z',red,ink,2)+
+ (shadow?'':C(27,-174,3,ink)+L('M-36 -195 Q-10 -236 26 -207','#f18b63',3)+C(18,-141,4,'#e6b676'))+
+ (armOn?L('M2 -128 L'+(a*.46)+' '+(b*.55-48)+' L'+a+' '+b,ink,17)+C(a,b,8,face):''),s)
+}
+function gran(x,y,s=1,shadow=false,embrace=false,fold=false,custom=''){
+ let apron=shadow?ink:'#e0c599',hair=shadow?ink:'#e2d6bf',f=shadow?ink:skin
+ return G(x,y,P('M-44 -206 Q35 -241 54 -135 L82 -9 L-82 -9 L-60 -126 Z',ink)+
+ P('M-32 -150 Q-53 -93 -66 -31 Q-48 -21 31 -34 L2 -142 Z',apron)+
+ C(26,-237,26,hair)+C(-12,-209,47,hair)+P('M-53 -219 Q-68 -198 -76 -193 L-65 -189 Q-57 -167 -27 -171 L-2 -209 Z',f)+
+ P('M-60 -223 Q-47 -252 -4 -236 L22 -198 Q-28 -187 -60 -223',hair)+
+ L('M-64 -202 Q-57 -184 -47 -204 L-24 -211',ink,3)+L('M-60 -182 Q-51 -179 -44 -186',ink,2)+
+ (custom|| (fold?L('M-31 -158 L-88 -116 L-130 -103 M7 -146 L-20 -97 L-86 -91',ink,21)+C(-132,-102,12,f)+C(-89,-89,12,f):embrace?L('M-40 -149 Q-76 -130 -135 -118',ink,24):L('M-38 -159 Q-88 -116 -110 -195 M-9 -147 Q65 -85 94 -196',ink,20)+C(-110,-201,11,f)+C(94,-200,11,f)+L('M-118 -208 l-6 -8 M-112 -206 l-5 -14 M-106 -205 l0 -13 M92 -201 l2 -16 M97 -201 l6 -11',f,5))),s)
+}
+const basket=(x,y,s=1)=>G(x,y,L('M-34 -31 C-34 -99 34 -99 34 -31','#634033',6)+P('M-47 -40 L45 -40 L32 0 L-34 0 Z','#915636',ink,3)+L('M-41 -30 H39 M-39 -21 H36 M-35 -12 H35','#d39853',4)+P('M-31 -43 Q-15 -56 23 -42 L-2 -21 Z',paper),s)
+function wolf(x,y,s=1){
+ return G(x,y,P('M-42 -68 Q-112 -38 -146 -68 Q-115 -22 -63 -40 L-78 -7 L-61 -2 L-44 -33 L-34 -55 L12 -51 L26 -1 L44 -2 L37 -11 L35 -65 L57 -98 L37 -133 L32 -105 L8 -136 L7 -108 L-34 -92 L-19 -83 L13 -81 Q-44 -90 -58 -76 Z','#5d5350',ink,3)+P('M-27 -90 L17 -94 L30 -73 L43 -90 L26 -47 L18 -71 Z','#dfcda4')+C(4,-99,3,'#ffdf93'),s)
+}
+function bg(home=false,night=false){
+ let b=R(0,0,960,540,home?'url(#home)':'url(#day)')
+ if(night)b+=R(404,0,556,540,'url(#dusk)')+C(694,110,36,'#ffedba')+C(706,99,34,'#635171')
+ b+=rep(41,i=>G(i*26-20,450,P('M-53 0 L-23 -83 H-36 L-12 -156 H-27 L0 -222 L32 -133 L17 -133 L49 -54 L33 -63 L56 0',night&&i>15?'#4b495d':'#838264'),.61+.48*Math.sin(42*i)**2,'opacity=".52"'))
+ if(night)b+=G(620,426,P('M-52 0 V-155 H-26 V-190 H-35 L0 -275 L35 -190 H26 V-130 H56 V0','#504258')+C(0,-160,15,'#ffd597')+L('M0 -170 V-160 L8 -155',ink,2))
+ b+=P('M0 0 H102 Q48 107 108 371 L228 435 H0 M54 159 Q93 67 321 -18 H211 Q119 11 54 88',home?'#6e523c':dark)
+ b+=rep(13,i=>G(36+i*77,435,P('M-11 0 L-10 -105 L0 -114 L12 -106 L11 0',night&&i>5?'#302637':'#74503c')))
+ b+=L('M0 357 L965 343 M0 401 L955 383',dark,13)
+ b+=rep(53,i=>C(19*i,4+19*Math.sin(i*.35),21+24*Math.sin(i*1.33)**2,home?'#666342':'#39333a'))
+ return b
+}
+const ground=()=>P('M0 434 Q228 428 415 439 L960 428 V540 H0 Z',ink)+rep(129,i=>G(i*7.6,438,P('M-5 3 L-9 -13 L-2 -5 L2 -18 L6 -8 L12 -11 L7 6',ink),.45+Math.sin(122*i)**2))
+// A few briars weave through the old rails. The path behind is daylight until the cut.
+function cane(a,b,c,d,width,color,count,phase=0){
+ const point=t=>a.map((x,i)=>x*(1-t)**3+3*b[i]*t*(1-t)**2+3*c[i]*(1-t)*t*t+d[i]*t**3)
+ let body='M'+a.join(' ')+' C'+[...b,...c,...d].join(' ')
+ let out=L(body,color,width)+L(body,'#a57760',.95,'transform="translate(-1.5 -1.8)" opacity=".72"')
+ for(let j=0;j<count;j++){
+  const t=(j+.53)/count,p=point(t),q=point(t+.004),angle=Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI
+  const flip=(j+phase)%2?1:-1,h=flip*(width*.82+3.4+(j%3))
+  out+=at(p[0],p[1],angle,1,P('M-6 0 Q2 '+(h*.45)+' 3 '+h+' Q4 '+(h*.5)+' 6 0Z',color))
+  if((j+phase)%3===1)out+=at(p[0],p[1],angle+(-flip*50),.92,P('M0 0 Q12 -10 24 -4 Q13 5 0 0',phase%2?'#695242':'#554340')+P('M9 -3 Q15 -17 24 -17 Q24 -10 9 -3','#86624c'))
+ }
+ return out
+}
+function hedge(open=false,split=false){
+ let b=''
+ // Only the knots in the gap part. The rose growing along the fence stays put.
+ for(let j=0;j<5;j++){
+  const x=743+j*53
+  b+=cane([x,452],[x-86,347],[x+82,346],[x+24,244+41*Math.cos(j*4)],5+(j%3),'#5b423b',6,j)
+ }
+ b+=cane([981,312],[856,390],[796,289],[714,296],8,'#4c3436',7)
+ b+=cane([754,454],[709,382],[702,356],[691,289],9,dark,5,2)
+ if(open)return b+cane([442,447],[437,418],[472,424],[511,409],7,dark,3)+cane([710,424],[704,402],[682,398],[664,385],6,dark,3)
+ if(split)return b+cane([522,443],[509,378],[526,324],[588,311],6,dark,4)
+ b+=cane([472,454],[577,353],[472,236],[610,200],9,dark,8)
+ b+=cane([712,435],[677,301],[548,392],[481,338],8,'#483039',7,1)
+ b+=cane([528,449],[543,321],[728,310],[682,221],7,'#67413e',7,3)
+ b+=cane([662,438],[714,347],[531,343],[537,238],9,dark,8,1)
+ b+=cane([432,442],[462,385],[455,314],[612,275],7,'#4e3339',6)
+ b+=cane([751,373],[730,280],[633,216],[570,253],7,'#5e393a',7)
+ b+=cane([494,426],[583,370],[630,455],[748,328],6,dark,8)
+ return b
+}
+const clip=''
+function sheets(open=false){
+ return L('M0 39 Q563 98 960 34',ink,4)+P(open?'M18 46 Q241 62 470 66 Q471 215 354 394 L9 423 Z':'M18 46 Q241 62 594 66 Q566 230 616 408 L9 423 Z','url(#cloth)')+P(open?'M693 57 L965 38 V397 L817 391 Q722 278 693 57':'M593 65 L965 38 V397 L580 402 Q615 235 593 65','url(#cloth)')+
+ rep(5,i=>L('M'+[50,230,381,754,899][i]+' 49 l3 31','#89614c',8))
+}
+
+// All diagrams share stage coordinates. Shadow shapes are single-colour silhouettes.
+const sm=(a,b,x)=>{let u=Math.max(0,Math.min(1,(x-a)/(b-a)));return u*u*(3-2*u)}
+const mix=(a,b,u)=>a+(b-a)*u
+const wrap=(body,attrs='')=>'<g '+attrs+'>'+body+'</g>'
+const obj=(id,html)=>wrap(html,'id="'+id+'"')
+const fade=(html,a)=>a<=0?'':wrap(html,'opacity="'+Math.min(1,a)+'"')
+const at=(x,y,a,s,html)=>wrap(html,'transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')"')
+const stillRoad=bg()+ground(), sunny=bg(true), linen=sheets(),floorArt=ground(), brambles=hedge()
+const wall=P('M69 107 L559 86 L562 409 L58 420 Z','#dfb983')+rep(10,j=>L('M'+(74+51*j)+' 108 l8 305','#bd936d',2))
+const homeBack=sunny+linen, yardFeet=L('M755 387 L748 423 L735 424 M798 389 L812 423 L825 424',ink,13)
+const gate=bg()+wall+G(62,0,brambles)
+const laundry=P('M270 392 Q318 366 369 394 L360 431 H280 Z','#a16746',ink,3)+L('M278 403 H365 M281 415 H361','#d9a369',3)+P('M264 396 Q277 365 305 378 Q318 361 335 382 Q355 368 371 392 Q320 384 327 420 L300 421 L299 393 Z',paper)
+const stitches=L('M399 285 Q404 303 419 316 M430 325 Q448 339 468 340 M483 339 L494 333 M509 323 Q532 303 540 282',silver,5)
+const patch=L('M307 412 l31 -23 l41 12 l29 -17 M319 412 l2 13 m14 -25 l3 12 m12 -8 l2 12','#e3b387',4)
+
+const rim='M384 252 Q476 312 557 256'
+const pouchBack=P('M384 252 Q471 284 557 256 Q518 326 463 344 Q416 333 384 252','#492335',ink,3)
+const pocketClip='<defs><clipPath id="slot"><path d="M0 -300 H960 V232 L557 256 Q476 312 384 252 H0Z"/></clipPath></defs>'
+function cloth(w=0){
+ const x=115+w,y=176-w*.65
+ return P('M-40 '+x+' Q233 123 398 174 Q608 247 785 '+y+' Q731 302 554 406 Q296 534 -10 '+(519-w),'url(#red)',ink,6)+
+ L('M-16 '+(x+38)+' Q258 146 421 209 Q582 255 739 '+(y+35)+' Q646 335 463 410 Q187 485 -4 '+(477-w),'#e0a06d',5,'stroke-dasharray="10 11"')+
+ P('M20 '+(376-w)+' Q142 197 399 231 Q240 245 161 326 Q299 286 421 309 Q208 288 20 '+(376-w),'#702936')
+}
+function pocketFront(old=false){
+ return P(rim+' Q534 340 468 355 Q391 345 384 252',old?'#b14a3e':'#983039',ink,3)+stitches
+}
+function hem(w=0,wear=1,inside=''){
+ return cloth(w)+fade(patch,wear)+pouchBack+inside+pocketFront(wear<.5)
+}
+function palm(x=471,y=270,s=1,side=-1,color=paper){
+ const lines=P('M128 -147 L650 -637 L887 -407 L246 -87 Z',color==paper?ink:'#536353',ink,4)+P('M-4 -10 Q-31 6 -51 4 Q-87 2 -75 -15 L-15 -48 Q14 -85 77 -101 L188 -192 L290 -102 L172 -44 Q116 19 66 46 L-7 55 Q-32 54 -26 39 L40 17 L91 -30 L30 -7 Z',skin,ink,4)+
+ L('M36 25 L88 -1 M49 38 L95 13','#a96253',3)+P('M97 -121 L165 -178 L290 -122 L205 -53 Z',color,ink,3)
+ return G(x,y,wrap(G(74,9,lines),'transform="scale('+side+' 1)"'),s)
+}
+const opening=loadOpening()
+function loadOpening(){
+ return [
+  clip+bg()+hedge()+girl(195,431,1.1,'hide')+wolf(423,428,1.14)+basket(164,383,.8)+floorArt,
+  clip+bg()+hedge(false,true)+girl(231,432,1.13,'run')+basket(166,374,.78)+G(545,239,P('M205 -19 Q73 130 -58 32 Q37 75 161 -69 Z','#5d5350',ink,3))+floorArt
+ ]
+}
+// The gold border passes (49.23,121.29) at u=.30. Both shots use this cloth coordinate.
+const seamPoint=[49.23,121.29], seamOnChild=[-63,-97], seamScale=.105, seamAngle=-65
+const stitchLine=at(...seamPoint,9.62,1,
+ L('M-35 0 H35','#823539',8)+
+ L('M-33 0 H-21 M22 0 H34','#ebaf75',5)+
+ P('M-15 0 Q-18 -8 -10 -9 Q-3 -9 0 0 Q-4 6 -10 6 Q-16 5 -15 0 M0 0 Q6 -10 11 -9 Q19 -7 14 0 Q7 6 0 0','#8f3833','#ffc17b',2.8)+
+ L('M-3 2 L-9 13 M2 2 L8 10','#ffd998',2.7))
+function youngCape(){
+ // Bare lining. No pocket, repair patch, adult hand or thorn on this side of the cut.
+ return P('M-78 -81 L-93 -66 L-82 -69 L-94 -58 Q-62 -67 -39 -58 L-8 -141 L-25 -145Z','url(#red)',ink,2)+
+ at(...seamOnChild,seamAngle,seamScale,G(-seamPoint[0],-seamPoint[1],corner(0,0,675,191,0,0)))
+}
+const firstFigure=(ax,ay,angle,peer=0)=>G(143,434,wrap(girl(0,0,1,[ax,ay],false,true,true),'transform="rotate('+(3*peer)+') scale(1 '+(1+.045*peer)+')"'),.88)+twig(143+.88*ax+4.4*peer,434+.88*ay-.88*peer,angle,.85)
+function yard(n,t,backOnly=false){
+ let b=sunny
+ if(n<=11){
+  const raise=sm(0,1.42,n<10?0:n===10?t:2)
+  const ax=mix(66,84,raise),ay=mix(-99,-174,raise)
+  const peer=n===8?Math.sin(Math.PI*sm(.18,2.84,t)):0
+  const childPose=(x,y,s,shadow)=>G(x,y,wrap(girl(0,0,1,[ax,ay],shadow),'transform="rotate('+(3*peer)+') scale(1 '+(1+.045*peer)+')"'),s)
+  const shx=389+ax+5*peer,shy=416+ay-1*peer
+  const a=mix(56,32,raise)
+  const peek=n===9?Math.sin(Math.PI*sm(.05,2.97,t)):0
+  b+=yardFeet+linen+fade(gran(776,407,1.13,true),.48)
+  if(peek>0)b+=fade(P('M594 105 Q556 153 594 224 Q617 188 594 105',dark)+C(590,165,10,skin)+C(585,163,4,ink),peek)
+  // The child's prop and the silhouette differ from their first appearance.
+  b+=fade(childPose(389,416,1,true)+blade(shx+Math.sin(a*Math.PI/180)*14,shy-Math.cos(a*Math.PI/180)*14,a,.9,ink),.74)
+  if(!backOnly)b+=firstFigure(ax,ay,mix(56,37,raise),peer)+laundry
+ }else if(n===12){
+  b+=gran(592,438,1.13)+sheets(true)+girl(249,434,.88,'cut',false,true,true)+twig(339,369,99,.85)+laundry
+ }else if(n===13){
+  b+=sheets(true)+G(478,435,gran(40,0,1.05,false,true)+girl(-42,0,.84,'reach',false,true,true)+L('M69 -150 Q43 -94 -58 -124',ink,26)+C(-59,-124,11,skin))+twig(516,338,60,.82)+laundry
+ }else{
+  b+=sheets(true)+gran(620,438,1.13,false,false,true)+girl(315,436,.87,'touch')+
+   P('M469 312 Q503 333 531 331 L655 436 H398 Q479 386 469 312','url(#cloth)',ink,2)+twig(367,345,42,.84)+laundry
+ }
+ return b+floorArt
+}
+const firstYard=yard(8,0), waitingYard=yard(8,0,true), quietYard=sunny+yardFeet+linen+fade(gran(776,407,1.13,true),.48)+floorArt
+// Grandma puts down the linen before she reaches for the lining.
+// Her hands stay attached to the sheet corners until the basket takes the weight.
+function kindness(t){
+ const take=sm(1.8,3.38,t),down=sm(3.55,4.77,t),give=sm(5.12,6.9,t),up=sm(6.87,7.62,t)
+ const lean=sm(4.94,6.5,t)
+ const leftX=412+40*take-4*down, rightX=520-9*down
+ const leftY=303+65*down, rightY=309+61*down
+ const ax=leftX+28*(1-take)-42*give,ay=leftY-5*(1-take)-8*give-33*up
+ const bx=rightX-23*give,by=rightY-24*give
+ const gx=570-32*lean,gy=440+43*lean
+ const basket4=P('M396 383 H542 L525 435 H411 Z','#985d39',ink,3)+L('M401 394 H537 M406 410 H531 M410 424 H526 M421 385 L430 434 M509 385 L504 434','#e5a55a',4)
+ const cloth4=P('M'+leftX+' '+leftY+' Q456 '+(327+55*down)+' '+rightX+' '+rightY+' Q508 373 532 394 Q493 402 454 391 L426 408 Q468 345 '+leftX+' '+leftY,'url(#cloth)',dark,2)+
+ L('M'+(leftX+9)+' '+(leftY+8)+' Q479 376 431 399 M'+(rightX-6)+' '+(rightY+11)+' Q491 371 523 398','#c5a681',2)
+ const sleeves=L('M'+(gx-32)+' '+(gy-152)+' Q'+(gx-84)+' '+(gy-126)+' '+ax+' '+ay+' M'+(gx+13)+' '+(gy-151)+' Q'+(gx-7)+' '+(gy-84)+' '+bx+' '+by,ink,22)
+ const child=girl(337,436,.87,[-28,-95],false,true,true)+twig(313,353,-51,.8)+
+ L('M335 330 Q361 347 '+(412-take*53)+' '+(304+42*take),ink,14)+C(412-take*53,304+42*take,7,skin)
+ // The gold clasp is part of the cape. The white sheet remains on the basket.
+ const lining=fade(P('M350 314 Q367 335 '+ax+' '+ay+' Q389 365 327 381 L335 348 Z','url(#red)',ink,2)+
+ L('M337 373 Q367 362 '+(ax-3)+' '+(ay+6),'#e0a06d',2,'stroke-dasharray="4 4"')+C(353,314,5,'#e6b676'),sm(5.95,6.79,t))
+ return sunny+sheets(true)+G(gx,gy,wrap(gran(0,0,1,false,false,false,'<g/>'),'transform="rotate('+(-5*lean)+')"'))+basket4+cloth4+child+sleeves+lining+C(ax,ay,11,skin)+C(bx,by,11,skin)+floorArt
+}
+function firstSeam(t){
+ const thread=sm(.69,3.74,t),point=thread*4,j=Math.min(3,Math.floor(point))
+ const marks=[[399,285],[419,316],[468,340],[494,333],[540,282]]
+ const [x,y]=marks[j], [nx,ny]=marks[j+1], f=sm(.18,.88,point-j)
+ const px=mix(x,nx,f),py=mix(y,ny,f),pull=Math.sin(Math.PI*(point-j))
+ const edge=P(rim+' Q534 340 468 355 Q391 345 384 252','#b14a3e',ink,3)
+ let b=homeBack+R(0,0,960,540,'#d39c6330')+cloth(1.9*Math.sin(t*2.4))
+ b+=C(131,164,31,'#966238')+C(131,164,23,'#e6b676')+C(124,155,6,'#ffefb0')
+ b+=pouchBack+edge+wrap(stitches,'clip-path="url(#seam)"')+'<defs><clipPath id="seam">'+R(370,236,px-370,157,'white')+'</clipPath></defs>'
+ b+=palm(389,255,.53)+L('M'+px+' '+py+' q43 '+(36+49*pull)+' 81 -37',silver,3)+
+ L('M'+px+' '+py+' l84 -100','#fff9d6',6)+palm(px+51,py-64-21*pull,.97,1,'#67756a')
+ return b
+}
+// The stick stays in the child's fist. Only the projection passes through the lip.
+function heldTwig(x,y,angle,s){
+ const grip=wrap(L('M-13 3 L-40 21 L-96 44',skin,30)+P('M-42 0 L-90 24 L-76 67 L-25 35Z',paper,ink,2.7)+P('M-84 22 L-372 110 L-300 279 L-63 75 Z',ink)+C(-10,0,22,skin),'transform="translate(-2 1)"')
+ const fingers=P('M-10 -18 Q5 -31 13 -18 Q21 -8 17 9 Q12 23 -4 19 L-8 9 Q-4 4 -5 -3 Z',skin,ink,2.15)+L('M3 0 L15 -3 M3 9 L15 6','#be7a5e',2)+P('M-25 -13 Q-19 -31 4 -24 Q16 -17 3 -12 L-12 -5',skin,ink,2)
+ return G(x,y,grip+twig(0,0,angle,s)+fingers)
+}
+function sewing(n,t){
+ if(n===15)return firstSeam(t)
+ let b=homeBack+R(0,0,960,540,'#d39c6330')
+ // Same fork on both surfaces. Keep the physical stick on the left until the shadow is gone.
+ const clock=(n===16?0:n===17?t:n===18?3.45+t:5.65+t)
+ const align=sm(.16,3.22,clock),sink=sm(4.13,7.46,clock)
+ const angle=mix(87,-1,align)
+ const branchX=mix(193,224,align),branchY=mix(235,279,align)
+ const scale=mix(2.95,1.36,align)
+ const projected=twig(mix(208,469,align),mix(247,268,align)+229*sink,angle,scale,ink)
+ const inside=wrap(projected,'clip-path="url(#slot)" opacity="'+(.36+.46*align)+'"')
+ const release=sm(7.47,8.67,clock)
+ b+=pocketClip+hem(1.9*Math.sin(clock*2.4),0,inside)+fade(C(131,164,31,'#966238')+C(131,164,23,'#e6b676')+C(124,155,6,'#ffefb0'),1-sm(6.8,8.41,clock))
+ if(release<1)b+=heldTwig(branchX-333*release,branchY+251*release,angle-39*release,scale)
+ if(n===19)b+=palm(471-545*(1-release),270+60*(1-release),.74)
+ return b
+}
+function ending(n){
+ const beyond=n>=26
+ let b=clip+(beyond?bg(false,true)+hedge(true):gate)
+ if(n===25)b+=fade(girl(365,410,1,'cut',true)+blade(481,338,99,1,ink),.65)
+ b+=girl(n===27?537:249,435,1.13,n===27?'rest':'cut')+basket(124,434,.91)
+ if(n===25||n===26)b+=P('M219 278 Q263 308 322 309 Q295 349 214 342 Z','url(#red)',ink,2)+L('M250 291 Q296 338 364 351',ink,16)+blade(381,354,99,1.21,silver)+C(364,351,8,skin)
+ if(n===25)b+=L('M440 124 Q638 175 570 384',paper,6)+L('M511 344 L563 361 L577 332 M521 362 L613 419',paper,3)
+ if(n===27)b+=rep(18,j=>C(516+(j*131%444),273+Math.sin(j*7)*126,2.5,'#ffdd8d'))
+ return b+floorArt
+}
+
+// A locked close-up. Only the loose edges of the cloth react to the breeze.
+const focusBack=body=>wrap(body,'filter="url(#defocus)"')
+const focusFront=body=>wrap(body,'filter="url(#nearsoft)"')
+// Keep the camera on the village side of the line between her and the gate.
+// In close-up units the thorn tip stays at (788,125) while the cloth clears it.
+const hook4=P('M1153 581 Q1031 342 963 289 Q913 248 871 232 Q792 199 788 125 Q808 181 887 197 L911 194 L896 203 Q970 238 1023 314 L1009 274 L1041 341 Q1120 425 1210 506 Z',dark,ink,4)+L('M803 170 Q823 204 887 217 Q978 246 1037 365','#a46f57',4)
+const openingFloor=bg()+G(57,0,brambles)+floorArt
+const frontSleeve=(x,y,rootX=-90,rootY=10)=>{
+ const shoulder= L('M'+rootX+' '+rootY+' Q'+(x-419)+' '+(y+21)+' '+(x-163)+' '+(y-19),ink,101)
+ return shoulder+G(x,y,P('M-122 -42 Q-94 -63 -60 -41 Q-39 -32 -15 -27 Q9 -23 5 -9 Q1 -2 -33 -7 L-61 -8 L-37 13 L-11 15 Q-2 18 -7 27 Q-12 37 -44 37 Q-72 36 -108 24 L-157 17 L-148 -33 Z',skin,ink,4)+L('M-75 3 L-49 22 L-20 24','#b27057',3)+P('M-180 -65 L-117 -50 Q-127 -19 -121 30 L-193 23 Z',paper,ink,4))
+}
+function corner(px,py,x,y,w,visible){
+ // Pull on the free corner only. The lower lining and the pocket share their seam.
+ const top=py+115+w, base=py+519-w
+ const body=P('M'+(px-201)+' '+(top-78)+' Q'+(px+233)+' '+(py+123)+' '+(px+398)+' '+(py+174)+' Q'+(x-172)+' '+(y+56)+' '+x+' '+y+' Q'+(x-54)+' '+(y+126)+' '+(px+554)+' '+(py+406)+' Q'+(px+296)+' '+(py+534)+' '+(px-205)+' '+(base-37)+' Z','url(#red)',ink,5)
+ const seam=L('M'+(px-198)+' '+(top-31)+' Q'+(px+258)+' '+(py+146)+' '+(px+421)+' '+(py+209)+' Q'+(x-194)+' '+(y+79)+' '+(x-46)+' '+(y+35)+' Q'+(x-139)+' '+(y+159)+' '+(px+463)+' '+(py+410)+' Q'+(px+187)+' '+(py+485)+' '+(px-191)+' '+(base-67),'#e0a06d',5,'stroke-dasharray="10 11"')
+ const folds=P('M20 376 Q142 197 399 231 Q240 245 161 326 Q299 286 421 309 Q208 288 20 376','#702936')
+ return body+seam+G(px,py,folds+stitchLine+fade(patch+pouchBack+pocketFront(),visible))
+}
+function snagPose(s){
+ const arrive=sm(.04,1.47,s),step=sm(1.78,2.81,s),slack=sm(3.06,4.24,s)
+ const raise=sm(4.32,5.08,s),free=sm(5.07,6.13,s),lower=sm(5.8,6.68,s)
+ const close=sm(2.16,5.5,s)
+ const gust=sm(.12,.94,s)*(1-sm(1.1,1.66,s))
+ const edgeX=579+259*arrive-163*free,edgeY=259-86*arrive+20*slack-136*raise+134*lower-147*gust
+ const cx=132*arrive-207*step+75*slack,cy=22*(1-arrive)+16*(step-slack)
+ const hx=mix(cx+392,edgeX-94,sm(2.9,4.29,s)),hy=mix(10-67*step,edgeY+28,sm(2.9,4.29,s))
+ return {edgeX,edgeY,cx,cy,hx,hy,close}
+}
+function catchStage(s){
+ const {edgeX,edgeY,cx,cy,hx,hy,close}=snagPose(s)
+ const k=.165*Math.pow(1/.165,close)
+ const view=html=>G(mix(465,788,close),mix(305,125,close),G(-788,-125,html),k)
+ const x=cx-74,y=910+cy
+ const body=girl(x,y,6.86,'rest',false,false)
+ const palmPart=frontSleeve(hx,hy,x+10,y-878)
+ const connect=P('M'+(x-241)+' '+(y-970)+' L'+(cx+139)+' '+(cy+190)+' L'+(cx+156)+' '+(cy+418)+' L'+(x-309)+' '+(y-408)+' Z','url(#red)',ink,4)+C(x+125,y-962,30,'#e6b676')
+ const trim=body+connect+corner(cx,cy,edgeX,edgeY,0,sm(4.47,6.66,s))+hook4+palmPart
+ $('past').setAttribute('transform','translate('+(-192*close)+' '+(-57*close)+') scale('+(1+.38*close)+')')
+ $('past').setAttribute('opacity',1)
+ $('then').setAttribute('opacity',0)
+ $('bgblur').setAttribute('stdDeviation',3*close)
+ $('trim').innerHTML=view(basket(-839,907,5.45)+trim)
+}
+// Track one stitched knot without any transparency on the character.
+// At the cut the child and adult cameras project the same point, tangent and scale.
+const pivot=2.82, length7=6.8, centre=[421,282], atCut=4.72, roll=-36
+function cameraPath(t){
+ const inward=t<=pivot
+ const a=sm(.26,pivot,t), b=sm(pivot,length7,t)
+ const scale=inward?Math.pow(atCut,a):Math.pow(atCut/(.88*seamScale),1-b)
+ const angle=inward?roll*sm(.55,pivot,t):(roll-seamAngle)*(1-sm(pivot,length7-.25,t))
+ const x=inward?mix(seamPoint[0],centre[0],a):mix(centre[0],143+.88*seamOnChild[0],sm(pivot+.8,length7,t))
+ const y=inward?mix(seamPoint[1],centre[1],a)+36*Math.sin(a*Math.PI):mix(centre[1],434+.88*seamOnChild[1],b)+76*Math.sin(b*Math.PI)
+ const origin=inward?seamPoint:[143+.88*seamOnChild[0],434+.88*seamOnChild[1]]
+ return html=>at(x,y,angle,scale,G(-origin[0],-origin[1],html))
+}
+function toMemory(n,t){
+ const track=n===6?0:t
+ const time=n===6?t:t+5.3
+ const touch=sm(0,1.94,time),release=sm(.03,1.27,track)
+ const change=sm(1.95,6.05,time)
+ const wind=(2.4*Math.sin(time*3.1)+1.4*Math.sin(time*4.9))*(1-sm(4.99,6.78,time))*sm(0,.48,time)
+ const focus=sm(3.86,6.75,track)
+ const depth=1+1.21*change+1.94*sm(.15,2.82,track)
+ const widening=1-sm(3.05,length7,track)
+ const backScale=mix(1,depth,widening)
+ const backX=-(backScale-1)*192, backY=-(backScale-1)*119
+ $('bgblur').setAttribute('stdDeviation',((3+8*sm(.06,2.26,time))*(1-focus)).toFixed(2))
+ $('past').setAttribute('transform','translate(-192 -57) scale(1.38)')
+ const showPlayerShadow=track>pivot
+ if($('blanket').showPlayerShadow!==showPlayerShadow){
+  $('blanket').showPlayerShadow=showPlayerShadow
+  $('blanket').innerHTML=showPlayerShadow?waitingYard:quietYard
+ }
+ $('then').setAttribute('opacity',change.toFixed(4))
+ $('then').setAttribute('transform','translate('+backX+' '+backY+') scale('+backScale+')')
+ const camera=cameraPath(track)
+ if(track<=pivot){
+  const actor=girl(-74,910,6.86,'rest',false,false)
+  const fingertip=frontSleeve(mix(581,469,touch)-766*release,mix(219,266,touch)-33*Math.sin(touch*Math.PI)-218*release-51*Math.sin(release*Math.PI),-64-620*release,32-298*release)
+  const lining=corner(0,0,675,191-wind,wind,1)
+  const branch=G(235*sm(.54,2.41,time),119*sm(.54,2.41,time),hook4)
+  $('trim').innerHTML=camera(G(-455*sm(.26,2.38,track),-100*sm(.1,2.64,track),actor)+lining+branch+fingertip)
+ }else{
+  $('trim').innerHTML=camera(firstFigure(66,-99,56)+laundry)
+ }
+}
+const grip=[288,320]
+function armFor(u,v){
+ return [(u-249)/1.13,(v-435)/1.13]
+}
+function shadowPose(x,y,angle,len){
+ const a=angle*Math.PI/180
+ return blade(x+Math.sin(a)*14,y-Math.cos(a)*14,angle,len,ink)
+}
+function liftPose(v){
+ // The lower end trails behind the hand until it leaves the seam.
+ const lift=.14*sm(-6.35,-4.16,v)+.15*sm(-2.56,.06,v)+.71*sm(.09,2.82,v), arc=sm(2.72,4.69,v)
+ const settle=Math.sin(Math.PI*sm(4.91,6.03,v))
+ const x=grip[0]+38*lift+18*Math.sin(Math.PI*arc)+7*arc
+ const y=grip[1]-100*lift+18*Math.sin(Math.PI*arc)+18*arc+14*settle
+ const a=mix(200.81,37,arc)+11*settle
+ const scale=mix(.606,1.04,sm(2.71,4.67,v))
+ return {x,y,a,scale,lift,arc}
+}
+function silverDraw(v){
+ const {x,y,a,scale,lift,arc}=liftPose(v)
+ const r=a*Math.PI/180, along=Math.sin(r), up=-Math.cos(r)
+ // Use one continuous path for the cast shape and its silver surface.
+ const expose=sm(-6.55,-6.07,v)
+ const len=mix(5.6,16,lift), w=scale*mix(.66,1,sm(-2.55,.96,v))
+ const bx=x+along*len,by=y+up*len
+ const distance=Math.max(0,Math.hypot(x-grip[0],y-grip[1])-len)
+ const h=mix(distance/w,161,sm(2.7,3.85,v))
+ let shape=P('M-5 0 L-6 '+(-h*.85)+' L0 '+(-h)+' L6 '+(-h*.85)+' L5 0 Z M-32 -1 Q0 -14 32 -1 Q6 0 4 9 L4 29 L0 35 L-4 29 L-4 9 Q-6 0 -32 -1',ink)
+ const shine=sm(3.7,5.12,v)
+ const edge=fade(P('M-5 0 L-6 '+(-h*.85)+' L0 '+(-h)+' L6 '+(-h*.85)+' L5 0 Z M-32 -1 Q0 -14 32 -1 Q6 0 4 9 L4 29 L0 35 L-4 29 L-4 9 Q-6 0 -32 -1',silver,ink,1.25)+L('M0 -150 L0 -5','#8596a6',1.8),shine)
+ const line=fade(L('M288 320 Q'+(x-6)+' '+(y+85)+' '+x+' '+y,'#fff3c8',1.95),sm(1.85,2.7,v)*(1-sm(4.42,5.2,v)))
+ const lifted=fade(at(bx,by,a,w,shape+edge),expose)
+ return line+(v<2.75?'<defs><clipPath id="lip">'+R(-200,-200,1400,521,'white')+'</clipPath></defs>'+wrap(lifted,'clip-path="url(#lip)"'):lifted)
+}
+function fromMemory(n,t){
+ const now=n===20?sm(.08,2.85,t):1
+ const wide=n===20?0:n===21?sm(2.06,4.14,t):1
+ const v=n===20?-6.65:n===21?t-6.65:n===22?t-2.55:n===23?t:4.95+t
+ const {x,y}=liftPose(v)
+ const finish=sm(.5,3.78,v)
+ const cameraX=mix(471,338,wide)-50*finish
+ const cameraY=mix(270,381,wide)-61*finish
+ const zoom=Math.exp(mix(Math.log(1/.106),Math.log(2.04),wide))-1.04*finish
+ const camera=html=>G(cameraX,cameraY,G(-288,-320,html),zoom)
+ const sceneBase=1+.49*(1-wide)+.12*(1-finish)
+ const sx=288,sy=320,sc=.106
+ const d=sm(-5.35,-3.12,v),look=sm(.28,1.52,v)
+ const wind=Math.sin(t*2.76)*1.65
+ const ahead=liftPose(v+.39)
+ const shadowArm=armFor(ahead.x,ahead.y)
+ const shX=365+shadowArm[0],shY=410+shadowArm[1]
+ const rise=sm(-2.35,-.58,v)
+ const sa=mix(41,12,sm(-2.12,-.15,v))+22*sm(1.25,3.7,v)
+ const shadow=girl(366,410,1,shadowArm,true)+fade(shadowPose(shX,shY,sa,(.61+.23*sm(2.44,3.86,v))*rise),rise)
+ const baseActor=girl(249,435,1.13,armFor(x,y),false,false)
+ const fingertip=mix(.74,1,now)
+ const fore=G(sx,sy,G(-471,-270,hem(wind,now)),sc)
+ const fingers=G(x,y,G(-471,-270,palm(471,270,fingertip)),sc)
+ const cloakEnd=fade(P('M220 269 Q249 291 291 304 L273 354 Q231 331 189 343 Z','url(#red)',ink,1.6),sm(.03,.15,wide))
+ const arm=L('M250 291 Q'+(252+look*23)+' '+(333-look*34)+' '+x+' '+y,ink,16)+C(x,y,8,skin)
+ const thumb=fade(C(x+2,y-2,7.7,skin)+L('M'+(x-3)+' '+(y-6)+' l8 4','#c58564',1.8),d)
+ const tuck=fade(G(288,320,G(-471,-270,pocketFront()),.106),1-sm(.06,.53,v))
+ $('bgblur').setAttribute('stdDeviation',(7*sm(.01,.81,now)*(1-wide)).toFixed(2))
+ $('then').setAttribute('opacity',now)
+ $('then').setAttribute('transform','translate(288 310) scale('+sceneBase+') translate(-288 -310)')
+ $('people').innerHTML=wide>0?camera(fade(shadow,.67)+basket(124,434,.91)+floorArt):''
+ $('trim').innerHTML=camera(fade(baseActor,sm(.015,.15,wide))+cloakEnd+fore+fade(arm,sm(.24,.51,wide))+silverDraw(v)+tuck+fade(fingers,1-sm(.24,.51,wide))+fade(thumb,sm(.24,.51,wide)))
+}
+const motion=[4,5,6,7,8,9,10,14,15,16,17,18,19,20,21,22,23,24]
+function stage(n){
+ $('bgblur').setAttribute('stdDeviation',0)
+ $('fgblur').setAttribute('stdDeviation',0)
+ if(n===3)return openingFloor+girl(289,435,1.13,'run')+basket(221,375,.78)+G(465,305,G(-788,-125,hook4),.165)
+ if(n<=2)return opening[n-1]
+ if(n<=7)return focusBack(obj('past',openingFloor)+obj('then',obj('blanket',quietYard)))+focusFront(obj('trim',''))
+ if(n===14)return kindness(0)
+ if(n<=13)return n===8?firstYard:yard(n,0)
+ if(n<=19)return sewing(n,0)
+ if(n<=24)return focusBack(homeBack+R(0,0,960,540,'#d39c6330')+obj('then',gate+floorArt)+obj('people',''))+obj('trim','')
+ return ending(n)
+}
+function pose(n,t){
+ if(n===4||n===5)catchStage(n===4?t:3.1+t)
+ else if(n===6||n===7)toMemory(n,t)
+ else if(n===14)$('draw').innerHTML=kindness(t)
+ else if(n>=20&&n<=24)fromMemory(n,t)
+ else if(n===8||n===9||n===10)$('draw').innerHTML=yard(n,t)
+ else if(n===15||n===17||n===18||n===19)$('draw').innerHTML=sewing(n,t)
+}
+
+const shots=[
+ [4.4,'小红帽　我可没告诉你，外婆住哪儿。','捂住嘴','狼走出几步又回头。小红帽刚要说话，把嘴捂住。','正式版承接上次倒走，先留出她认出这一幕的时间。'],
+ [4.7,'狼　三棵大橡树底下。我记得。','狼知道路','露出窄缝，狼从缝里钻过去。尾巴一消失，枝条合拢。','看清缺口的位置。'],
+ [1.8,'','路封上了','玩家跟上去。花丛旁的横刺一直留在画面里。','D　追上去。可以停留。'],
+ [3.1,'','往前挤，往后退','篮子搁在左边。她从左向右试探，披风前襟蹭上向上弯的刺。退回来时，衣角留在右边，牵住了肩膀。','看同一个刺尖。她后退，红布才绷直。'],
+ [3.6,'','松一松，再摘下来','她先往前靠一点。手从画面左侧伸过来，托起衣角，越过刺尖以后再向左收回。','镜头始终留在她这一侧。手、红布和刺要一起入镜。'],
+ [5.3,'小红帽　……还在呀。','旧口袋','她从衣角摸到口袋，指尖在袋边停住。衣角的位置稳下来，风只吹动边缘。木篱笆虚掉，阳光慢慢漫进来。','沿着她的指尖找到口袋。'],
+ [6.8,'小红帽　外婆……','同一件披风','她松手。沿着衣缘的金线走，口袋和手先后出了画。两针小小的绣结还在原处，镜头退开时，披风已经垂在孩子背上。','口袋这时还没有缝。镜头退到树枝和小手都入画，孩子才喊第二声“外婆”。'],
+ [3.2,'小红帽（幼时）　外婆？','藏不住的鞋尖','外婆在晾床单。风把刚搭上的另一幅吹到面前，挡住了她。孩子踮脚看了看，明明看见那双鞋，还是装作找不着外婆。','手里是树枝。床单上的影子从第一次出现就已经是无装饰的剑。'],
+ [3.4,'外婆　哎呀，外婆叫床单吃掉啦。','外婆接了她的话','悄悄从缝里看她一眼，立刻又藏好。孩子握紧手里的树枝。','外婆知道她在逗自己，顺着她玩。'],
+ [2.5,'小红帽　我来！','举起树枝','孩子挺起胸膛，把树枝举高。两只手同步抬起来，树枝与剑影各自保持原来的形状。','影子只保留一整块剪影。'],
+ [1.5,'','等她一声令下','外婆的手在布后停住，等孩子先挥下树枝。','留给玩家发现两种轮廓的时间。'],
+ [4.1,'外婆　谢谢你，小骑士。','第一次救到她','孩子一挥。外婆从中间拉开两幅床单，笑得眼睛都眯起来。','记住中间站着谁。第 26 格回到同一个构图。'],
+ [3.7,'外婆　小骑士，借我两只手，帮我叠一下。','都是白天','外婆先抱她一下，再蹲下来把床单的两个角递给她。她左手接住一个，右手还攥着树枝。','白天的日光始终不变。'],
+ [7.7,'小红帽　那我的剑呢？裙子又没有口袋。','床单可以等','她一只手拿着树枝，另一只手接过床单。外婆把白床单接回去，搭到篮子上，弯腰翻起孩子的红披风。','白床单留在篮子上。外婆先接过孩子的活儿，才腾手给她做口袋。'],
+ [4.25,'外婆　来，伸根手指给我。','给小骑士的口袋','顺着同一颗铜扣推近。外婆拿孩子的手指比了比，在红披风内衬上缝了一个小口袋。','夹在晾衣绳上的另一幅床单仍能接住她的影子。'],
+ [3.4,'小红帽　这么小，连树枝都放不下。','试一试','孩子拿树枝一比。长出来好大一截。外婆把她的衣角贴在床单上。','让观众先发现它太小。'],
+ [3.45,'外婆　那，试试它的影子。','对准袋口','她把树枝竖起来。左边是手里的真树枝，右边落到红布上的影子也是分叉的。','刚才床单上是她扮演的小骑士，现在回到阳光下的树枝。'],
+ [2.2,'','从树枝的底端开始','她手里的树枝停住。红布上的影子却沿着衣料滑下去。','保留左边的实物，好让人看清进了口袋的是什么。'],
+ [3.76,'','最后一截分叉','两根小枝尖最后钻进口袋。这时她才把树枝放下，伸出小手按住袋口。','让观众看清分叉。她只收起了树枝的影子。'],
+ [3.1,'','一年又一年','按住袋口的指头长大了。旧补丁出现，身后的白床单变回了木篱笆。','同一只手始终贴着袋口。'],
+ [4.1,'','退回现实','指尖在原处往上一提，出来的却是一道小小的横影。等它离开袋口，镜头才顺着手臂退到中景。','口袋留在身上。篮子的位置没有变。'],
+ [2.55,'','影子先想起来','篱笆上的手先举起来。她低头看自己手里牵着的那一点黑影。','小时候放进去的分叉不见了。让人有时间看清现在的轮廓。'],
+ [4.95,'小红帽　外婆。','把影子带回来','手把黑影慢慢带出来。最后一点离开袋口，镜头才退回全身。影子在她手里舒展开，变成银色。','始终看得到手、影子和口袋三者的关系。'],
+ [3.2,'小红帽　我来。','等玩家','手腕微微一沉，重新举稳。留白，然后等玩家第一次挥剑。','J　挥剑。这里可以无限停留。'],
+ [.78,'','同一个动作','实机采用原版普通攻击的第一段。画面在荆棘松开前停一拍。','先碰到的那一根横刺先松开。'],
+ [4.9,'','第二次','枝条向两侧散去。外婆曾经站着的位置，只剩一条黄昏里的路。','这里才第一次看到黄昏。'],
+ [5,'','穿过去','她走出日光，篮子还留在身后。','交还行走。']
+]
+let n=1,elapsed=0,playing=false,caps=true,notes=false,end=27,last=0,raf=0
+const duration=()=>shots[n-1][0]
+const hold=()=>n===3||n===24
+const batch=()=>n<=8&&n>=4?8:n===14?15:n>=16&&n<=24?24:n
+$('rail').innerHTML=shots.map((row,j)=>'<button class="'+(j<7?'':j<19?'yard':'night')+(motion.includes(j+1)?' active':'')+'" onclick="selectShot('+(j+1)+')">'+String(j+1).padStart(2,'0')+'</button>').join('')
+function describe(){
+ const [t,cap,name,dir,gaze]=shots[n-1]
+ $('name').textContent=name
+ $('direction').textContent=dir
+ $('gaze').textContent=gaze
+ $('clock').textContent='建议停留 '+t+' 秒'+(hold()?'　另等玩家输入':'')
+ $('where').textContent=n<8?'篱笆　／　日':n<20?'外婆的后院　／　多年前':n<26?'篱笆　／　日':'另一边　／　黄昏'
+ $('prev').disabled=n===1
+ $('next').textContent=n===27?'回到开头':n===3?'追上去 D':n===24?'挥剑 J':'下一格 →'
+ ;[...$('rail').children].forEach((b,j)=>b.classList.toggle('now',n===j+1))
+ $('layout').classList.toggle('clean',!notes)
+ $('captions').setAttribute('aria-pressed',caps)
+ $('notes').setAttribute('aria-pressed',notes)
+ renderCaption()
+}
+function renderCaption(){
+ let line=shots[n-1][1]
+ let a=1
+ if(n===6)a=sm(1.78,2.41,elapsed)*(1-sm(4.29,4.97,elapsed))
+ else if(n===7)a=sm(.03,.48,elapsed)*(1-sm(1.86,2.69,elapsed))
+ else if(n===8)a=sm(.14,.49,elapsed)*(1-sm(2.64,3.19,elapsed))
+ else if(n===14){
+  if(elapsed<3.64)a=1-sm(3.14,3.63,elapsed)
+  else {line='外婆　那就让床单等一会儿。';a=sm(3.66,4.15,elapsed)*(1-sm(7.19,7.68,elapsed))}
+ }else if(n===24)a=1-sm(2.15,2.68,elapsed)
+ const txt=!caps?'':line?'<span>'+line.split('　')[0]+'　</span>'+line.split('　')[1]:''
+ if($('cap').innerHTML!==txt)$('cap').innerHTML=txt
+ $('cap').style.opacity=a
+}
+function drawTime(){
+ pose(n,elapsed)
+ $('scrub').value=elapsed/duration()
+ $('play').textContent=playing?'暂停':elapsed>0&&elapsed<duration()?'继续':'连看'
+ $('number').textContent=String(n).padStart(2,'0')+' / 27　'+elapsed.toFixed(1)+'s'
+ const ready=n===3||n===24&&elapsed>=2.7
+ renderCaption()
+ const cue=ready?(n===3?'D　追上去':'J　挥剑'):''
+ if($('cue').textContent!==cue)$('cue').innerHTML=cue?'<span>'+cue+'</span>':''
+}
+function loadShot(id,t=0){
+ n=Math.min(27,Math.max(1,id));elapsed=t
+ $('draw').innerHTML=stage(n)
+ describe();drawTime()
+}
+function stop(){playing=false;cancelAnimationFrame(raf)}
+function tick(now){
+ if(!playing)return
+ elapsed=Math.min(duration(),elapsed+Math.min(.1,(now-last)/1000))
+ last=now
+ if(elapsed>=duration()){
+  if(n===end||hold()){stop();drawTime();return}
+  loadShot(n+1)
+ }else drawTime()
+ raf=requestAnimationFrame(tick)
+}
+function playTo(k){
+ stop();end=k;last=performance.now();playing=true;drawTime()
+ raf=requestAnimationFrame(tick)
+}
+function selectShot(id,run=true){
+ stop(); loadShot(id)
+ if(run&&motion.includes(n))playTo(batch())
+}
+function togglePlay(){
+ if(playing){stop();drawTime();return}
+ if(n===27)loadShot(1)
+ if(hold()&&elapsed>=duration()){loadShot(n,0)}
+ playTo(27)
+}
+function next(){
+ const full=playing&&end===27||!playing&&hold()&&end===27
+ selectShot(n===27?1:n+1,!full)
+ if(full)playTo(27)
+}
+$('memory').onclick=()=>{selectShot(6,false);playTo(9)}
+$('kind').onclick=()=>{selectShot(14,false);playTo(16)}
+$('summon').onclick=()=>{selectShot(16,false);playTo(24)}
+$('board').onclick=$('next').onclick=next
+$('prev').onclick=()=>selectShot(n-1,false)
+$('play').onclick=togglePlay
+$('reset').onclick=()=>selectShot(1,false)
+$('scrub').oninput=e=>{stop();elapsed=duration()*Number(e.target.value);drawTime()}
+$('captions').onclick=()=>{caps=!caps;describe()}
+$('notes').onclick=()=>{notes=!notes;describe()}
+$('match').onclick=()=>selectShot(n===12?26:12,false)
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
+ if(e.target===$('scrub')&&e.code.startsWith('Arrow'))return
+ switch(e.code){case 'ArrowRight':next();break;case 'ArrowLeft':selectShot(n-1,false);break;case 'Space':e.preventDefault();togglePlay();break;case 'KeyD':if(n===3)next();break;case 'KeyJ':if(n===24&&elapsed>=2.7)next();break;case 'KeyH':$('captions').click();break}
+})
+selectShot(parseInt(location.hash.slice(1),10)||1)
+</script>
+</html>

@@ -1,0 +1,2 @@
+C:\Users\11257\Documents\godotgame\小红帽\tools\portal_bridge.py:25: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes=True

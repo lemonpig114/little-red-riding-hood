@@ -1,0 +1,340 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>白花幽林 · 鹿眠谷踏查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b191c;color:#f9e9c7;font:14px/1.65 "Microsoft YaHei",sans-serif;--line:#bca4794a;--gold:#f2c887}header,footer,nav,.row{display:flex;align-items:center;gap:12px}header,footer{padding:12px 2vw;background:#102124}header{border-bottom:1px solid var(--line);justify-content:space-between}h1,h2{font: bold 24px SimSun,serif;margin:0;letter-spacing:3px}small,.sub{color:#abbfb8;font-size:12px;letter-spacing:1px}b{color:var(--gold)}button,select{font:inherit;cursor:pointer;color:inherit;border:1px solid var(--line);background:#102326ed;border-radius:5px;padding:6px 12px}button:hover,select:hover,button.on{background:#37453c;border-color:#e3b87b;color:#ffdf9f}button.on:before{content:"✓ ";color:#fbd08a}button:disabled{opacity:.35;cursor:default}nav{gap:6px;flex-wrap:wrap}main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}section{position:relative;overflow:hidden;background:#091518}canvas{display:block;touch-action:none;cursor:grab}aside{position:absolute;right:16px;bottom:12px;display:flex;gap:4px}#hint{position:absolute;bottom:13px;left:16px;background:#0a181be8;padding:6px 12px;border-radius:5px;color:#dfd4b8;font-size:12px;pointer-events:none}footer{border-top:1px solid var(--line);min-height:145px;gap:2vw}article{flex:1}footer>div:first-child{width:16%}footer>div:last-child{width:31%}p{margin:5px 0;color:#d9e1d4}#links{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}#links button{font-size:13px;padding:4px 9px}#links .gate{border-color:#e9ae79;color:#ffbc84}#combat{color:#f1ad91;font-size:13px}#title{margin:7px 0}#tip{position:absolute;pointer-events:none;background:#0d2023f5;border:1px solid #ad936c;border-radius:6px;padding:6px 10px;display:none}#portrait{width:44px;height:46px}#num{letter-spacing:2px;color:#cdb681;font-size:12px}
+@media(max-width:1050px){header{flex-wrap:wrap;gap:6px}button,select{font-size:12px;padding:5px 8px}footer{font-size:13px}h1,h2{font-size:20px}#hint{max-width:60%}}
+@media(max-width:700px){main{height:auto;grid-template-rows:auto 55dvh auto}footer{display:block}footer>div:first-child,footer>div:last-child{width:auto}#hint{display:none}#links{margin-bottom:10px}#title{display:inline-block;margin:6px 10px}#portrait{display:none}#combat{margin-bottom:10px}}
+dialog{background:#102326;color:#f8ebd0;border:1px solid #968767;border-radius:10px;width:min(94vw,990px);padding:22px}dialog::backdrop{background:#021419b9}dialog .row{justify-content:space-between;flex-wrap:wrap}dialog canvas{width:100%;margin:18px 0;border-radius:8px}dialog p{margin:10px 0}hr{border:0;border-top:1px solid var(--line);margin:16px 0}.reward{color:#bce5cd}footer{min-height:166px}#links button{font-size:12px}#hint{max-width:70%}article{min-width:0}nav button,nav select{font-size:13px;padding:6px 9px}header{gap:5px}#combat{line-height:1.5}#num{letter-spacing:0}button:disabled{opacity:.66}#bag{color:#ffc878}#walk.on{background:#8b382c}h1{font-size:22px}@media(max-width:1150px){header{flex-wrap:wrap}footer>div:first-child{min-width:175px}}@media(max-width:700px){footer{min-height:0}#hint{display:none}}</style><main>
+<header><div class=row><svg id=portrait viewBox="0 0 50 54"><path d="M25 1L47 27 25 53 3 27Z M25 10V43 M25 26L14 18M25 34L37 24" fill=none stroke="#d4b579"/><g fill="#faf0ce"><circle cx="25" cy="13" r="4"/><circle cx="14" cy="18" r="3"/><circle cx="37" cy="24" r="3"/></g></svg><div><small>半个钟头　/　区域试走 02</small><h1>白花幽林</h1></div></div>
+<nav><button id=walk>逐步探索</button><select id=route aria-label="路线"><option>全境路线</option><option>必经点</option><option>上路 · 引水亭</option><option>下路 · 水轮底座</option><option>回访 · 邮桥</option><option>借风 · 暮钟村</option><option>借风 · 庄园</option></select><select id=state aria-label="能力"><option>初入山谷</option><option>水位下降</option><option>取得借风</option></select><button id=foes>敌群</button><button id=gifts>奖励</button><button id=secrets>秘径</button><button id=only>纯景</button><button id=bag>披风与成长</button></nav></header>
+<section id=board><canvas id=map></canvas><div id=hint></div><div id=tip></div><aside><button id=minus aria-label=缩小>−</button><button id=fit>全景</button><button id=plus aria-label=放大>＋</button></aside></section>
+<footer><div><span id=num></span><h2 id=title></h2><button id=focusBtn>房间剖面</button> <button id=reset>重置</button></div><article><b id=area></b><p id=desc></p><div id=combat></div></article><div><small id=how></small><div id=links></div></div></footer>
+<dialog id=sheet><div class=row><h2 id=st></h2><button onclick="$('sheet').close()">关闭 ×</button></div><div id=body></div></dialog></main>
+<script>
+const $=id=>document.getElementById(id), W=2000,H=1100, art=document.createElement('canvas'),c=art.getContext('2d'),map=$('map'),g=map.getContext('2d')
+art.width=W*2;art.height=H*2;c.scale(2,2)
+let seed=351;function r(a=1,b){seed=(1664525*seed+1013904223)>>>0;let t=seed/4294967296;return b===undefined?t*a:a+(b-a)*t}
+function path(d,f,s,w=1){let p=new Path2D(d);if(f){c.fillStyle=f;c.fill(p)}if(s){c.lineWidth=w;c.strokeStyle=s;c.stroke(p)}}
+function box(x,y,w,h,f){c.fillStyle=f;c.fillRect(x,y,w,h)}
+function e(x,y,a,b,f,t=0){c.beginPath();c.ellipse(x,y,a,b,t,0,7);c.fillStyle=f;c.fill()}
+function grad(y,z,...cols){let a=c.createLinearGradient(0,y,0,z);cols.forEach((v,i)=>a.addColorStop(i/(cols.length-1),v));return a}
+function halo(x,y,h,col){let a=c.createRadialGradient(x,y,0,x,y,h);a.addColorStop(0,col);a.addColorStop(1,'transparent');e(x,y,h,h,a)}
+function line(x,y,a,b,col,w=1){path('M'+x+' '+y+'L'+a+' '+b,null,col,w)}
+function pine(x,y,h,f){let d='M'+x+' '+(y-h);for(let s of [1,-1]){for(let i=1;i<=13;i++){let u=i/13;d+=' L'+(x+h*s*r(.105,.175)*u)+' '+(y-h+h*u*.94)+' l'+(-s*u*h*.08)+' '+(-h*.027)}d+='L'+x+' '+y+'M'+x+' '+(y-h)}path(d,f)}
+function leaves(x,y,w,h,col,lit){for(let j=0;j<56;j++){let t=r(6.28),u=Math.sqrt(r()),a=x+w*u*Math.cos(t),b=y+h*u*Math.sin(t);e(a,b,r(.09,.24)*w,h*r(.1,.34),col,r(-.5,.5));for(let k=0;k<6;k++)e(a+r(-.23,.23)*w,b+r(-.23,.23)*h,r(1,4),r(.6,2.5),lit&&b<y&&r()<.36?lit:col,r(3))}}
+function spire(x,y,h,w,f){box(x-w,y-h,w*2,h,f);path('M'+(x-w-5)+' '+(y-h)+' l'+(w+5)+' '+(-h*.62)+' l'+(w+5)+' '+h*.62+'Z',f);for(let i=-1;i<=1;i++)box(x+i*.56*w-1,y-h*.84,2,h*.14,'#ffde9c');line(x,y-h*1.7,x,y-h*1.5,f,1.5)}
+box(0,0,W,H,grad(0,780,'#3c626c','#cf9b82','#ffcd8c','#96afa0','#466d70','#142f39'))
+halo(1190,200,410,'#fff0ba');e(1190,200,57,57,'#fff2c9')
+for(let i=0;i<140;i++)e(r(W),r(330),r(10,160),r(.4,5),'#ffedc01c')
+for(let i=0;i<23;i++){let x=r(925,1360),y=r(60,230);path('M'+x+' '+y+'q6 -3 10 3q3 -6 8 -5',null,'#694e49',1.5)}
+for(let j=0;j<4;j++){
+let col=['#a48076','#867374','#52676a','#31515a'][j]
+for(let i=0;i<2000;i+=2){let y=290+j*88+78*Math.sin(i*.008+j*6)+Math.cos(i*.021+j)*22+Math.cos(i*.039)*6;box(i,y,2.1,720,col);if(r()<.4)pine(i,y+12,r(18,61+j*20),col)}
+if(j===0){for(let i=0;i<7;i++)spire(1380+i*28,285,r(45,107),r(9,15),col);spire(1440,283,140,17,col)}
+box(0,190+j*100,W,420,grad(190+j*100,530+j*100,'#ffdda100','#f7dbad65'))}
+for(let i=0;i<95;i++){let x=r(W),y=r(535,752);pine(x,y,r(145,410),'#203f4890')}
+function trunk(x,y,h,w,f){c.save();c.translate(x,y);c.scale(w/100,h/500);path('M-150 13 Q-39 -25 -48 -140 Q-23 -300 -90 -510 L21 -510 Q66 -220 42 -123 Q42 -55 150 12Z',f);for(let j=0;j<14;j++){let a=r(-450,-155),s=r()<.5?1:-1;path('M0 '+a+'q'+s*110+' -15 '+s*185+' -120 q'+(-s*40)+' 107 '+(-s*185)+' 155Z',f)}c.restore()}
+for(let x of [34,146,370,510,887,1566,1852,1985]){trunk(x,648,r(325,640),r(42,95),'#244147bf');leaves(x,205,130,70,'#344f4e','#996e53')}
+const ink='#0a1920',rim='#af9f65'
+function grass(x,y,l,flower=false){for(let i=0;i<l;i+=r(1,4)){let a=x+i,b=y+r(-1,2),h=r(2,10);line(a,b,a+r(-5,5),b-h,r()<.32?'#c8b779':'#647452',r(.5,1.7));if(flower&&r()<.16){line(a,b,a+1,b-h-4,'#a0a874');for(let k=-1;k<=1;k++)e(a+1+2*k,b-h-4,1.5,2.2,'#f9f0ce',k)}}}
+function land(d,top,bottom,cap=true){let p=new Path2D(d+' V'+bottom+' H'+d.slice(1).split(' ')[0]+' Z');c.save();c.clip(p);box(0,top,W,bottom-top,grad(top,bottom,'#354641','#13272a','#08151d','#06121a'));for(let i=0;i<420;i++){let x=r(W),y=r(top,bottom);path('M'+x+' '+y+'l'+r(5,32)+' -6 l-9 29 l-25 33Z','#000c1625')}c.restore();if(cap){path(d,null,'#273d31',10);path(d,null,rim,2)}}
+
+function deck(x,y,l,h=24){box(x,y,l,h,grad(y,y+h,'#81634a','#302729',ink));grass(x,y,l);for(let i=0;i<l;i+=r(9,32))line(x+i,y,x+i-3,y+h,ink,1.4)}
+function bridge(x,y,l,h,n){let w=l/n;for(let a=x;a<x+l-1;a+=w){let d='M'+a+' '+(y+h)+'v-'+h+'h'+w+'v'+h+'h-11 q0 -'+(h-17)+' -'+(w/2-11)+' -'+(h-17)+' q-'+(w/2-11)+' 0 -'+(w/2-11)+' '+(h-17)+'Z';path(d,'#19272b','#595447',3);for(let j=0;j<=12;j++){let t=j*Math.PI/12;line(a+w/2+Math.cos(t)*(w/2-8),y+h-Math.sin(t)*(h-22),a+w/2+Math.cos(t)*(w/2+3),y+h-Math.sin(t)*(h-9),'#82745d',2)}}deck(x-5,y-7,l+10,12);for(let i=x;i<=x+l;i+=25)box(i,y-21,4,17,ink);line(x,y-19,x+l,y-19,ink,3)}
+function hut(x,y,s=1){c.save();c.translate(x,y);c.scale(s,s);box(-44,-55,88,55,'#865a40');path('M-60 -50 Q-25 -71 -8 -111 L8 -111 Q23 -76 61 -50Z','#362a2b','#bf8561',3);box(25,-98,10,36,'#35282a');for(let i of [-30,0,30]){box(i-8,-38,16,24,ink);box(i-5,-35,10,17,'#ffc77a');line(i,-35,i,-16,ink,2);halo(i,-28,39,'#ffb65888')}for(let x of [-42,-17,17,42])box(x,-52,4,52,'#302926');c.restore()}
+function lamp(x,y){line(x,y,x,y-31,ink,3);box(x-5,y-37,10,15,ink);box(x-3,y-35,6,10,'#ffe899');halo(x,y-30,43,'#ffb347ad')}
+function water(x,y,l,h){box(x,y,l,h,grad(y,y+h,'#89d5c2','#2d7880','#123a50','#0b223200'));for(let j=0;j<l;j++){let a=r(0,h);box(x+r(l-24),y+a*a/h,r(2,24),r(.3,1.4),'#beffdf52')}}
+function fall(x,y,l,h){box(x,y,l,h,grad(y,y+h,'#86af94','#598f8d','#a7e4d8'));for(let i=0;i<l;i++)box(x+r(l),y,r(.5,6),r(.1,1)*h,'#e8ffeb22');for(let i=0;i<52;i++)e(x+r(-20,l+20),y+h-r(24),r(4,25),r(2,12),'#c1f5e831');halo(x+l/2,y+h,130,'#9aeadd80')}
+land('M0 487L57 505 109 505 146 536 152 589 120 660 105 744 0 764',470,1100)
+bridge(112,522,263,159,1);lamp(150,510);lamp(348,510)
+land('M332 547L388 515 484 520 568 589 739 581 821 603 830 640 788 661 736 705 612 710 549 759 492 758 436 721 384 703 364 635',502,805)
+grass(400,518,80,true);grass(575,588,142,true)
+land('M1192 610L1256 556 1335 544 1434 537 1490 564 1640 566 1734 493 1830 493 1901 455 2000 450',426,1100)
+land('M1602 356L1710 349 1780 304 1901 305 2000 242',228,523)
+grass(1784,302,120,true);grass(1260,552,92,true)
+for(let i=0;i<10;i++)pine(1825+r(175),307,r(65,180),'#1c3434')
+for(let i=0;i<4;i++)spire(1930+i*23,267,85+r(63),17,'#253338')
+trunk(716,584,540,112,'#392e2a')
+function limb(d,w){path(d,null,'#151e22',w+7);path(d,null,'#46332a',w);c.save();c.translate(0,-w*.45);path(d,null,'#a88d58',3);c.restore()}
+limb('M715 480 Q583 389 455 403L318 339',31)
+limb('M709 375 Q840 366 926 239L1045 207',27)
+limb('M700 300 Q620 235 508 234L448 199',27)
+limb('M694 238L787 142 882 141',23)
+for(let j=0;j<18;j++)path('M'+r(620,727)+' 22 Q'+r(656,750)+' 251 '+r(675,753)+' 479 Q'+r(675,776)+' 532 '+r(555,882)+' 590',null,r()<.45?'#1f2023aa':'#93623d66',r(2,10))
+for(let a of [[286,293],[408,173],[561,118],[632,45],[809,30],[934,65],[1032,140],[113,115],[5,270],[1960,34],[1858,56],[1699,38]]){let [x,y]=a;leaves(x,y,156,75,'#603e30','#d28244');leaves(x-12,y-12,149,71,'#213331','#a86637');leaves(x-24,y-34,126,62,'#10242a','#586344')}
+for(let x of [668,765,482,507,553,955,392,376,885,862,332,1655,1730,1905]){let y=x<600?168:x>1550?60:72;for(let j=0;j<5;j++){let h=r(36,142),a=x+r(22);path('M'+a+' '+y+'q-15 '+h*.55+' 0 '+h,null,'#17282b',2);for(let k=0;k<h;k+=6)e(a-22*k/h*(1-k/h),y+k,2,5,'#324137',r(2))}}
+hut(475,392,.82);deck(406,396,143,12)
+path('M681 577 Q710 435 743 578Z','#0a151b');lamp(748,576)
+for(let [x,y,l] of [[528,233,52],[796,130,64],[779,337,36],[624,428,29],[939,221,43]])grass(x,y,l,true)
+function rope(x,y,a,b,m){for(let i=0;i<2;i++){let z=i*22;path('M'+x+' '+(y-z)+' Q'+(x+a)/2+' '+((y+b)/2+2*m-z)+' '+a+' '+(b-z),null,i?'#412d26':'#2e2825',i?2:8)}for(let j=0;j<=1;j+=.04){let u=x+(a-x)*j,v=y+(b-y)*j+4*m*j*(1-j);line(u,v+4,u+1,v-4,'#94724c',5);if(Math.round(j*25)%4===0)line(u,v,u,v-25,ink,2)}}
+rope(1034,210,1388,297,71)
+bridge(1323,314,310,176,4)
+hut(1481,307,.93);lamp(1337,308)
+land("M1152 420L1227 410 1314 392 1331 517 1280 580 1247 656 1182 718 1159 740",380,778);for(let j=0;j<16;j++){let x=1153+r(100),y=426+r(86);path("M"+x+" "+y+"l17 -6 -7 29 -16 17Z","#45605977")}fall(1052,420,105,407);water(1052,415,276,14)
+for(let j=0;j<6;j++)deck(1167+j*35,423-j*17,43,17)
+limb('M804 611Q970 591 1036 562L1206 605',23)
+for(let x of [851,912,952,1030,1164])line(x,583,x-32,540,'#302522',6)
+land('M0 710L138 694 298 700 365 683 428 759 547 769 623 807 721 756 813 753 871 798 949 816 1129 817 1230 752 1325 741 1444 682 1515 697 1574 729 1697 717 1758 661 1889 661 2000 692',642,1100)
+for(let [x,y,l] of [[141,696,168],[454,767,85],[731,753,73],[1316,553,79],[1760,660,114]])grass(x,y,l,true)
+water(860,819,350,133);for(let j=0;j<2;j++){let x=j?1210:860,k=j?-1:1;for(let i=0;i<55;i++){let a=r(0,132);e(x+k*r(-12,a*.52),820+a, r(5,25),r(6,26),'#0c222c')}}
+for(let [x,y,l,h] of [[193,882,215,103],[525,903,161,80],[799,974,233,84],[1173,989,169,92],[1413,872,161,126],[1688,845,206,95],[1795,578,158,74],[1520,735,142,99]]){halo(x,y,l,'#22545a');for(let i=0;i<60;i++){let t=r(6.28),u=r(.56,1);e(x+Math.cos(t)*l*u,y+Math.sin(t)*h*u,r(8,38),r(14,50),'#08162030')}}
+function grotto(d,w){path(d,null,'#061119',w+15);path(d,null,'#193844',w);path(d,null,'#234349',w*.78)}
+c.lineJoin='round';c.lineCap='round'
+grotto('M86 782Q91 888 239 888T522 879Q642 898 652 797',67)
+grotto('M976 911Q1090 1008 1250 993T1490 887Q1489 757 1589 741L1782 727Q1849 721 1844 590',75)
+grotto('M1287 759Q1310 838 1419 849',45)
+water(80,912,476,26);water(1056,1012,331,35)
+for(let x of [205,354,520,1190,1290,1500,1610,1773,1845]){let y=x<600?900:x<1400?997:x<1530?842:738;halo(x,y,70,'#65e1c599');for(let i=0;i<23;i++)e(x+r(-41,41),y+r(-26,26),r(.5,2),1.2,'#b2f1c6')}
+for(let i=0;i<13;i++){let x=r(560,817);path('M'+x+' 605 q'+r(-150,150)+' 85 '+r(-140,140)+' 180',null,'#241f1f',r(2,12))}
+for(let i=0;i<4;i++)deck(822+i*25,638+39*i,41,10)
+hut(1539,547,1.44)
+function wheel(x,y,a){for(let j=0;j<16;j++){let t=j*Math.PI/8;line(x,y,x+a*Math.cos(t),y+a*Math.sin(t),'#543828',6);e(x+a*Math.cos(t),y+a*Math.sin(t),7,17,'#201e20',t)}
+for(let k of [a,a-12,a*.3]){c.beginPath();c.arc(x,y,k,0,7);c.lineWidth=7;c.strokeStyle='#976044';c.stroke();c.lineWidth=3;c.strokeStyle='#392a23';c.stroke()}}
+wheel(1612,587,86);lamp(1487,555)
+bridge(1678,477,219,82,3);lamp(1745,466);lamp(1917,450)
+for(let j=0;j<3000;j++){let x=r(W),y=r(H);e(x,y,r(.2,1.5),r(.3,1.7),r()<.6?'#ffeaac5c':'#102c3445')}
+for(let x of [0,2000]){trunk(x,864,992,112,'#08171d');for(let i=0;i<7;i++)leaves(x,r(H),95,90,'#08171d','#19302f')}
+for(let x=0;x<2000;x+=155)leaves(x,1113+r(30),142,55,'#040f16','#0f2326')
+
+const P=[
+[85,485,'荆棘缺口','篱笆后第一眼只见桥灯和远处的白花。脚下有根被水打湿的旧绳，末端垂向看不见的地方。'],
+[243,503,'旧邮桥','从林侧认出第一幕的邮桥。断掉的栏杆只补了半截，一封信从这里飘下去。桥面通往谷地，画外大路仍通外婆家。'],
+[418,500,'白花坡','两排狼印在花丛中分开。新的一排向右，旧的那排在一块会晃动的树皮前停住。','缝口兔×2','长坡分两段，坡顶留给第一次观察。'],
+[580,567,'根盘口','向右追狼，向上能看见屋边卷起的软梯，或从掀开的根盘反向钻回。站在低处才看得到树皮背面的藤结。'],
+[739,562,'空心橡树','树洞挂着一只缺底的篮子。先去倒木看狼往哪走，回来正好踩着落下的篮沿爬上树心。'],
+[946,568,'横溪倒木','先看河面再起跳。狼影从对岸消失，倒木中段的缺口恰好对准下方一块干石。','吹绒鼠×1','只守东端，西岸和下落点留空。'],
+[1249,542,'风铃滩','上游的铜铃不响，草里却有一圈水痕。切开枯藤能折向瀑顶，低处河阶则通往潭边。','提灯兔×1　缝口兔×2','分两拨，退到浅滩就能脱离。'],
+[1394,521,'白蔷薇庭','白花在旧舞池的圆形地砖上绕了一圈。沿墙有通往磨坊的正路，也能从高处旧渠绕开整片庭院。','空心狼×1　舐血蛾×2','宽庭分两翼，飞蛾后入场，西侧留撤退口。'],
+[1536,530,'倒转磨坊','轮轴上缠了一截红线，转满一圈，墙上就会亮出麦穗的影子。沿上方木梁可绕至拱廊。'],
+[1764,463,'玫瑰拱廊','向上看，村里的灯正一盏盏亮起。地砖上满是麦穗纹，只有一行倒着铺，一直延伸到地下。','瓷面侍从×2','三拱分隔视线，中拱净空。'],
+[1927,432,'庄园侧门','狼的脚印消失在这扇门前。门缝里伸出一只戴白手套的手，轻轻掸掉门槛上的泥。往荆棘庄园。'],
+[458,377,'守林人小屋','炉火还热，屋后有一张旧水系图。放下软梯后，花坡和树冠之间少绕半棵树。'],
+[680,381,'树心螺阶','废弃的蜂箱钉在内壁。拨亮一盏灯，透过蜂孔能看到外侧还有一条枝桠。','提灯兔×1','只在中段树台出现，不压上下落点。'],
+[547,213,'喜鹊窝','窝里有一串铜铃和一封啄破的信。信纸上画着桥栏的缺口，背面写着“从水边取信”。'],
+[817,119,'风巢','抬头时见过的白影原来是一串晾在树梢的手帕。风起时手帕依次展开，指向吊桥。'],
+[958,202,'鹿角枝','左上可去风巢。右边的吊桥贴着峡谷上缘，下面能看见狼经过的倒木。','吹绒鼠×2','分守两端枝叉，树心出口安全。'],
+[1201,312,'旧吊桥','从桥缝看下去，水在脚下突然消失。桥中央的铁环可以放下一截维修梯，直通瀑顶。'],
+[1430,285,'引水亭','亭里钉着一片木刻的水车，缺口对着下方的磨坊。向东去村口，沿水槽去瀑顶。','缝口兔×2　提灯兔×1','先过拱脚再遭遇，亭下可避开灯火。'],
+[1658,333,'猎人栈道','一副猎人的雪鞋挂在断墙上。循着墙外石阶向下，能走到拱廊背面，避开整个花庭。'],
+[1862,283,'暮钟村口','钟楼比来时近了很多。身后最后一棵树的树皮上，刻着和邮桥相同的水位线。通往暮钟村。'],
+[1097,396,'瀑顶石槽','水漫过石唇，偏偏有一小块始终是干的。从这里踏上旧渠，或顺着检修绳下到瀑后的空腔。'],
+[746,733,'盘根洞','从下面看，头顶的树皮被荆棘缝在坡上。割开藤结，花坡那块松动的树皮就能从两面掀开。','缝口兔×1','守洞腹，藤结和滑落区净空。'],
+[519,749,'狐尾坡','从石缝里伸出的白花朝左偏，提示那里有风。左边通桥腹，下方能听见船底磕碰石头。','吹绒鼠×1　缝口兔×2','岩角隔开远近两拨，可沿斜坡退走。'],
+[245,675,'邮桥桥腹','抬头，断栏旁还是那盏歪灯。信纸贴在湿石上。扳开桥墩里生锈的绞盘，旧绳升回篱笆边。'],
+[126,866,'搁浅的小船','船舷压着半张邮袋。把信捡起来，透光可认出水印里的风车。这里可以回头，也可以沿水道深入。'],
+[411,868,'渡口暗渠','撑船的竹篙指着一段反光的石壁。沿浅水走到根洞背面，绕过狐尾坡。','舐血蛾×3','上下错开，石壁下有安全凹处。'],
+[933,796,'浅滩','倒木正下方，浅水中央有一道干净的脚印。水位再低一点，或许能摸到潭底。'],
+[1084,501,'水帘背后','瀑布分成两缕，夹着一排旧脚窝。沿脚窝往上可回瀑顶。洞中有外婆用过的顶针。'],
+[1283,728,'河阶','两层冲刷出的河床。借风上岸通风铃滩，顺着石阶往下能抵达磨坊底部。','缝口兔×2　吹绒鼠×1','两条河床可换线，入口各留一段空地。'],
+[1494,845,'水轮底座','水轮边缘压着一部旧升降笼。由此解开配重，便能从磨坊直接下到暗河。','空心狼×1','单独遭遇，笼门边留退路。'],
+[1248,976,'沉没邮室','干涸的邮室里全是写给同一间屋子的信。架后有一条被水封住的投递道，可回深潭。','提灯兔×2','先后从两侧出现，架子切断视线。'],
+[991,909,'潭底石门','水退后，门框上的石鱼露出水面。穿过这里，可以从浅滩直达邮室。'],
+[1666,709,'地下送货廊','麦穗刻痕倒着铺，顺它走能从里侧拉开花园小门。这里仅提供庄园送餐道的线索。','瓷面侍从×1　舐血蛾×2','横廊分隔两波，靠门一端无敌人。'],
+[1850,608,'无声温室','外墙早已塌进河谷。把藤蔓绕开，门外正是玫瑰拱廊。玻璃上留着一枚小小的狼爪印。']
+]
+
+P.push(
+[1062,664,'鹿眠谷','一只飞蛾落在枯枝上。水退了，整棵树却抬起了头。鹿角掀起的花瓣托住红披风，胜出后借这股风离谷。','开花的鹿×1','区域首领。先看花瓣流向，再利用两岸避让。'],
+[834,451,'断篮索','狼踏断藤索，篮沿卡在树洞里。从这里攀上螺阶。','缝口兔×1','下层落地后再触发。'],
+[796,287,'蜂蜡阶','树瘤间长满蜂蜡，向内走稳妥，沿外枝连跳可先登顶。','舐血蛾×2','飞蛾绕开内圈。'],
+[1082,254,'撕裂的旗','三面旗先后绷紧。踩过断板时可往下落到吊索上，爬回再试。','吹绒鼠×1','只守上索。'],
+[1327,341,'拱脚','听见铜铃再走。第二个桥洞里长出一排向上卷的花。','披衣狼×1','精英。倒影比本体迟半步，西拱可退。'],
+[934,372,'风绒台','上升花粉吹动发丝。在这里第一次试借风，掉下去会落回篮索。'],
+[803,620,'橡树腔','树洞底那只空篮子的影子落在洞口，挂钩上缠着银线。'],
+[854,707,'滑石滩','石片依次翻起，下层缓坡能接住失足的人。','缝口兔×2','只守平石。'],
+[1130,829,'砂洲','拣起一根白鹿的毛。右边的水面有规律地起伏，跟水轮的节拍一致。','提灯兔×1','下层可避灯火。'],
+[1376,808,'闸门前庭','水轮投下长影，阴影掠过红苔时才看得清落脚处。','空心狼×1　舐血蛾×2','精英。先绕开狼，再决定是否清场。'],
+[1413,923,'检修窝','狭缝里有半件补过三次的雨衣。配重绳从头顶垂下。'],
+[663,913,'倒根井','老根像手指一样扣着井沿。借风穿过井顶花絮，回到树腔。','缝口兔×2','只守井底。'],
+[336,789,'邮差的暗格','湿信封上还黏着桥头的白花。透过裂隙能看见邮差的鞋底。'],
+[173,772,'干船坞','沿船底木钉跳过软泥。掉下去可从左岸爬回。','提灯兔×1　缝口兔×1','上下两路错开。'],
+[359,602,'石燕巢','燕子只在灯熄的一瞬钻进砖缝。抬头能看到第一幕缺了一截的栏杆。'],
+[561,312,'空蜂房','敲一下有回声的蜂箱，背板后藏着一枚旧扣子。','蜂衣侍者×1','精英。借蜂箱隔开来回折返的蜂群。'],
+[362,235,'白羽梢','树梢尽头只有一只倒扣的茶杯，杯底藏着一截线。'],
+[111,358,'风信台','从守林人屋后乘风落在邮桥上游，找回一封始终没有落地的信。'],
+[1300,170,'断钟索','钟声在脚底响起，踩住三道松紧不同的旧索。','舐血蛾×2','两只分段出现。'],
+[1514,181,'钟楼下院','走廊尽头的铜钟没有舌头，守门人却在掩耳。','铜铃守卫×1','精英。两端都有避让空间。'],
+[1768,211,'鸽舍','落在喂食台的信鸽带来一张通往暮钟村的屋顶图。'],
+[1380,638,'蔷薇窄门','从两扇背靠背的门间穿过。右侧短梯直通磨坊。','瓷面侍从×2','第一扇门后留安全台。'],
+[1647,437,'面粉阁','脚印在白色粉尘中异常清楚。沿吊袋绕到花庭东边。','提灯兔×1　舐血蛾×2','上下层分开。'],
+[1770,831,'倒影池','水中的温室依然完整，几扇玻璃窗只在倒影里开着。','迟来的舞者×1','精英。先从水里看清行礼。'],
+[1903,754,'玻璃地窖','温室落下的玻璃开出一丛透明小花。'],
+[742,1001,'无名信箱','箱盖上绣着歪歪扭扭的红帽子。她认出了自己小时候的针脚。']
+)
+
+const routes=[[],[0,1,2,3,4,5,34],[0,1,2,3,4,5,35,12,36,15,37,16,38,17,20,27,34],[0,1,2,3,4,5,41,26,42,28,43,29,28,26,34],[26,41,21,22,23,0],[34,27,20,17,53,54,19],[34,6,7,8,9,10]]
+const chain=[
+'0 1 2 3 4 5 35 12 36 15 37 16 38 17 20 27 34 26 41 5',
+'26 42 28 43 29 28 26','12 11 49 13 36','13 50','13 14 15','35 39 15','11 51 0',
+'41 21 22 23 47 24 25 45 21','21 40 4','23 48','25 46 23','21 3','11 3','23 0','16 20','45 59',
+'26 31 30 44 29','30 59','29 32 57 58','32 33 9','33 57','29 8','28 6','34 6 7 8 9 10','6 55 8 56 9','55 7','56 18 17 53 54 19 18','53 52 16','20 6','45 40','17 52','8 55']
+let E=[],key=(a,b)=>[Math.min(a,b),Math.max(a,b)].join('-')
+for(let line of chain){let p=line.split(' ').map(Number);p.slice(1).forEach((b,j)=>{let a=p[j];if(!E.some(t=>key(...t)==key(a,b)))E.push([a,b])})}
+const hidden=[13,40,44,46,48,49,50,51,52,54,58,59],elite=[38,43,49,53,57],camp=[0,4,11,26,8,18]
+const prize={13:'红扣',24:'红扣',40:'红扣',44:'红扣',50:'红扣',58:'红扣',38:'银线',43:'银线',49:'银线',53:'银线',57:'银线',59:'银线',48:'燕尾针',46:'邮差针',52:'风绒针',34:'借风',51:'外婆的信',54:'村口地图'}
+for(let [i,m] of [[16,'舐血蛾×2'],[20,'吹绒鼠×1'],[31,'缝口兔×2'],[33,'瓷面侍从×1'],[18,'提灯兔×1'],[27,'舐血蛾×2'],[14,'吹绒鼠×1'],[24,'缝口兔×1'],[3,'缝口兔×1']]){P[i][4]=m;P[i][5]='清场后可沿上缘折返，入口留出助跑距离。'}
+P[29][3]='水轮边缘的旧升降笼卡住了配重。解开它，闸门升起，浅滩便能进鹿眠谷。'
+P[18].length=4;P[12][3]='树瘤上钉着空蜂箱，沿内圈攀至蜂蜡阶。转向西边的小屋能解开软梯。';P[5][3]='狼从断崖跃向风铃滩，身后的篮索应声而断。向上攀树走吊桥，向下落浅滩走水轮。任选一处开闸。'
+P[17][3]='将水引回旧渠，瀑布露出鹿眠谷的石洞。也可以在下游解开水轮配重，两处牵动同一道闸。'
+P[6][3]='借风越过断崖，狼的脚印重新出现。顺河阶可回浅滩，沿花径追往庄园。'
+P[23][3]='头顶就是邮桥那截补了一半的栏杆。扳开绞盘升起旧绳，能从桥底回到最初的篱笆。'
+P[21][3]='割开背面的藤结，花坡的旧根盘便能从两侧掀开。'
+P[30][3]='退水露出的房间里全是写给同一间屋子的信。架后有一条通往信箱的暗道。'
+const gates={23:[0,'升起旧绳'],11:[3,'放下软梯'],16:[20,'放维修梯'],21:[3,'割开藤结'],29:[8,'解开配重'],33:[9,'拉开花门'],40:[4,'挂上旧钩']}
+const air=[6,7,8,9,10,14,18,19,32,33,39,51,52,53,54,55,56,57,58]
+const dry=[30,31,34,44],bends={'0-23':[86,641],'3-21':[639,652],'23-47':[170,703],'8-29':[1549,706],'9-33':[1806,523],'6-20':[1246,405],'17-20':[1316,396],'3-11':[518,427],'18-9':[1744,384],'4-40':[779,588],'1-2':[317,484],'0-51':[20,397],'11-51':[280,407],'28-29':[1395,710],'26-28':[1140,768],'16-20':[1170,384],'30-59':[965,1081]}
+let sel=5,mode=0,zoom=1,cx=1000,cy=550,scale,bw,bh,ox,oy,stage=0,opened=new Set,seen=new Set([0]),pin='',locationId=0
+function on(id){return $(id).classList.contains('on')}
+function adj(i){return E.filter(t=>t.includes(i)).map(([a,b])=>a===i?b:a)}
+function gate(a,b){return [a,b].find(i=>gates[i]&&gates[i][0]===(a===i?b:a))}
+function reason(a,b,s=stage,o=opened){let k=gate(a,b);if(s<2&&(air.includes(a)||air.includes(b)))return '借风';if(!s&&(dry.includes(a)||dry.includes(b)))return '退水';if(k!=null&&!o.has(k))return P[k][2];return ''}
+function reach(s){let v=new Set([0]);for(let i of v)for(let j of adj(i))if(!reason(i,j,s,new Set))v.add(j);return v}
+function active(a,b){return routes[mode].some((v,i,d)=>key(v,d[i+1])===key(a,b))}
+function stats(){let n=t=>[...seen].filter(i=>prize[i]===t).length,red=n('红扣'),silver=n('银线');return {red,silver,hp:4+Math.floor(red/3),power:10+2*Math.floor(silver/2)}}
+function choose(i){sel=i;if(on('walk')){locationId=i;seen.add(i)}if(zoom>1.05)[cx,cy]=P[i];sync()}
+function collect(i){if(prize[i]&&i!==34)seen.add(i)}
+function change(s){stage=s;$('state').selectedIndex=s;if(!s)opened.delete(29);sync()}
+function sync(){
+let [x,y,n,d,m,t]=P[sel],l=routes[mode],i=l.indexOf(sel),walk=on('walk'),S=stats()
+$('state').disabled=walk;$('route').disabled=walk
+$('num').textContent='房间 '+String(sel+1).padStart(2,'0')+' / 60　·　'+screens(sel)+' 屏'
+$('title').textContent=n
+$('desc').textContent=d
+$('area').textContent=(sel===34?'区域首领':camp.includes(sel)?'歇脚处':elite.includes(sel)?'精英遭遇':hidden.includes(sel)?'隐蔽空间':y<420?'树冠与引水道':y<650?'林间与旧路':y<830?'河岸与根系':'地下水路')+'　·　'+(stage?'低水位':'高水位')+(stage===2?'　·　借风':'')+(prize[sel]?'　✦ '+prize[sel]:'')
+$('combat').textContent=m?m+'　｜　'+t:'留白区　·　'+terrain(sel)[1]
+$('how').textContent=(walk?'已走 '+seen.size+'/60':'查勘 · 可达 '+reach(stage).size+'/60')+'　♥ '+S.hp+'　银绣 '+S.power+(pin?'　'+pin:'')
+let links=$('links');links.replaceChildren()
+function btn(s,fn,cl='',off=false){let b=document.createElement('button');b.textContent=s;b.className=cl;b.onclick=fn;b.disabled=off;links.append(b);return b}
+if(stage===2&&sel===34)btn('借风 · 出谷',()=>choose(6),'gate');if(!stage&&[17,29].includes(sel))btn('◇ 开闸退水',()=>change(1),'gate')
+if(sel===34&&stage===1)btn('模拟胜出 · 学会借风',()=>change(2),'gate')
+if(!walk&&prize[sel]&&!seen.has(sel)&&sel!==34)btn('试取'+prize[sel],()=>{collect(sel);sync()},'gate')
+if(gates[sel]&&!opened.has(sel)&&(sel!==29||stage===2))btn('◇ '+gates[sel][1],()=>{opened.add(sel);sync()},'gate')
+for(let j of adj(sel)){if(stage===2&&sel===34&&j===6)continue;let no=reason(sel,j),forward=i>=0&&l[i+1]===j
+let b=btn((no?'锁 ':'')+(forward?'→ ':'')+P[j][2]+(no?' · '+no:''),()=>choose(j),forward?'gate':'',!!no)
+if(no)b.title='需要'+no}
+$('hint').textContent=on('only')?'拖动平移 · 滚轮缩放':walk?(stage===0?'追至倒木，去引水亭或水轮底座开闸':stage===1?'从浅滩或水帘背后进鹿眠谷':'沿风铃滩出谷，或借风登高')+'　·　只可前往相邻地点':on('foes')?'红圈为敌人数 · 菱形为精英 · 鹿眠谷为区域首领':on('gifts')?'扣子加生命 · 银线加攻击 · 绣针三选一 · 点披风查看':mode===1?'金色为必经点 · 开闸二选一 · 鹿眠谷后分流':mode?'金线为推荐路线 · 虚线需开通或借风':'点地点查勘 · 滚轮缩放 · 双击房间看地形 · 淡色为尚不可达'
+draw()}
+
+const forms=[
+['缓坡与树桩','低路可直走，连跳树桩能绕到敌群背后。',[0,0,1,1,0,0,0,1,1,0,0,0]],
+['沉枝','粗枝压低后再跃向上一层，失足会落在低枝。',[0,1,1,2,2,-1,3,3,2,1,1,1]],
+['回折坡','从第一段坡起跳，经过岩角切到上层。',[0,0,1,2,2,3,3,2,1,1,0,0]],
+['空心倒木','中段短缺口直落下层，东端留下两步起跳距离。',[1,1,1,1,1,-2,-2,1,1,1,2,2]],
+['断板与下索','踩过松板后沿吊索回到桥头，掉落仍有退路。',[1,1,-1,1,1,-1,2,-1,2,1,1,1]],
+['浅水浮木','在浮木和石滩间换脚。水边低岸可重新上路。',[0,0,-1,1,-1,1,1,-1,0,0,1,1]],
+['风井','白花指示风口，展开披风随风升上断崖。',[0,0,0,0,-1,-1,-1,3,3,3,3,3]],
+['拱廊','落脚处上方有一条窄梁，越过中间的交战区。',[0,0,1,1,1,1,1,1,1,1,0,0]],
+['鹿眠谷','中央花田尽量放平，边坡承接击退，开场留出辨认鹿角的时间。',[2,1,1,0,0,0,0,0,0,1,1,2]],
+['树腔','踏进树心后沿内壁攀升，背面树洞相通。',[0,0,1,1,1,0,0,1,1,2,2,2]]]
+function terrain(i){return forms[[[0,1,2,3,6,7,11,19,22,23,24,26,33,46,48,51,54],[13,15,36,49,50],[18,21,28,41,43,55],[5],[16,37,38,52],[20,25,27,29,30,31,42,44,47,57,58,59],[14,39],[8,9,10,17,32,53,56],[34],[4,12,35,40,45]].findIndex(t=>t.includes(i))]}
+function screens(i){return i===34?2:elite.includes(i)?4:camp.includes(i)||hidden.includes(i)?2:P[i][4]?3+i%2:2+i%2}
+function show(t,html){$('st').textContent=t;$('body').innerHTML=html;if(!$('sheet').open)$('sheet').showModal()}
+function room(){
+let i=sel,[x,y,n,d,m,t]=P[i],[name,tip,shape]=terrain(i),k=screens(i),S=stats(),hp=i===34?480:elite.includes(i)?116:55
+show(n+' · '+name,'<canvas id="cut" width="1800" height="'+Math.round(1800*9/16/k)+'"></canvas><p><b>横向约 '+k+' 屏</b>　虚线分隔 16∶9 视野，红色为角色，橙色为敌人。'+tip+'</p><p>'+d+'</p><p id="perf"></p><hr><div class="row"><span id="prev"></span><button onclick="$(\'sheet\').close();inventory()">查看成长</button></div>')
+$('prev').textContent=prize[i]?'✦ '+prize[i]+'　'+benefit(prize[i]):'地形草图 · 尚未验证实际跳距'
+$('perf').textContent=m?m+'　'+t+'　假设目标 '+hp+' 生命，基础需 '+Math.ceil(hp/10)+' 击，当前需 '+Math.ceil(hp/S.power)+' 击。':'此处不安排战斗。'
+let v=$('cut'),q=v.getContext('2d'),h=900*9/16/k,w=75
+q.scale(2,2);q.drawImage(art,Math.max(0,Math.min(2800,x*2-600)),Math.max(0,Math.min(2200-h*1.333,y*2-h*.666)),1200,h*1.333,0,0,900,h)
+function fill(x,y,w,h,c){q.fillStyle=c;q.fillRect(x,y,w,h)}
+fill(0,0,900,h,'#0b2029b8')
+let z=a=>h*(.81-.135*a),u=h*.137
+function ledge(a,b,l,deep=false){fill(a,b,l,deep?h:u*.27,'#061317');fill(a,b,l,3,'#ceb97d');for(let j=2;j<l;j+=9)fill(a+j,b-(i*j%6),2,i*j%6,'#92a56f')}
+shape.forEach((a,j)=>{if(a>=0)ledge(j*w,z(a),w,!([1,3,4,5].includes(forms.indexOf(terrain(i)))));else if(a===-1&&name==='浅水浮木')fill(j*w,z(-.4),w,h,'#427b83')})
+if([1,3,4,5].includes(forms.indexOf(terrain(i))))ledge(0,z(-.8),900,true)
+if(name==='拱廊'||name==='缓坡与树桩'||name==='树腔'){for(let j of [2,5,8])ledge(j*w+7,z(shape[j]+1.36),w*1.25)}
+if(name==='风井'){for(let j=0;j<9;j++)fill(312+j*21,z(2)-j%3*15,3,h,'#f4e9b565')}
+for(let j=1;j<k;j++)for(let a=0;a<h;a+=9)fill(j*900/k,a,1,5,'#fff6df87')
+function actor(a,b,r,col,kind){q.fillStyle=col;q.beginPath();q.moveTo(a-r*.36,b);q.lineTo(a,b-r);q.lineTo(a+r*.37,b);q.fill();q.beginPath();q.arc(a,b-r*.8,.23*r,0,7);q.fill();if(kind){q.strokeStyle=col;q.lineWidth=r*.1;for(let j of [-1,1]){q.beginPath();q.moveTo(a,b-r);q.lineTo(a+j*r*.22,b-r*1.34);q.stroke()}}}
+actor(35,z(shape[0]),u,'#ff423a')
+let cnt=m?[...m.matchAll(/×(\d)/g)].reduce((a,b)=>a+Number(b[1]),0):0
+for(let j=0;j<cnt;j++){let a=i===34?6:Math.round(4+(j+1)*7/(cnt+1));while(shape[a]<0)a++;actor((a+.5)*w,z(shape[a]),u*(i===34?3.4:elite.includes(i)?1.6:1),'#ffbe73',true)}
+}
+const needles={'燕尾针':'落地后第一次冲刺缩短冷却，适合连续赶路。','邮差针':'每场第一次受击少失一颗心，适合探索陌生地形。','风绒针':'借风时漂浮更久，便于回访高处，不影响必经跳距。'}
+function benefit(t){return needles[t]||({红扣:'每三枚缝一颗心。',银线:'每两缕让基础攻击增加 2。',借风:'展开披风穿过上升气流，通往两个区域。',外婆的信:'故事收藏，记录外婆走过的路。',村口地图:'标记村庄屋顶的入口。'})[t]}
+function inventory(){
+let S=stats(),items=Object.entries(prize).filter(([i])=>!on('walk')||seen.has(+i))
+show('披风里藏着什么','<p>试算用的数值。查勘和探索分别记录进度。探索时抵达即收取，查勘时可试装。只靠初始生命和攻击也能走到鹿眠谷。</p><hr><div class=row><b>♥ '+S.hp+'　红扣 '+S.red+'/6</b><b>银绣 '+S.power+'　银线 '+S.silver+'/6</b><b>借风 '+(stage===2?'已学会':'未学会')+'</b></div><p>三枚红扣多一颗心，两缕银线增加 2 点基础攻击。以 55 生命的普通敌人为例，基础 6 击，当前 '+Math.ceil(55/S.power)+' 击。</p><p>初入可达 '+reach(0).size+' 间 → 退水 '+reach(1).size+' 间 → 借风 '+reach(2).size+' 间</p><hr><b>披风下摆只缝一枚绣针</b><div id="need"></div><hr><b>收集册</b><p id="book"></p><small>本图记录装备选择并试算攻击与生命。绣针的动作效果、实际战斗留待实机验证。关闭页面后进度清空。</small>')
+for(let [name,s] of Object.entries(needles)){let i=+Object.keys(prize).find(j=>prize[j]===name),b=document.createElement('button');b.textContent=(name===pin?'已缝上　':'')+name;b.disabled=on('walk')&&!seen.has(i);b.onclick=()=>{seen.add(i);pin=name;inventory();sync()};let p=document.createElement('p');p.append(b,'　'+s+(on('walk')&&!seen.has(i)?'':'　'+P[i][2]));$('need').append(p)}
+for(let [i,t] of items){let b=document.createElement('button');b.textContent=((+i===34?stage===2:seen.has(+i))?'✓ ':'')+P[i][2]+' · '+t;b.disabled=on('walk');b.onclick=()=>{$('sheet').close();choose(+i);near(2.4)};$('book').append(b)}
+}
+function draw(){
+const ratio=Math.min(devicePixelRatio,2)
+bw=$('board').clientWidth;bh=$('board').clientHeight
+if(map.width!==Math.round(bw*ratio)||map.height!==Math.round(bh*ratio)){map.width=Math.round(bw*ratio);map.height=Math.round(bh*ratio);map.style.width=bw+'px';map.style.height=bh+'px'}
+g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,bw,bh)
+scale=Math.min(bw/W,bh/H)*zoom
+function clamp(v,h,l){return h>=l/2?l/2:Math.max(h,Math.min(l-h,v))}
+cx=clamp(cx,bw/scale/2,W);cy=clamp(cy,bh/scale/2,H)
+ox=bw/2-cx*scale;oy=bh/2-cy*scale
+g.save();g.translate(ox,oy);g.scale(scale,scale);g.drawImage(art,0,0,W,H)
+
+if(stage){
+g.fillStyle='#122930';g.fill(new Path2D('M854 818H1214L1130 937H934Z'));g.fillStyle='#4f9999';g.fillRect(945,921,189,7)
+g.fillStyle='#133037ba';g.fillRect(1052,420,105,394)
+}
+g.save();g.translate(1058,677)
+let glow=g.createRadialGradient(0,0,1,0,0,137);glow.addColorStop(0,'#e7c97aac');glow.addColorStop(1,'#0f282900');g.fillStyle=glow;g.fillRect(-140,-140,280,280)
+g.strokeStyle='#fff2c4';g.lineWidth=4;g.lineCap='round'
+for(let j of [-1,1]){g.beginPath();g.moveTo(j*4,-21);g.quadraticCurveTo(j*55,-43,j*51,-95);g.moveTo(j*30,-45);g.lineTo(j*22,-82);g.moveTo(j*41,-59);g.lineTo(j*73,-71);g.moveTo(j*48,-75);g.lineTo(j*32,-104);g.stroke()}
+g.restore()
+function visible(i){return on('walk')?seen.has(i)||adj(sel).includes(i):!hidden.includes(i)||on('secrets')||on('gifts')||on('foes')||i===sel||routes[mode].includes(i)}
+let access=reach(stage)
+if(on('only')){g.restore();return}
+let s=1/scale
+if(mode){g.fillStyle='#04121a65';g.fillRect(0,0,W,H)}
+for(let [a,b] of E.slice().sort((p,q)=>active(...p)-active(...q))){
+if(!visible(a)||!visible(b))continue;let [x,y]=P[a],[u,v]=P[b],k=gate(a,b)??-1,closed=!!reason(a,b),hot=active(a,b),t=bends[key(a,b)]
+g.beginPath();g.moveTo(x,y);if(t)g.quadraticCurveTo(...t,u,v);else g.lineTo(u,v)
+g.setLineDash(closed?[4*s,5*s]:[]);g.strokeStyle='#07141abc';g.lineWidth=(hot?6:3.7)*s;g.stroke();g.strokeStyle=hot?'#ffcb66':mode?'#ffffff40':k>=0?'#85e4d5':'#ffe1a7bc';g.lineWidth=(hot?3:1.5)*s;g.stroke();g.setLineDash([])
+}
+g.restore()
+g.textAlign='center';g.textBaseline='middle'
+function circle(x,y,R,f,st){g.beginPath();g.arc(x,y,R,0,7);g.fillStyle=f;g.fill();if(st){g.strokeStyle=st;g.lineWidth=1.5;g.stroke()}}
+const sz=Math.max(11,Math.min(16,scale*5+9))
+P.forEach(([a,b,n,d,m],i)=>{
+if(!visible(i))return;g.globalAlpha=access.has(i)||sel===i||routes[mode].includes(i)?1:.54;let x=ox+a*scale,y=oy+b*scale,h=i===sel,bright=routes[mode].includes(i)||h
+if((on('gifts')||on('walk')&&seen.has(i))&&prize[i]){g.fillStyle='#f3d98b';g.font='bold 13px Microsoft YaHei';g.fillText('✦ '+prize[i],x,y+32)}
+if(on('foes')&&m){
+let w=(i===7?158:i===5?74:122)*scale
+g.fillStyle='#e7463659';g.fillRect(x-w/2,y+6,w,11);g.fillStyle='#ff927b';g.fillRect(x-w/2,y+15,w,2)
+if(elite.includes(i)){g.fillStyle='#ff936b';g.fillText('◆',x-8,y+12)}circle(x+w/2,y+11,9,'#832f2a','#ff9f81');g.fillStyle='#fff2dc';g.font='bold 12px Arial';g.fillText([...m.matchAll(/×(\d)/g)].reduce((a,b)=>a+Number(b[1]),0),x+w/2,y+11)
+}
+if(i===34)g.globalAlpha=1;let color=bright?'#ffcd70':gates[i]&&!opened.has(i)?'#81e5da':'#eed5a2'
+if(i===34)circle(x,y,11,'#802d27','#ffcc86');if(h)circle(x,y,12,'#bd302a93','#fff1c9')
+circle(x,y,h?6:4.5,h?'#d83729':seen.has(i)?color:'#112425',color)
+if(h||bright||i===34||scale>1||(!hidden.includes(i)&&i<34&&scale>.47)||on('gifts')&&prize[i]||on('walk')||[0,5,10,19,17,29].includes(i)){
+let z=sz+(h?2:0);g.font=(h?'bold ':'')+z+'px Microsoft YaHei'
+let w=g.measureText(n).width+15,v=y-(h?32:23)
+if(v<10)v=y+30
+let u=Math.max(w/2+3,Math.min(bw-w/2-3,x))
+if(x<-3||x>bw+3||y<0||y>bh)return
+g.beginPath();g.roundRect(u-w/2,v-z/2-4,w,z+8,4);g.fillStyle=h?'#922e29':bright?'#453223ed':'#08171de0';g.fill()
+g.fillStyle=h?'#fff4db':bright?color:'#f5e7ca';g.fillText(i===34?'鹿眠谷':n,u,v+.5)
+}
+})
+g.globalAlpha=1}
+function fit(){zoom=1;cx=W/2;cy=H/2;draw()}
+function near(z){zoom=z;[cx,cy]=P[sel];draw()}
+
+$('fit').onclick=fit;$('focusBtn').onclick=room;$('bag').onclick=inventory
+$('plus').onclick=()=>near(Math.min(8,zoom*1.6))
+$('minus').onclick=()=>{zoom=Math.max(1,zoom/1.6);draw()}
+function reset(){stage=mode=$('state').selectedIndex=$('route').selectedIndex=0;opened.clear();seen=new Set([0]);pin='';for(let k of ['only','foes','gifts','secrets'])$(k).classList.remove('on');sel=0;fit();choose(on('walk')?0:5)}
+$('reset').onclick=reset
+const sessions={};$('walk').onclick=()=>{let old=on('walk');sessions[old]={sel,stage,mode,opened,seen,pin};$('walk').classList.toggle('on');let s=sessions[!old];$('walk').textContent=old?'逐步探索':'返回查勘';if(!s){opened=new Set;reset();return}({sel,stage,mode,opened,seen,pin}=s);$('route').selectedIndex=mode;$('state').selectedIndex=stage;$('only').classList.remove('on');fit();sync()}
+$('route').onchange=e=>{mode=e.target.selectedIndex;$('only').classList.remove('on');fit();choose(routes[mode][0]??5)}
+$('state').onchange=e=>change(e.target.selectedIndex)
+for(let id of ['foes','gifts','only','secrets'])$(id).onclick=()=>{if(id!=='only')$('only').classList.remove('on');$(id).classList.toggle('on');sync()}
+map.ondblclick=()=>{if(!on('only'))room()}
+let drag
+function hit(x,y){let best=1e9,id=-1;P.forEach(([a,b,n],i)=>{if(on('walk')&&!seen.has(i)&&!adj(sel).includes(i)||!on('walk')&&hidden.includes(i)&&!on('secrets')&&!on('gifts')&&!on('foes')&&!routes[mode].includes(i)&&sel!==i)return;let u=x-ox-a*scale,v=y-oy-b*scale,l=Math.hypot(u,v);if((l<17||(Math.abs(u)<n.length*7+6&&v>-44&&v<-9))&&l<best){best=l;id=i}});return id}
+map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);drag=[e.offsetX,e.offsetY,cx,cy];$('tip').style.display='none'}
+map.onpointermove=e=>{let x=e.offsetX,y=e.offsetY;if(drag){cx=drag[2]-(x-drag[0])/scale;cy=drag[3]-(y-drag[1])/scale;draw();return}
+let i=hit(x,y),t=$('tip');map.style.cursor=i<0?'grab':'pointer';t.style.display=i<0||on('only')?'none':'block';if(i>=0){t.textContent=P[i][2]+' · '+(P[i][4]||'留白区');t.style.left=Math.max(0,Math.min(bw-t.offsetWidth,x+13))+'px';t.style.top=Math.max(0,y-66)+'px'}}
+map.onpointerleave=()=>{$('tip').style.display='none'}
+map.onpointercancel=()=>drag=null
+map.onpointerup=e=>{if(!drag)return;let x=e.offsetX,y=e.offsetY,i=hit(x,y);if(!on('only')&&i>=0&&(!on('walk')||adj(sel).includes(i)&&!reason(sel,i))&&Math.hypot(x-drag[0],y-drag[1])<6)choose(i);drag=null}
+map.onwheel=e=>{e.preventDefault();let dx=e.offsetX-bw/2,dy=e.offsetY-bh/2,z=Math.max(1,Math.min(16,zoom*Math.exp(-e.deltaY*.0014)));cx+=dx/scale*(1-zoom/z);cy+=dy/scale*(1-zoom/z);zoom=z;draw()}
+new ResizeObserver(draw).observe($('board'));sync()
+</script></html>

@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled;
 uniform float wind_time;
+uniform float dusk=1.;
+uniform bool through_hedge=false;
 varying vec3 p;
 varying vec3 ink;
 varying float distance_z;
@@ -25,9 +27,10 @@ void vertex(){
 	distance_z = -p.z;
 }
 void fragment(){
+	if(through_hedge && p.x>.18) discard;
 	vec2 q = p.xy+vec2(.6,.9)*p.z;
 	float n = grain(q*vec2(7.,13.))*.65+grain(q*vec2(33.,67.))*.35;
-	float h = smoothstep(-.23, .31, p.x*.27 + .035*p.y);
+	float h = dusk*smoothstep(-.23, .31, p.x*.27 + .035*p.y);
 	vec3 tint = mix(vec3(1.06,1.,.9), vec3(.84,.88,1.1), h);
 	vec3 fog = mix(vec3(.99,.83,.61),vec3(.53,.57,.76),h);
 	float mist = (1.-exp(-max(0.,distance_z-2.)*.064))*(1.1-.52*smoothstep(.0,6.,p.y));

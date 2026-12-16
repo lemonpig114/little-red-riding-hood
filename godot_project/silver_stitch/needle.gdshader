@@ -1,6 +1,7 @@
 shader_type canvas_item;
 uniform int layer;
 uniform float picked;
+uniform float sewn=1.;
 void fragment(){
 	vec4 p=texture(TEXTURE,UV);
 	float a=COLOR.a;
@@ -20,5 +21,5 @@ void fragment(){
 	} else {
 		a*=1.-picked*smoothstep(.932,.936,UV.y);
 	}
-	COLOR=vec4(c,a);
+	COLOR=vec4(c,a*smoothstep(UV.y-.018,UV.y+.001,sewn));
 }
