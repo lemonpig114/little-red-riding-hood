@@ -410,3 +410,8 @@
 - 提示词同时引用用户手绘图 `C:/Users/11257/AppData/Local/Temp/codex-clipboard-1f249c56-c320-4884-95b4-01d898ba48fd.png` 和当前实机对照图 `exports/valley/root_crown/rebuild3_22000.jpg`。
 - 委托重点是重新设计真实山体与古树关系、扩大白花坡、中层连续起伏道路、两组可攀爬藤蔓、巨树右侧长距离林间路、第二棵空心树、树洞后的长下行根隙和更后方瀑布边界。旧 2D 只作为连接关系，不作为 3D 几何来源。
 - 当前 Blender 重建样段未视为定稿，等待新的设计参考后再决定是否继续改模。
+
+## GitHub 发布｜2026-12-26
+
+- 本轮项目快照 `e62ad89` 已完整推送至原 [GitHub 仓库](https://github.com/lemonpig114/little-red-riding-hood)，仓库改为公开，默认分支为 `main`；已匿名读取验证。旧的初次传输分支保留。
+- 11 个超过 GitHub 单文件 100 MiB 限制的大灰狼 Blender 源文件仍在本地；未启用 Git LFS。`验收/` 临时视频、忽略的导出和缓存也保留本地。未改游戏逻辑，未重新执行游戏实机验收。
