@@ -3,11 +3,11 @@
 *{box-sizing:border-box}body{margin:0;color:#293c34;background:#f5efdf;font:15px/1.65 "Microsoft YaHei",sans-serif}header,main,footer{max-width:1760px;margin:auto;padding:0 3.3vw}header,nav,.bar,footer,.controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding-top:22px;padding-bottom:19px}h1,h2,h3,b{font-family:Georgia,"Songti SC",SimSun,serif;margin:0}h1{font-size:clamp(23px,2.1vw,38px);letter-spacing:3px}small,.tag,footer{font-size:12px;letter-spacing:1.5px;color:#76674e}.tag{color:#9e402d;font-weight:bold}button,a{color:inherit;cursor:pointer;font:inherit}button{border:none;background:none;border-radius:4px;padding:8px 13px}button:hover{background:#dcd9c6}button.on,#play{color:#fff8de;background:#25483e}nav{gap:3px;border:1px solid #bfb9a3;padding:4px;border-radius:6px}main{display:grid;grid-template-columns:minmax(0,1fr) 304px;gap:24px}section{min-width:0}.stage{position:relative;overflow:hidden;border:1px solid #918768;box-shadow:0 5px 15px #3c281219}canvas{width:100%;display:block;touch-action:none;cursor:grab}.controls{position:absolute;bottom:12px;right:12px;gap:1px;background:#fcf6e4ed;border-radius:4px;box-shadow:0 1px 6px #142a2033}.controls button{padding:5px 11px;font-size:14px}.bar{margin:13px 0}#track{flex:1;min-width:60px;accent-color:#a13928}#routes button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;padding:8px 10px}i{display:inline-block;width:25px;border-top:3px solid var(--c)}#routes .on{background:#e5dfc8;color:#283f36;font-weight:bold}#routes span{margin-left:auto;font-size:12px;font-weight:400}aside{border-top:2px solid #36564b;padding-top:10px}article{border-top:1px solid #bfb79e;margin-top:14px;padding-top:14px}h2{font-size:25px}h3{font-size:19px}p{margin:6px 0 12px;font-size:14px}footer{border-top:1px solid #bfb79e;padding-top:13px;padding-bottom:22px;margin-top:16px;letter-spacing:.4px}a{color:#814434}#note{color:#486253}#key{display:flex;gap:8px;flex-wrap:wrap}#key button{font-size:13px;border:1px solid #bcb59d;padding:4px 9px}#read{font-size:13px;color:#77422a}button:disabled{opacity:.4;cursor:default}
 @media(max-width:960px){main{grid-template-columns:1fr;gap:10px}#routes{display:flex;flex-wrap:wrap}#routes button{width:auto}#routes span{display:none}.controls{bottom:3px;right:3px}nav button{font-size:13px;padding:6px}header{padding-top:12px;padding-bottom:10px}aside{display:flex;flex-direction:column}aside>small{display:none}article{margin-top:7px;padding-top:7px}}
 </style>
-<header><div><div class="tag">小红帽　／　半个钟头　　·　　世界设定草案 01</div><h1>鹿眠谷地理志</h1></div><nav id="views"></nav></header>
+<header><div><div class="tag">小红帽　／　半个钟头　　·　　世界设定草案 06</div><h1>鹿眠谷地理志</h1></div><nav id="views"></nav></header>
 <main><section><div class="stage"><canvas width="2400" height="1520" aria-label="可拖动和缩放的山谷地图"></canvas><div class="controls"><button id="labels">隐藏地名</button><button id="minus">−</button><button id="plus">＋</button><button id="reset">复位</button></div></div>
 <div class="bar"><button id="play">▶　沿路走</button><input type="range" min="0" max="1000" value="0" id="track" aria-label="沿路进度"><span id="read"></span></div><div id="key"></div></section>
-<aside><small id="title">选择路线</small><div id="routes"></div><article><div class="tag" id="meta"></div><h2 id="name"></h2><p id="body"></p></article><article><h3 id="place"></h3><p id="note"></p><a href="whiteflower_journey.html" id="detail">展开鹿眠谷 60 房间旧规划 ↗</a></article></aside></main>
-<footer><span>路线与高程为设计示意，未按实机比例绘制。旧规划仅参考谷内房间，岔路以本图为准。</span><span>点击地标 · 滚轮缩放 · 拖动平移</span></footer>
+<aside><small id="title">选择路线</small><div id="routes"></div><article><div class="tag" id="meta"></div><h2 id="name"></h2><p id="body"></p></article><article><h3 id="place"></h3><p id="note"></p><a href="whiteflower_journey.html" id="detail">查看原始房间规划 ↗</a></article></aside></main>
+<footer><span>高程、路线与播放用时均为示意。旧规划仅参考谷内房间，岔路以本图为准。</span><span>点击地标 · 滚轮缩放 · 拖动平移</span></footer>
 <script>
 const $=id=>document.getElementById(id),cv=$('stage')||document.querySelector('canvas'),g=cv.getContext('2d'),bg=document.createElement('canvas');bg.width=2400;bg.height=1520;let c=bg.getContext('2d'),seed=42;
 const R=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296),{sin,cos,PI,abs,hypot}=Math,pt=(x,y)=>[x,y],mix=(x,y,t)=>x+(y-x)*t;
@@ -22,33 +22,226 @@ function tree(x,y,h,pine=false,pal=['#294d41','#50734d','#8c9d58']){
 function house(x,y,z,tower=false,roof='#ac4024'){c.save();c.translate(x,y);c.scale(z,z);dot(6,0,23,'#34392440',5);let h=tower?40:15;box(-15,-h,30,h,'#f7e5b5');box(-15,-h,10,h,'#ad916a');box(6,-h-12,4,11,'#664c39');path([[-19,-h],[tower?0:-10,-h-(tower?27:12)],[tower?0:9,-h-(tower?27:12)],[19,-h]],roof,'#5b4936',1);path([[-19,-h],[-10,-h-12],[-4,-h]],'#733427');box(-3,-9,5,9,'#5d4936');for(let i of [-11,7])box(i,-10,4,5,'#435147');if(tower){dot(0,-29,6,'#77563d');dot(0,-29,4,'#f7d590')}c.restore()}
 function manor(x,y,s){house(x,y,s*1.6,false,'#595968');house(x-23*s,y,s*.84,true,'#45495a');house(x+22*s,y,s,true,'#404855')}
 function noise(a){let im=c.getImageData(0,0,2400,1520),d=im.data;for(let i=0;i<d.length;i+=4){let n=(R()-.5)*a;d[i]+=n;d[i+1]+=n;d[i+2]+=n}c.putImageData(im,0,0)}
-const sites=[
-['村口风车',112,609,'从家门出来，风车在牧场尽头。后来站在庄园钟楼，还能从谷对面认出这四片风叶。'],
-['白桦林',214,485,'狼早已在白桦之间等她。缩短牧场后的直路，试让第一眼遇狼出现在出门后约 22 秒。'],
-['断栏',305,396,'两条路在同一块高地分开。向北沿花坡走大路，跨过断栏就踏上废弃的邮递石阶。'],
-['荆棘口',422,441,'狼在荆棘前就拐上了兽径。第一幕只看见一串脚印消失在斜根上。第二幕从同一处斩棘入谷。'],
-['旧邮桥',584,405,'桥面连接两岸的旧驿道。桥下的绞盘能打开回荆棘口的路。两层共享缺栏和桥灯。'],
-['麦穗门',674,371,'门嵌在东桥台旁的挡墙里。黄昏只见麦穗刻痕，清早送面包时才从桥端开门。'],
-['旧花园',860,343,'送餐廊沿坡爬升，从厨房菜园后的小门出来。顺着旧花园的榛树篱就能到外婆屋前。'],
-['屋前坡',984,403,'两面是旧花园的石墙和河崖，所有通往屋门的小径在此合流。小红帽可以在这里拦住狼。'],
-['外婆家',1061,370,'三棵老橡树和红瓦顶坐落在东岸高坡。房前有最后一小段安静的路，留给她自己走完。'],
-['上游车桥',632,95,'上游河床接近两岸草甸的高度，车马能沿缓坡过河。母亲熟悉的安全大路从这里绕行。'],
-['山腰庄园',832,232,'舞厅朝向山谷，厨房靠近下层花园。站在送餐廊内往外看，门洞恰好框住旧邮桥的灯。'],
-['暮钟村',750,583,'下游水流变缓，旧渡口吸引人家聚居。猎人章节放在这里，沿河可回桥腹，沿磨坊水渠可上庄园。'],
-['倒木隘口',550,526,'这里两壁收窄，倾倒的橡树横跨溪流。狼从斜根跃上倒木，沿对岸兽径上行。'],
-['花坡',340,265,'大路沿西岸向上游延伸。花开在光照充足的坡面，回头还能看见刚才越过的断栏。'],
-['桥腹旧渠',490,603,'这处检修口连着邮桥下方的绞盘。顺水往暮钟村，逆流回桥腹，可从内侧打开近路。']
+const worldSites=[
+['小红帽家',76,643,'故事从木屋门阶开始。提着篮子穿过晾衣院，沿着土路走出村落。'],
+['白桦林',192,459,'从树影之间先看见狼。它站在高一点的林径上，等她走近才转头。'],
+['断栏',241,383,'大路贴着西岸向北绕。栏后几级石阶通往旧驿道，从这里能看见对岸红顶与远处的高架拱。'],
+['荆棘口',298,420,'00　狼从斜根翻过刺丛，在同一条小路上落地。第一次只能折返，重来后才由银绣取剑。'],
+['旧邮桥',348,430,'01　刚进谷的小石桥，跨西岸支流。桥拱下藏着绞盘，桥灯旁可回望荆棘。'],
+['麦穗门',379,391,'清晨送面包时开启。站在门内能看见旧邮桥上的灯。门后沿高架桥的旧检修廊穿谷，接庄园厨房。'],
+['旧花园',904,324,'送餐廊抵达厨房后院，穿过榛树篱就能先到屋前。地下送货廊 32 只提供线索。'],
+['屋前坡',980,412,'外婆家最后一段窄坡。林径和旧花园在石墙尽头汇合，屋门留在小红帽身后。'],
+['外婆家',1073,367,'三棵橡树下的红屋顶，隔谷就能看见。沿大路也能抵达这间屋子。'],
+['上游车桥',632,95,'河床到上游逐渐抬高。大路在草甸间过河，绕开下方的峭壁和密林。'],
+['荆棘庄园',823,208,'庄园北翼是舞厅，南翼是温室和厨房。探索时从侧门进，在厨房下方发现返回西岸的送餐廊。'],
+['暮钟村',1092,603,'沉眠湖东岸。村屋沿岸坡逐级升高，钟楼立在东埠上方，隔水可见。'],
+['横溪倒木',558,463,'05　追到这里才真正失去狼的身影。狼踏着倒木跃向风铃滩，断掉的篮索把小红帽留在西边。'],
+['花坡',319,263,'大路沿谷缘上行。沿途可采花，回头仍能看见刚才的断栏。'],
+['桥腹旧渠',347,511,'23　顺着狐尾坡下到小桥底，升起旧绳回到 00。吊在缺栏下的信纸是回望线索。'],
+['牧场风车',167,561,'风车在羊群远处。小红帽只走过牧场边缘，后来从高处仍能借风车认出家的方向。'],
+['白花坡',408,437,'02　花丛中同时留下两排狼印。新的一排通往根盘口，旧的停在松动的树皮前。'],
+['空心橡树',509,446,'04　从根盘口进树洞。抬头能见旧蜂蜡阶，向下能听见溪水。'],
+['风铃滩',667,442,'06　断崖另一端。借风越过后认出同一串狼印，沿花径追到庄园。'],
+['鹿眠谷',600,566,'34　谷底首领「开花的鹿」。上层引水或下层解开水轮配重，退水后抵达。'],
+['高架残桥',610,278,'远景地标提案。桥面有缺口，下层检修廊仍连通。旧吊桥 16 在前侧林冠间，经过 38 拱脚时才看清这座巨构。'],
+['庄园侧门',814,367,'10　玫瑰拱廊尽头，狼印停在门槛前。向北进入庄园主楼。'],
+['旧渡路口',736,519,'19　从猎人栈道或鸽舍下行到西岸。隔湖正对暮钟村。'],
+['旧吊桥',533,319,'16　树冠路线上的木索桥。穿过高架残桥拱脚，到引水亭放水。'],
+['水轮底座',700,598,'29　浅滩路线的机关。放下配重退水，往东可到地下送货廊。'],
+['根盘口',457,466,'03　树根托起两层地面。主路通往空心橡树，深处有从另一面打开的回路。']
 ];
-const common=[[112,609],[142,558],[189,532],[214,485],[265,467],[305,396]],end=[[984,403],[1025,391],[1061,370]],foot=[[305,396],[344,421],[377,411],[422,441],[479,424],[523,396],[584,405],[627,411],[674,371]];
-const modes=[
-['全图','#655537','四条路线','从断栏看对岸','村庄和外婆家都在高地。河水向南切出深谷，挡住直线通行的路。大路沿谷缘绕行，近路需要下到树冠之下。',[],[2,4,8,10,11]],
-['第一幕 · 大路','#ad6123','绕行上游','妈妈叮嘱的路','沿花坡向北，到河床较高的上游过车桥，再顺东岸草甸回到屋前。整条路避开陡崖，第二幕仍然开放。',[...common,[327,342],[316,301],[340,265],[318,215],[378,171],[456,161],[502,113],[565,95],[632,95],[709,93],[774,124],[895,119],[978,167],[1026,241],[1012,300],[958,359],...end],[0,1,2,13,9,7,8]],
-['狼的兽径','#453653','穿越下游','狼从哪里过去？','狼越栏后先跟小红帽走同一段石阶，在荆棘前踏上高处的斜根。它利用倒木过河，绕过东侧崖肩，从花园下方上坡。',[...foot.slice(0,3),[395,473],[461,501],[505,526],[550,526],[601,523],[651,491],[739,496],[823,458],[899,480],...end],[2,3,12,7,8]],
-['第二幕 · 探索','#156e68','黄昏 · 示意走法','从门的另一边认路','邮桥东头的门已经上锁。折回桥腹放下绞梯，经下游暮钟村和磨坊侧渠进入庄园，从厨房下到送餐廊。回望时，门外正是那盏桥灯。',[...foot,[695,415],[637,451],[575,446],[507,464],[471,551],[490,603],[547,657],[632,654],[702,625],[750,583],[800,547],[852,566],[923,501],[916,412],[884,307],[832,232],[772,281],[752,341],[674,371]],[3,4,5,14,11,10]],
-['终章 · 送餐道','#b22832','清早 · 已认得路','穿过麦穗小门','回到早晨，沿已发现的通路抵达邮桥。送面包的人开了门。沿送餐廊穿山上行，从旧花园抄近路，抢在狼之前守住屋前坡。',[...foot,[752,341],[794,356],[860,343],[920,369],...end],[2,4,5,6,7,8]]
+const at=i=>worldSites[i].slice(1,3),way=(...a)=>a.map(i=>typeof i==='number'?at(i):i);
+const common=way(0,[88,592],[114,548],[148,510],1,[223,424],2),end=way(7,[1036,396],8),foot=way(2,[262,406],3,4,16,25,17,12),after=way(19,18,[714,419],[754,431],21,[839,293],10);
+const worldModes=[
+['全图','#655537','两岸 · 三座石桥','从家门到红屋顶','西岸小桥藏在树下，远方的高架残桥横跨峡谷，车马从上游过河。点击「展开鹿眠谷」可查看谷内的 60 间房。',[],[0,2,4,12,20,10,11,8]],
+['第一幕 · 大路','#a4531b','沿山绕行','妈妈叮嘱的路','出门经过晾衣院和牧场，白桦林遇狼。断栏以后沿花坡向北，到河床较高的上游过车桥，再顺东岸下行。',[...common,[257,325],13,[314,210],[389,153],[459,142],[515,105],[570,93],9,[714,93],[795,130],[914,126],[1018,207],[1009,272],[966,342],...end].map(i=>typeof i==='number'?at(i):i),[0,15,1,2,13,9,7,8]],
+['狼的足迹','#46304a','同路到断崖','狼从哪里过去？','狼翻过荆棘，在小桥另一端留下湿脚印。小红帽一路紧追，到横溪倒木才落后。终章狼跃上对岸，沿庄园外墙绕向屋前。追逐章它会留在风铃滩等她。',[...foot,...way([611,421],18,[714,419],[754,431],21,[874,441],[926,464]),...end],[2,3,4,16,25,17,12,18,21,7,8]],
+['追狼 · 树冠','#11665c','上层引水','从高处找路','篮索断了。爬上树心螺阶，走木索吊桥，从高架桥脚进入引水亭。沿瀑布背后下到谷底，胜过鹿后借风追到庄园。',[...foot,...way([477,394],[444,331],[482,298],23,[608,317],[680,300],[649,376],[604,480]),...after],[2,3,4,16,25,17,12,23,19,18,21,10]],
+['追狼 · 浅滩','#22649a','下层水轮','沿浅滩找路','同一处断崖也能下到浅滩。顺河阶到水轮底座，解开配重后折返谷底。两种走法任选其一。',[...foot,...way([505,526],[526,594],[590,635],[652,577],[684,643],24,[651,553],[544,581]),...after],[2,3,4,16,25,17,12,24,19,18,21,10]],
+['终章 · 送餐道','#b12329','清晨认路','穿过麦穗门','重回早晨，认出小桥旁的麦穗门。沿桥内检修廊直达庄园后厨，穿过旧花园拦住狼。终点为屋前坡。迎战后才能进屋。',[...way(2,[262,406],3,4,5,[421,310],[488,278],20,[744,278],[816,262],6,[943,364],7)],[2,3,4,5,20,6,7]]
 ];
+const wing=[
+['旧邮桥灯',72,577,'鹿眠谷 01。灯挂在破栏边。初次过桥，门缝里漏出面粉，脚印却往右。清晨两人在这里分开。'],
+['麦穗门',118,480,'西岸送货口。夜里隔栅能看见桥灯。清晨面包车刚刚通过，留下一串白车辙。无需黄铜钥匙。'],
+['桥腹送餐廊',276,480,'横跨主谷的高架残桥下层。上层断口透风，借风越过缺板。低处可踩维修梁绕回，失足不必重跑。'],
+['后厨',494,480,'从炉口看见旧花园的阳光。清晨沿运货坡直穿，夜里从仆梯下来，循轮印向西。'],
+['烤炉升降架',714,480,'清晨给花园送面包，沿配重斜坡出门。夜里货架升到宴席，能从背面打开回酒窖的梯子。'],
+['旧花园',928,480,'落差藏在修剪过的篱墙里。踩倒伏的梨树上墙可避开下层敌群，沿石渠也能跑到底。'],
+['屋前坡',1100,480,'石墙尽头与狼的林径合流。三棵橡树在背后，等狼停步再交还控制。终战胜出才走到屋门。'],
+['庄园侧门',302,368,'鹿眠谷 10。第一次追随湿脚印上行。高窗失手后回到这里，落下的水槽把村钟声引到脚边。'],
+['玻璃温室',465,368,'斜梨架能跳上宴厅。水槽底有通向下游的检修阶。抬头能看见仆人端着热面包过桥。'],
+['宴席厅',465,258,'面包还冒热气。桌下有麦穗木箱，侧边可攀上乐师席。走正面也能到舞厅。'],
+['镜舞厅',646,258,'舞者在乐句末停步，空出穿堂的间隙。上层可提前落到长廊。记住这首曲子和缺了一角的吊灯。'],
+['乐师席',465,148,'顺着换景绳升高，踩谱架背面的横梁。放下帷幕绳打通宴席厅回路。'],
+['吊灯检修道',646,148,'跟着摆锤穿过两盏吊灯，落在狼身后。失足落回舞厅，仍能接着追。'],
+['东挑廊',820,258,'两条追路汇合。成功截击会划伤狼的脸。错过时狼看见退路被截，跃出窗沿。'],
+['东翼高窗',820,148,'只有这里能越过树冠望见红顶。玩家拍窗，狼在远处敲门。怀表倒走，保留探索成果。'],
+['下游水阶',324,605,'折回侧门下方的水槽，沿泄水渠听钟辨向。通鹿眠谷 19。经沉眠湖入村。'],
+['钟楼渡桥',1066,605,'从湖中旧井抵达暮钟村。用遮光帘拆穿假红帽，猎人交出旧钥匙。放桥后沿过去送柴的车道直返酒窖。'],
+['酒窖车道',822,605,'吊桥放下后从村里沿斜坡推开酒窖门。酒桶挡住直线，沿桶架可到黄铜门。'],
+['黄铜锁门',560,605,'从暮钟村带回的钥匙只开这一把锁。锁后沿窄梯往上，先听见舞曲，再认出吊灯。'],
+['静默回廊',632,368,'从墙缝看舞者经过，隔墙的低音和舞厅同步。向西沿仆梯下后厨，向东可开舞厅背门。'],
+['布草间',820,368,'可选回环。从帘后抽掉门闩，直接回到狼逃掉的挑廊。挂绳后藏一张送面包的旧账单。']
+]
+const acts=[
+['全景','#705536','上下两面','宴会背后的路','房间按行走方向折叠。村庄与山坡是外接地点。选路线播放，或点房间看地形、机关和遭遇。',[],[7,14,16,18,19,1,6]],
+['追狼 · 正厅','#9d3527','初访','隔窗迟到一步','从鹿眠谷 10 上行，狼从挑廊跃出。直到爬上高窗，才看见它已经站在外婆家门口。',null,[7,8,9,10,13,14]],
+['追狼 · 吊灯','#825218','可选伏击','抢到狼的背后','从宴席厅绕上乐师席，俯冲到挑廊。命中会改变狼的反应。失足落回舞厅，两个走法汇回同一扇窗。',null,[7,8,9,11,12,13,14]],
+['失手 · 寻猎人','#155470','下游','跟着钟声走','倒走后从侧门内接续，从 19 到西岸坐船，穿过沉眠湖到对岸的暮钟村。桥上认出狼影，和猎人和解。下方蓝线压缩了湖章与村内行程。',null,[7,8,15,16]],
+['回访 · 静默回廊','#115646','夜行','面包从哪里来？','猎人放下吊桥。由酒窖开黄铜门，穿过舞厅背面，沿桥腹一路向西。隔着麦穗门认出小桥灯，决定回到清晨。',null,[16,17,18,19,3,2,1]],
+['终章 · 送餐道','#b02730','清晨','这次从西往东','从 01 桥灯处转身进门，反向穿过昨夜的长廊。从炉边抄进花园，在屋前坡截住狼。赛跑计时待试玩。',null,[0,1,2,3,4,5,6]]]
+const bends={'15,16':[[387,696],[1005,696]],'8,15':[[394,403],[394,545]],'12,13':[[733,148],[733,223]],'18,19':[[579,555],[579,410]],'19,3':[[534,414]],'0,1':[[117,543]]}
+function trace(ids){return ids.flatMap((n,i)=>[...(bends[[ids[i-1],n]]||[]),wing[n].slice(1,3)])}
+for(let a of acts.slice(1))a[5]=trace(a[6])
+function wingBG(){
+ sky()
+ const ink='#302937',gold='#edbc75'
+ for(let x=0;x<1200;x+=17)tree(x,348+R()*60,55+R()*90,true,['#4b6459','#59715c','#78895d'])
+ for(let x of [985,1040,1130])tree(x,259,105)
+ house(1057,260,2.1)
+ text('三棵橡树下',1057,294,18)
+ c.setLineDash([4,7]);line([[845,148],[1017,222]],'#763c31',2);c.setLineDash([])
+ for(let x=65;x<1200;x+=103)arch(x,500,102,186)
+ box(0,568,1200,205,'#283539')
+ for(let x=0;x<1200;x+=10)dot(x,700+R()*40,8+R()*25,'#58797455',2)
+ for(let x=4;x<1200;x+=13)tree(x,514+R()*32,40+R()*55)
+ arch(0,590,136,80)
+ box(69,523,5,66,ink);dot(71,523,10,gold)
+ box(103,428,786,83,ink)
+ for(let x=120;x<378;x+=40){dot(x+14,459,14,'#af9b79');box(x,459,28,34,'#a59478')}
+ for(let [x,w,h] of [[380,160,118],[536,197,142],[731,160,116]]){
+ box(x,h,w,413-h,ink)
+ path([[x-12,h],[x+21,h-40],[x+w-22,h-40],[x+w+11,h]],'#4a4350',ink,4)
+ for(let j=x+24;j<x+w;j+=31){box(j,h-25,13,18,gold);path([[j-4,h-25],[j+6,h-36],[j+17,h-25]],ink)}
+ }
+ for(let x of [377,885]){box(x,80,14,425,ink);path([[x-7,87],[x+7,25],[x+22,87]],'#413442');dot(x+7,25,4,gold)}
+ for(let y of [148,258,368,480,605]){
+ let l=y===605?277:401,r=y===605?1132:879
+ box(l-9,y-39,r-l+18,86,ink)
+ for(let x=l;x<r-30;x+=48){
+ let lit=y===258||y===480
+ box(x,y-30,44,68,lit?'#834534':'#4b4651')
+ dot(x+22,y-4,16,lit?'#ffd487':'#9bb4ae',23);box(x+6,y-4,32,29,lit?'#ffcf87':'#8a9d97')
+ box(x+20,y-27,3,52,ink);box(x+6,y-6,32,3,ink)
+ }
+ box(l,y+31,r-l,4,gold)
+ }
+ for(let x of [560,686]){box(x,180,2,49,gold);dot(x,226,23,gold,5);for(let i=-2;i<=2;i++)dot(x+i*9,220-abs(i)*2,3,'#fff4af',6)}
+ for(let x of [438,490,783,851]){dot(x,620,17,'#8a5339');dot(x,620,13,'#513427')}
+ for(let x=942;x<1130;x+=42)house(x,560,1+R(),x===1026,'#554458')
+ box(270,378,118,15,ink);box(886,495,316,12,ink)
+ text('荆棘庄园',46,56,32,ink,'#f7e7be','left')
+ text('纵剖  ·  西岸至东坡',48,96,17,ink,'#f7e7be','left')
+ text('鹿眠谷 10 →',155,367,18)
+ text('19 → 沉眠湖 → 暮钟村',658,670,17,'#f6e3b7',null)
+ text('西岸支流',76,670,16,'#f6e3b7',null)
+ text('交叉无圆点处不相通　·　点击地名查看走法',32,725,16,'#f6e3b7',null,'left')
+ for(let pts of [...acts.slice(1).map(a=>a[5]),trace([19,20,13])]){
+ line(pts,ink,11);line(pts,'#d4b689',5)
+ }
+}
 
-function river(y){return 600+39*sin(y/110)+14*sin(y/38)-18*Math.exp(-(((y-530)/55)**2))}
+// 东岸支湖，村口的现实出入口与镜里路线分开绘制。
+worldSites.push(['沉眠湖',883,608,'湖居两岸之间。去暮钟村的渡船由西向东，湖心风起翻船，落入记忆。'],['西岸渡口',768,608,'接 19 旧渡路。上船时正对东岸钟楼。'],['东岸村埠',1003,608,'暮钟村临湖的一面，码头与钟楼同在东岸。'])
+worldModes[0][6].push(26)
+worldModes[0][4]='由庄园沿东岸水阶下行，到旧渡路尽头乘船。西岸是来路，湖对岸才是暮钟村。'
+worldModes.push(['沉眠湖 · 主线','#234e74','西渡口 → 东村埠','隔湖望见钟楼','从庄园经 19 到西岸，坐船去对岸的暮钟村。湖心翻船后落入记忆。水面虚线只标跨湖方向。',way(10,21,[760,442],22,[730,564],27,26,28,[1045,596],11),[10,21,22,27,26,28,11]])
+function skiff(x,y,z=1){
+ c.save();c.translate(x,y);c.scale(z,z)
+ path([[-20,-3],[-10,6],[11,6],[21,-4],[4,-1]],'#713e29','#ffe3ac',1.8)
+ line([[-7,-4],[8,8]],'#6c4024',2.6);line([[-7,-5],[8,7]],'#ffe1a5',1.1);c.restore()
+}
+function shore(){
+ const rim=[[758,603],[769,570],[797,563],[794,531],[844,545],[872,521],[907,540],[966,521],[964,555],[1001,565],[991,594],[1019,635],[987,665],[953,654],[931,688],[890,676],[847,696],[821,677],[777,673],[799,644],[763,638]]
+ for(let [w,col] of [[17,'#374f46'],[12,'#ead6a4'],[8,'#62a7ac']])line([[821,655],[760,679],[725,671],[667,701],[river(714),714]],col,w)
+ let bank=rim
+ for(let pass=0;pass<2;pass++)bank=bank.flatMap(([x,y],i)=>[.22,.78].map(t=>[mix(x,bank[(i+1)%bank.length][0],t),mix(y,bank[(i+1)%bank.length][1],t)]))
+ for(let [w,col] of [[21,'#374f46'],[13,'#93a365'],[8,'#f1deb2'],[3,'#3a727e']])path([...bank,bank[0]],grad(510,675,'#87c9bf','#407e95','#28546f'),col,w)
+ c.save();c.clip()
+ for(let i=0;i<300;i++){let x=756+R()*266,y=518+R()*156;line([[x,y],[x+R()*21,y]],'#b5efe451',1)}
+ c.restore()
+ for(let [x,y] of rim)if(Math.abs(y-608)>36)tree(x+(x-883)*.09,y+(y-608)*.15,14+R()*14,true)
+ for(let x of [753,979]){
+ box(x,599,38,17,'#553c2a');for(let j=1;j<38;j+=5)box(x+j,600,4,14,'#c19356')
+ for(let j of [3,32])box(x+j,592,4,12,'#56392a')
+ }
+ house(747,589,.8);skiff(866,583,.87)
+ line([[1003,608],[1045,596],[1092,603]],'#edd1a1',7)
+}
+const lake=[
+ ['晾衣巷',81,280,'庄园下方的旧渡路。晾衣绳一路系到西岸渡口。湖对面才能听见真正的村钟。'],
+ ['西岸渡口',238,342,'沿岸下到栈桥，登船去对岸的暮钟村。'],
+ ['湖心',577,380,'去暮钟村途中，风掀翻渡船。小红帽落进记忆。'],
+ ['西桥影',446,494,'脚踩倒置拱顶。落空由下方帆布接住，可沿绳梯回桥。继续使用普通跑跳和冲刺。'],
+ ['缺月拱',609,494,'现实缺失的桥跨在水里完好。越过两处断缝，或先下到洗衣绳找另一条路。'],
+ ['东桥影',775,494,'先与外婆合布，石阶才会接上钟亭檐角。敲响镜钟，现实的井绳垂下来，打开进村短路。'],
+ ['倒钟亭',958,560,'敲钟后，一圈波纹由亭脚向两岸扩散，井口的绳结正好落到镜面。钟只敲一次，路一直保留。'],
+ ['井口月光',1092,380,'抓住垂绳向上穿过水线，出现在井沿。未敲钟时这里只能看见够不着的绳影。'],
+ ['钟楼旧井',1114,235,'从内侧拨开井盖，直接回到暮钟村钟楼旁。折叠展示进村出口，井在村内。'],
+ ['垂布坡',403,617,'从西拱落到床单形成的兜底坡。等一阵风鼓起帆布，借风登上远端的绳结。'],
+ ['晾衣绳',614,656,'沿绳结借风回到东桥。失足可从左侧绳梯返回。绳下有一盏只在湖里亮着的灯。'],
+ ['旧摆渡灯',812,679,'可选记忆。灯下映出年轻的外婆提着篮子，把面包递给船夫。亮起后岸边也多一盏小灯。'],
+ ['断桥西端',446,266,'现实中的石桥在这里断掉。往下看，水里的栏杆一直通到对岸。回西岸渡口乘船。'],
+ ['外婆的晒场',714,576,'接过床单的另一角，向外婆靠近。每叠一次，镜里的两岸就近一点。']
+]
+const pools=[
+ ['全景','#334666','必经章节','水里还有一座桥','金线为可走的路。上方的桥已断，下方桥影仍完整。从湖心落入记忆，普通跑跳不变。点地名查看机关。',[],[1,12,2,4,6,11,8]],
+ ['渡船 · 赴村','#954223','西岸出发','钟楼在对岸','从西岸登船，湖心起风，渡船翻覆。',null,[0,1,2]],
+ ['入镜 · 过桥','#205486','常规路线','踩着拱顶前行','翻船后落进记忆，与外婆合布后敲响倒钟。角色始终正立，无需潜水。',null,[2,3,4,13,5,6]],
+ ['借风 · 取灯','#744276','可选绕行','风把床单托起来','沿垂布坡落下，借风跳到晾衣绳。绕去点灯，折回东桥影。错过支线仍能回访。',null,[3,9,10,11,10,13,5,6]],
+ ['出镜 · 进村','#126157','通往村庄','东岸的钟楼','倒钟放下井绳，翻过井沿回到村内。可从旧井反向进入，找回没点亮的灯。',null,[6,7,8]]
+]
+for(let a of pools.slice(1))a[5]=a[6].map(i=>lake[i].slice(1,3))
+function lakeBG(){
+ box(0,0,1200,760,grad(0,380,'#233451','#737c97','#fbd295'))
+ for(let i=0;i<240;i++)dot(R()*1200,R()*193,R()*1.4,'#ffefbf99')
+ for(let i=7;i>0;i--)dot(721,103,43+i*10,'#fff9aa0b')
+ dot(721,103,45,'#fff2c7')
+ for(let j=0;j<4;j++)band(x=>165+j*42+30*sin(x*.009+j)+12*cos(x*.023)+R()*5,['#66657a','#54566e','#384759','#253547'][j])
+ for(let x=0;x<1200;x+=7)tree(x,337,37+R()*92,true,['#162637','#233c49','#355659'])
+ house(112,288,1.2);for(let i=0;i<8;i++)house(994+R()*172,244+R()*37,.52+R()*.42)
+ function pier(x){arch(x,266,172,120)}
+ pier(322);pier(724)
+ for(let x of [322,494,724,896]){box(x-3,232,7,34,'#302935');dot(x,231,6,'#ffcf77')}
+ path([[0,265],[89,273],[238,342],[351,380],[0,380]],'#222a38')
+ path([[853,380],[915,251],[961,227],[1200,195],[1200,380]],'#222a38')
+ house(957,249,2.6,true,'#472437')
+ for(let i=0;i<18;i++)tree(1010+R()*190,245,55+R()*133,true,['#14202c','#233948','#435559'])
+ // The well belongs to the village beyond the reflected pavilion.
+ box(1086,210,56,26,'#887260')
+ for(let i of [1089,1134])box(i,161,6,53,'#55392e')
+ box(1084,173,62,6,'#cb9657')
+ path([[1074,166],[1114,133],[1154,166]],'#913628','#432734',4)
+ dot(1114,210,31,'#f0ce99',9);dot(1114,210,24,'#2b2535',6)
+ box(1113,177,2,34,'#e2c083')
+ dot(957,175,22,'#362b36')
+ path([[943,183],[947,177],[948,166],[953,160],[961,160],[966,166],[967,177],[971,183]],'#f5bc63','#8d6429',2)
+ dot(957,186,3,'#ffeeb6')
+ for(let i=0;i<45;i++){let x=R()*1200,y=348+R()*29;dot(x,y,15+R()*80,'#fff6c32a',1+R()*3)}
+ // Reflect the shore once, then restore the missing span only on the far side.
+ let half=c.getImageData(0,0,2400,760),mirror=c.createImageData(2400,760)
+ for(let j=0;j<760;j++){
+ let k=4*2400*(759-j)
+ mirror.data.set(half.data.subarray(k,k+9600),j*9600)
+ }
+ c.putImageData(mirror,0,760)
+ c.save();c.translate(0,760);c.scale(1,-1);arch(493,266,232,120);c.restore()
+ box(0,380,1200,380,grad(380,760,'#11618466','#101b3e9a','#07132bc9'))
+ for(let i=0;i<1300;i++){let x=R()*1200,y=380+R()*380;line([[x,y],[x+R()*51,y]],i%2?'#97ece620':'#07152c31',1)}
+ box(0,378,1200,4,'#ffefba')
+ for(let [x,y] of [[577,380],[1092,380]])for(let r of [24,43,64]){dot(x,y,r,'#ffe7a94a',r*.18);dot(x,y,r-3,'#243f54',r*.18-1.5)}
+ for(let j=0;j<5;j++){let x=410+j*37,y=620+7*j;path([[x,y],[x+31,y+5],[x+26,y+37+R()*26],[x-10,y+34]],j%2?'#7595a2':'#c2c9b8')}
+ for(let r=40;r>0;r-=5)dot(812,679,r,'#ffbc4216')
+ skiff(576,366,1.6)
+ if(view===5)for(let a of pools.slice(1)){line(a[5],'#131e33',8);line(a[5],'#edcc84',3)}
+ if(!labels)return
+ text('沉 眠 湖',52,60,35,'#fff2ce',null,'left');text('暮钟村东岸　／　现实',54,103,17,'#ffe4aa',null,'left')
+ text('倒 影',54,459,27,'#a4e1e8',null,'left')
+ text('金线为通路　·　西岸乘船　·　湖心入镜　·　东岸进村',44,714,16,'#e3eadf',null,'left')
+}
+
+let sites=worldSites,modes=worldModes
+function river(y){return 610+20*sin(y/110)+7*sin(y/38)}
 function ridge(x,y){let d=abs(x-river(y)),b=.5+.5*sin(x*.032+y*.026+sin(y*.042)*2);return (1-Math.exp(-((d/(121+47*b))**2)))*Math.min(1,.13+y/295)+.07*sin(x*.024+cos(y*.03))*sin(y*.039)+.036*cos(x*.051+y*.02)+.016*sin(x*.093-y*.073)}
 function terrain(){
  let im=c.createImageData(2400,1520),p=im.data;
@@ -63,47 +256,60 @@ function terrain(){
  let a=x+R()*9,b=y+R()*6,d=abs(a-river(b)),th=.19+.18*sin(x*.026+sin(y*.03)*2)+.17*sin(y*.047+x*.022);
  if(d>16&&b>120&&R()<th+(d<217?.34:0)&&hypot(x-1050,y-370)>95&&hypot(x-110,y-610)>83&&hypot(x-830,y-230)>68&&hypot(x-752,y-580)>55)
  tree(a,b,11+R()*19,R()<.63,d<145?['#203f38','#38604c','#779168']:['#364f38','#6b8348','#adac5d'])}
- for(let m of modes.slice(1)){line(m[5],'#342e1d66',10);line(m[5],m===modes[1]?'#f5d496':'#dbcca4',7)}
- for(let [x,y,w] of [[632,95,71],[584,405,91],[river(655),655,65],[river(445),445,50]]){
+ for(let [w,col] of [[13,'#ebdab0'],[9,'#629699'],[4,'#a0cabb']])line([[247,297],[320,340],[348,430],[347,511],[421,559],[477,631],[river(647),647]],col,w)
+ shore()
+ for(let m of modes.slice(1,6)){line(m[5],'#342e1d66',10);line(m[5],m===modes[1]?'#f5d496':'#dbcca4',7)}
+ for(let [x,y,w] of [[632,95,71],[348,430,43],[533,319,55]]){
  box(x-w/2,y-7,w,14,'#4b4535');box(x-w/2,y-5,w,10,'#e7cfa1');for(let i=0;i<w;i+=6)box(x-w/2+i,y-5,1,10,'#796244')}
- line([[506,526],[595,523]],'#473b23',10);line([[508,524],[591,521]],'#a07848',4)
- for(let [x,y] of [[110,610],[750,587]])for(let i=0;i<16;i++)house(x+R()*106-53,y+R()*65-30,.45+R()*.42,false,i%3?'#8d4937':'#585947')
+ viaduct(483,264,.64)
+ line([[519,452],[580,467]],'#473b23',10);line([[519,450],[579,465]],'#a07848',4)
+ tree(506,448,66)
+ for(let i=0;i<47;i++)dot(388+R()*53,412+R()*35,2.3,'#fff8e0')
+ let trail=way([680,300],[737,322],[766,363],[755,484],22,[730,564],27);line(trail,'#604a35',8);line(trail,'#ebd19d',5);line(way(4,14),'#87babe',5)
+ // Buildings climb from the east landing.
+   for(let [x,y] of [[134,665],[1090,612]])for(let i=0;i<16;i++)house(x+R()*106-53,y+R()*65-30,.45+R()*.42,false,i%3?'#8d4937':'#585947')
  for(let i=0;i<3;i++)tree(1017+i*41,360,68+R()*16)
- house(1062,374,1.46);manor(832,234,1.55);house(112,604,1.18,true)
- for(let i=0;i<4;i++){let a=i*PI/2+.65;line([[112,568],[112+cos(a)*32,568+sin(a)*32]],'#5a462c',7);line([[112,568],[112+cos(a)*32,568+sin(a)*32]],'#f8e8c6',4)}
- for(let x=0;x<3;x++){box(821+x*23,313,18,29,'#607844');box(823+x*23,315,14,24,'#e6bc83')}
- for(let i=0;i<14;i++)tree(230+R()*100,498+R()*29,24+R()*19)
+ house(1062,374,1.46);manor(823,222,1.42);house(167,569,1.03,true);house(76,643,1.35);house(1092,616,1.35,true,'#534258')
+ for(let i=0;i<4;i++){let a=i*PI/2+.65;line([[167,538],[167+cos(a)*32,538+sin(a)*32]],'#5a462c',7);line([[167,538],[167+cos(a)*32,538+sin(a)*32]],'#f8e8c6',4)}
+ for(let x=0;x<3;x++){box(866+x*23,313,18,29,'#607844');box(868+x*23,315,14,24,'#e6bc83')}
+ for(let i=0;i<14;i++)tree(166+R()*70,493+R()*29,24+R()*19)
  for(let i=0;i<34;i++)dot(319+R()*50,215+R()*64,2,'#fff5df')
- for(let i=0;i<10;i++)line([[412+i*3,455],[427+sin(i)*15,433],[417+i,418]],'#48342a',2)
- for(let j=0;j<2;j++)line([[276+j*32,383],[298+j*32,391]],'#603e22',6)
+ for(let i=0;i<10;i++)line([[283+i*3,433],[298+sin(i)*15,411],[288+i,396]],'#48342a',2)
+ for(let j=0;j<2;j++)line([[210+j*32,383],[232+j*32,391]],'#603e22',6)
  for(let i=0;i<4;i++){let a=i*PI/2;path([[1122+cos(a)*38,80+sin(a)*38],[1122-sin(a)*7,80+cos(a)*7],[1122,80]],'#303d32');path([[1122+cos(a)*38,80+sin(a)*38],[1122+sin(a)*7,80-cos(a)*7],[1122,80]],'#fcf0c7')}
- text('北',1122,28,16);text('南  ↓  下游',564,722,15);text('鹿   眠   谷',463,303,27,'#f9edc8','#3a5845')
- text('西 岸 牧 野',139,203,22,'#725e37','#eedcad');text('东 岸 高 地',1051,623,22,'#725e37','#eedcad')
+ if(!labels)return;text('北',1122,28,16);text('南  ↓  下游',564,722,15);text('白 花 幽 林',503,201,27,'#f9edc8','#3a5845')
+ text('西 岸 牧 野',139,203,22,'#725e37','#eedcad');text('东 岸 高 地',1080,446,22,'#725e37','#eedcad')
 }
 function band(fn,col,bot=770){let a=[[-10,bot]];for(let x=-10;x<1211;x+=3)a.push([x,fn(x)]);a.push([1210,bot]);path(a,col)}
 function arch(x,y,w,h){box(x,y,w,14,'#574b39');box(x,y+2,w,7,'#d8bc8a');for(let i=0;i<2;i++){let X=x+w*i/2;path([[X,y+12],[X+w/2,y+12],[X+w/2,y+h],[X+w*.45,y+h],[X+w*.43,y+51],[X+w*.37,y+35],[X+w*.25,y+26],[X+w*.13,y+35],[X+w*.07,y+51],[X+w*.05,y+h],[X,y+h]],'#756952')}for(let i=0;i<=w;i+=24)box(x+i,y-12,4,13,'#584037');box(x,y-11,w,3,'#674431')}
 function sky(){box(0,0,1200,760,grad(0,480,'#80b5bc','#f6e2b5','#fee5ad'));dot(396,139,62,'#fff5cf');for(let i=0;i<145;i++){let x=R()*1250;dot(x,112+sin(x*.012)*40+R()*44,20+R()*74,'#fff4d75a',5+R()*20)}
  for(let i=0;i<3;i++)band(x=>180+65*i+58*sin(x*.008+i)+23*sin(x*.018+i*3)+R()*5,['#a4b6a5','#899f89','#6b9079'][i])}
+function viaduct(x,y,s){
+ c.save();c.translate(x,y);c.scale(s,s)
+ for(let i=0;i<3;i++){arch(136*i,0,136,226);for(let j=0;j<20;j++){box(136*i-3,24+j*10,7,2,'#4c433c66');box(136*i+65,24+j*10,7,2,'#54433666')}}
+ box(0,9,408,9,'#423b32');for(let i=0;i<25;i++)box(6+16*i,11,4,5,'#ffda89')
+ path([[166,-14],[205,-14],[202,3],[194,1],[187,7],[183,2],[172,5]],"#889376");for(let i=0;i<85;i++){let X=R()*408;line([[X,0],[X+R()*9-5,6+R()*19]],'#4a6539',2.5)}
+ c.restore()
+}
 function section(){
  sky()
- let f=x=>x<230?240-x*.08:x<480?222+(x-230)*.94:x<584?457+(x-480)*1.5:x<705?613-(x-584)*1.27:x<984?459-(x-705)*.83:227-(x-984)*.13
- for(let x=0;x<1200;x+=8)tree(x,f(x)+9,45+R()*102,R()<.6,['#375b4b','#547755','#95a65e'])
- band(x=>f(x)+R()*6,grad(240,740,'#79694e','#403b35','#202925'))
- for(let j=0;j<22;j++)line(Array.from({length:122},(_,i)=>[i*10,f(i*10)+22+j*21+sin(i*.3+j)*12+R()*4]),'#dfba7320',2)
- line(Array.from({length:201},(_,i)=>[i*6,f(i*6)]),'#9caa56',10)
- arch(467,447,247,173);c.save();c.beginPath();c.rect(450,456,281,213);c.clip();band(x=>Math.max(462,f(x)+R()*4),"#443d30");c.restore();path([[566,620],[587,607],[612,620]],"#706446");dot(588,618,66,'#80bcc0',10)
- const tunnel=[[704,456],[762,441],[826,402],[878,368],[931,272]]
- line(tunnel,'#ae8a57',33);line(tunnel,'#202c28',27)
- for(let i=0;i<5;i++){let [x,y]=tunnel[i];dot(x,y,5,'#f6bf69')}
- line([[479,479],[444,547],[400,548],[388,597],[257,597],[191,666]],'#151e1d',32)
- line([[479,479],[444,547],[400,548],[388,597],[257,597],[191,666]],'#649294',5)
- manor(872,314,1.65);house(1056,222,1.5);tree(1105,224,106);tree(112,236,145)
- for(let [x,y] of [[220,225],[325,310],[590,441],[930,260],[1060,215]]){line([[x,y],[x,y-62]],'#6c5236',1.5)}
- text('西岸  +86 m',120,64,20);text('东岸  +90 m',1063,64,20);text('溪面  ±0 m',585,657,17,'#f9e8c9','#293531')
- text('旧引水渠  ·  通下游',320,642,18,'#f1deb2','#252d28');text('送餐廊  ↗',869,443,19,'#f1deb2','#252d28')
- text('近岸至远岸  /  折线剖面　　纵向夸张 · 高程暂拟',303,717,16,'#efdfc2','#25352c')
+ viaduct(395,215,1.03)
+ box(0,150,1200,350,grad(160,480,'#e5d3aa33','#ede6b6ac'))
+ const edge=[[0,211],[151,217],[241,334],[292,343],[314,423],[343,431],[366,345],[429,352],[490,428],[542,426],[564,579],[603,620],[647,595],[668,432],[760,405],[803,315],[877,307],[970,247],[1055,219],[1200,195]]
+ function f(x){let i=edge.findIndex(a=>a[0]>=x);if(i<=0)return i===0?211:195;let a=edge[i-1],b=edge[i];return mix(a[1],b[1],(x-a[0])/(b[0]-a[0]))}
+ for(let x=0;x<1200;x+=7)if(x<291||x>359)tree(x,f(x)+8,40+R()*91,R()<.55,['#375b4b','#547755','#95a65e'])
+ band(x=>f(x)+R()*5,grad(215,745,'#806749','#443932','#202925'))
+ for(let j=0;j<23;j++)line(Array.from({length:122},(_,i)=>[i*10,f(i*10)+29+j*22+sin(i*.3+j)*14+R()*4]),'#dfba7320',2)
+ line(edge,'#98a857',9)
+ arch(289,338,82,86);dot(328,430,20,'#80bcc0',5);dot(603,619,42,'#80bcc0',8)
+ line([[284,383],[252,433],[164,459],[94,554]],'#161f1e',24);line([[284,383],[252,433],[164,459],[94,554]],'#62969a',4)
+ line([[380,346],[426,309],[381,275],[419,228],[813,228],[914,264]],'#3a372d',12)
+ c.setLineDash([8,6]);line([[380,346],[426,309],[381,275],[419,228],[813,228],[914,264]],'#ffd88c',3);c.setLineDash([])
+ manor(844,308,1.7);house(1065,216,1.48);tree(1120,215,113);tree(50,218,154)
+ line([[497,423],[576,410]],'#4e3a2b',14)
+ c.setLineDash([5,6]);line([[569,398],[592,373],[620,362],[647,377],[679,419]],'#fff0cc',4);c.setLineDash([])
+ if(labels){text('西岸  +86 m',104,64,19);text('东岸  +90 m',1064,64,19);text('支流',329,462,16,'#fff3da','#2b342e');text('溪面  ±0 m',602,703,17,'#f9e8c9','#293531');text('旧引水渠',191,513,18,'#f1deb2','#252d28');text('沿桥腹通往庄园厨房',606,274,17,'#fff5d6','#4f493d');text('断栏至东岸  /  折线剖面　　纵向夸张 · 高程暂拟',260,716,16,'#efdfc2','#25352c')}
 }
-
 function vista(){
  sky();let rim=x=>275+sin(x*.009)*43+21*cos(x*.017);
  band(rim,grad(210,500,'#d6c981','#92a262','#497457'))
@@ -115,7 +321,21 @@ function vista(){
  for(let j=0;j<5;j++){let f=x=>330+j*66+(j>=3?100*Math.exp(-(((x-585)/121)**2)):0)+sin(x*.007+j*.71)*46+cos(x*.017)*14
  band(f,['#79966b','#62846a','#496e5b','#325948','#214636'][j])
  for(let k=0;k<190;k++){let x=R()*1200;tree(x,f(x)+R()*56,30+R()*(30+j*16),R()<.64,[['#4a705a','#69895c','#9cab62'],['#325844','#55744b','#81944f'],['#244836','#436947','#779044']][Math.min(j,2)])}
- if(j==2){arch(475,396,228,154);for(let i=0;i<65;i++){let x=(i%2?454:714)+R()*71-36;tree(x,465+R()*96,80+R()*56,true,["#315143","#4b704e","#87995c"])}}
+ if(j===1){
+ // From the fence the distant tower lies a little left of the nearer lake.
+ c.save();c.globalAlpha=.85
+ path([[905,361],[951,331],[988,327],[1023,341],[1078,375],[982,403]],grad(329,387,'#87965f','#5e8060'))
+ house(983,342,.94,true,'#65565b')
+ for(let k=0;k<6;k++)house(949+k*15,344+4*sin(k),.53,false,'#836653')
+ for(let n=0;n<18;n++)tree(916+n*8,372+7*sin(n),32+8*cos(n*5),true,['#49674c','#648356','#859961'])
+ c.restore()
+ }
+ if(j===2){
+ path([[935,417],[997,398],[1042,404],[1128,386],[1108,432],[1013,450]],grad(397,440,'#6d9997','#b6d4be'))
+ for(let k=0;k<12;k++){let xx=986+95*(.5+.5*sin(k*4)),yy=411+k*1.6;line([[xx,yy],[xx+19,yy]],'#ffeab6a6',1.5)}
+ for(let k=0;k<18;k++)tree(928+11*k,454+7*sin(k),26+12*cos(k*2),true,['#315143','#4b704e','#87995c'])
+ }
+ if(j==2){viaduct(424,384,.80);for(let i=0;i<65;i++){let x=(i%2?454:714)+R()*71-36;tree(x,465+R()*96,80+R()*56,true,["#315143","#4b704e","#87995c"])}}
  box(0,245+j*62,1200,205,grad(245+j*62,450+j*62,'#f8ebc300','#ffeabc63'))
  }
  for(let x of [22,85,1180,1139]){let y=640;line([[x,y],[x+27,374],[x-14,202],[x+41,-20]],'#283d2e',50);for(let i=0;i<25;i++)tree(x+R()*265-135,R()*295,100+R()*144,false,['#223e31','#34583a','#698345'])}
@@ -129,11 +349,11 @@ function vista(){
  for(let h of [35,76]){line([[0,556-h],[179,549-h],[328,555-h],[381,570-h]],'#614129',11);line([[476,604-h],[628,672-h]],'#63432a',12)}
  path([[269,456],[300,463],[313,490],[290,489],[309,540],[257,531],[227,536],[262,482]],'#852324');dot(283,467,20,'#b73327');dot(296,470,10,'#f6ce9f');line([[271,530],[267,555]],'#332a24',7);line([[293,532],[297,555]],'#332a24',7)
 }
-const cross=[[2,220,225],[3,325,310],[4,590,441],[5,704,456],[10,872,295],[6,931,260],[8,1060,215],[14,383,593]],look=[[2,399,533],[4,587,398],[10,315,242],[8,838,251]];
+const cross=[[2,151,217],[3,244,333],[4,326,342],[5,380,346],[12,542,426],[18,675,428],[19,601,610],[20,605,215],[10,844,285],[8,1065,214]],look=[[2,399,533],[20,588,385],[10,315,242],[8,838,251],[11,983,293],[26,1041,415]];
 let view=0,route=0,selected=2,zoom=1,dx=0,dy=0,labels=true,t=0,playing=false,targets=[],last=0;
-const offset={0:[0,39],1:[-50,-24],2:[-16,-34],3:[0,40],4:[0,-38],5:[0,-35],6:[0,-32],7:[0,37],8:[28,29],9:[0,-35],10:[-67,-80],11:[0,46],12:[6,35],13:[-44,-17],14:[-44,22]}
+const offset=[[0,44],[-42,-30],[-15,-48],[-29,46],[-15,-84],[38,-32], [19,-36],[4,60],[20,38],[0,-35],[-25,-75],[0,57],[0,-70],[-48,-18],[-31,40],[45,32],[8,60],[-34,-75],[8,45],[0,43],[0,-59],[54,7],[-42,-21],[-38,-28],[33,51],[-2,87],[8,42],[-22,48],[-5,-50]]
 function pin(i,x,y){
- let [a,b]=!view?offset[i]:view===1?({5:[-8,43],10:[-84,-107],6:[28,-72],8:[0,-89],14:[0,-45]}[i]||[0,-58]):({2:[14,70],4:[0,-55],10:[0,-94],8:[0,-111]}[i])
+ let [a,b]=view===5?[0,i===11||i===10?31:-33]:view===4?[0,-32]:!view?offset[i]:view===1?({3:[-17,-59],4:[0,65],5:[85,-14],10:[-20,-119],8:[0,-94],12:[-32,62],18:[51,57],19:[0,-69],20:[0,-79]}[i]||[0,-58]):({2:[14,70],20:[0,-55],10:[0,-94],8:[0,-111],11:[-6,-62],26:[-53,47]}[i])
  let s=sites[i][0],w=18*s.length+23,X=x+a,Y=y+b,on=i===selected
  targets.push({i,x,y,X,Y,w})
  if(labels)line([[x,y],[X,Y]],'#553e2e',1.4)
@@ -142,45 +362,201 @@ function pin(i,x,y){
  c.fillStyle=on?'#a52e25':'#fff3d9';c.beginPath();c.roundRect(X-w/2,Y-15,w,30,4);c.fill();c.strokeStyle='#4b402a80';c.lineWidth=1.2;c.stroke()
  text(s,X,Y+1,17,on?'#fff5da':'#312f22',null)
 }
-function make(){c=bg.getContext('2d');c.setTransform(2,0,0,2,0,0);c.lineJoin=c.lineCap='round';seed=132;[terrain,section,vista][view]();noise(18);draw()}
+function make(){c=bg.getContext('2d');c.setTransform(2,0,0,2,0,0);c.lineJoin=c.lineCap='round';seed=132;[terrain,section,vista,roomBG,wingBG,lakeBG,memoryBG][view]();noise(18);draw()}
 function pos(a,u){
  let ds=a.slice(1).map(([x,y],j)=>hypot(x-a[j][0],y-a[j][1])),len=ds.reduce((x,y)=>x+y,0)*u;
  for(let j=0;j<ds.length;j++){if(len<=ds[j]||j===ds.length-1)return a[j].map((x,k)=>mix(x,a[j+1][k],len/ds[j]));len-=ds[j]}
 }
 function draw(){
  c=g;c.setTransform(2*zoom,0,0,2*zoom,dx*2,dy*2);c.drawImage(bg,0,0,1200,760);c.lineJoin=c.lineCap='round';targets=[];
- if(!view){
- for(let i of [1,2,3,4]){let a=modes[i][5];if(route&&route!==i)continue
- line(a,'#fff3d6',route?10:8);if(i===4||i===2)c.setLineDash(i===4?[10,6]:[4,7]);line(a,modes[i][1],route?6:4.6);c.setLineDash([])
+ if(view===6)return memoryDraw()
+ if(view===3)return roomDraw()
+ if(!view||view>=4){
+ if(!view&&!route){c.setLineDash([4,6]);line(way([680,300],[737,322],[766,363],[755,484],22,[730,564],27),'#664329',3);c.setLineDash([])}
+ for(let i of view>=4?(route?[route]:[]):[1,3,4,2,5,6]){let a=modes[i][5];if(route&&route!==i)continue
+ line(a,'#fff3d6',route?10:8);if(!view&&(i===5||i===2))c.setLineDash(i===5?[10,6]:[4,7]);if(!view&&i===6){line(a.slice(0,6),modes[i][1],route?6:4.6);line(a.slice(7),modes[i][1],route?6:4.6);c.setLineDash([6,6]);line(a.slice(5,8),modes[i][1],route?6:4.6)}else line(a,modes[i][1],route?6:4.6);c.setLineDash([])
  for(let u=.09;u<.99;u+=.17){let [x,y]=pos(a,u),[X,Y]=pos(a,u+.006);c.save();c.translate(x,y);c.rotate(Math.atan2(Y-y,X-x));path([[-7,-7],[8,0],[-7,7]],modes[i][1],'#fff5de',1);c.restore()}}
- sites.forEach((a,i)=>pin(i,a[1],a[2]))
+ sites.forEach((a,i)=>{if(view>=4||i===selected||zoom>1.42||(route?modes[route][6].includes(i):![5,16,17,23,24,25].includes(i)))pin(i,a[1],a[2])})
  if(route){let [x,y]=pos(modes[route][5],t);dot(x,y,15,'#fff5de');dot(x,y,11,modes[route][1]);dot(x,y,4,'#fff5de')}
  }else for(let row of view===1?cross:look)pin(...row)
- $('track').value=t*1000;$('read').textContent=view?['','沿断栏、邮桥与花园折线取剖面','第一幕 · 上午　／　向东眺望'][view]:route?modes[route][0]+'　'+Math.round(t*100)+'%':'点击地名查看空间关系'
+ $('track').value=t*1000;$('read').textContent=view&&view<4?['','沿断栏、邮桥与花园折线取剖面','第一幕 · 上午　／　向东眺望'][view]:route?modes[route][0]+'　'+Math.round(t*100)+'%':'点击地名查看空间关系'
 }
 function btn(p,s,fn,on=false){let b=document.createElement('button');b.innerHTML=s;b.className=on?'on':'';b.onclick=fn;$(p).appendChild(b)}
-function describe(i){selected=i;$('place').textContent=sites[i][0];$('note').textContent=sites[i][3]}
+function describe(i){selected=i;
+ if(!view){$('detail').href=i>=26?'#lake':'whiteflower_journey.html';$('detail').textContent=i>=26?'进入镜中世界 ↗':'查看原始房间规划 ↗'}
+ $('place').textContent=sites[i][0];$('note').textContent=sites[i][3]}
 function stop(){playing=false;$('play').textContent='▶　沿路走'}
-function init(v,r=route){
+function init(v,r=(v>=4||view>=4)&&v!==view?0:route){
+ sites=v===5?lake:v===4?wing:worldSites;modes=v===5?pools:v===4?acts:worldModes
+ if(v>=4||view>=4)selected=0
+ if(!v&&location.hash)history.replaceState(null,'',location.href.split('#')[0])
+ $('detail').href='whiteflower_journey.html';$('detail').textContent='查看原始房间规划 ↗'
+ $('detail').hidden=v>=4
  stop();zoom=1;dx=dy=t=0;view=v;route=r;for(let id of ['routes','views','key'])$(id).replaceChildren()
- ;['Ⅰ　世界俯视','Ⅱ　谷地剖面','Ⅲ　断栏眺望'].forEach((s,i)=>btn('views',s,()=>init(i),v===i))
- let data=v===0?modes[r]:v===1?['','','折线剖面 · 西 → 东','从树冠下到桥头','西岸旧石阶顺着露出的岩层下降。邮桥架在半坡，桥下仍有一整层溪谷。过桥后通过挡墙内的缓升廊道，回到东岸花园。',[],cross.map(a=>a[0])]:['','','断栏视角 · 概念构图','先看见她的家','红屋顶落在明亮的远坡。近处断栏引向树冠下，林隙只露半座桥，庄园尖塔退入左侧薄雾。第一幕保留白昼。',[],look.map(a=>a[0])]
- $('title').textContent=v?'返回俯视图查看路线':'选择路线';$('meta').textContent=data[2];$('name').textContent=data[3];$('body').textContent=data[4]
- modes.forEach(([s,col,sub],i)=>btn('routes','<i style="--c:'+col+'"></i>'+s+'<span>'+sub+'</span>',()=>init(0,i),!v&&r===i))
- data[6].forEach(i=>btn('key',sites[i][0],()=>{describe(i);let a=targets.find(a=>a.i===i);if(a&&zoom>1){dx=600-a.x*zoom;dy=380-a.y*zoom;bound()}draw()}))
- describe(data[6][0]);if(!v&&!r)$('play').textContent='▶　走大路';$('track').disabled=!!v;$('play').hidden=!!v;$('track').hidden=!!v;if(v!==cached){cached=v;make()}else draw()
+ ;['Ⅰ　世界俯视','Ⅱ　谷地剖面','Ⅲ　断栏眺望','Ⅳ　鹿眠谷 60 间','Ⅴ　庄园与回廊','Ⅵ　镜湖','Ⅶ　湖章 40 间'].forEach((s,i)=>btn('views',s,()=>i===3?inside(view>=5?19:view===4?10:roomMap[selected]??0,view>=4?0:route===2?1:route===3?2:route===4?3:0):init(i),v===i))
+ if(v===6)return memoryOpen()
+ let data=v===0||v>=4?modes[r]:v===1?['','','折线剖面 · 西 → 东','从树冠下到桥头','下几级旧石阶，先过树下的小桥。再追到谷心的断崖，才看清河床有多深。上方高架残桥的检修廊藏着清晨捷径。',[],cross.map(a=>a[0])]:['','','断栏视角 · 概念构图','先看见她的家','红屋顶落在明亮的远坡。近处断栏引向树冠下，林隙只露半座桥，庄园尖塔退入左侧薄雾，右侧林隙露出湖光与东岸钟楼。第一幕保留白昼。',[],look.map(a=>a[0])]
+ $('title').textContent=v===5?'沉眠湖 · 分段查看':v===4?'庄园 · 分阶段查看':v?'返回俯视图查看路线':'选择路线';$('meta').textContent=data[2];$('name').textContent=data[3];$('body').textContent=data[4]
+ modes.forEach(([s,col,sub],i)=>btn('routes','<i style="--c:'+col+'"></i>'+s+'<span>'+sub+'</span>',()=>init(v>=4?v:0,i),(v>=4||!v)&&r===i))
+ if(!v||v===5)btn('key','湖章 40 间 ↗',()=>init(6,0),true);if(!v)btn('key','展开镜湖 ↗',()=>init(5,0),true);if(!v)btn('key','展开庄园 ↗',()=>init(4,0),true);if(v>=4)btn('key','返回世界图',()=>init(0,v===5?6:0),true);if(v===0)btn('key','展开鹿眠谷 ↗',()=>inside(roomMap[selected]??0,route===2?1:route===3?2:route===4?3:0),true);Array.from(new Set(data[6])).forEach(i=>btn('key',sites[i][0],()=>{describe(i);let a=targets.find(a=>a.i===i);if(!a&&zoom>1){dx=600-sites[i][1]*zoom;dy=380-sites[i][2]*zoom;bound()}if(a&&zoom>1){dx=600-a.x*zoom;dy=380-a.y*zoom;bound()}draw()}))
+ describe(data[6][0]);if(!v&&!r)$('play').textContent='▶　走大路';$('track').disabled=!!v&&v<4;$('play').hidden=!!v&&v<4;$('track').hidden=!!v&&v<4;if(v!==cached){cached=v;make()}else draw()
 }
 function tick(now){if(!playing)return;t=Math.min(1,t+(now-last)/15500);last=now;walk();if(t>=1)stop();else requestAnimationFrame(tick)}
 function walk(){let [x,y]=pos(modes[route][5],t),d=1e9,i=0;sites.forEach(([s,a,b],j)=>{let q=hypot(x-a,y-b);if(q<d&&modes[route][6].includes(j)){d=q;i=j}});if(d<49)describe(i);else {selected=-1;$('place').textContent="沿途";$('note').textContent="继续前行，接近地标时显示说明。"};if(zoom>1){dx=600-x*zoom;dy=380-y*zoom;bound()}draw()}
-$('play').onclick=()=>{if(playing)return stop();if(!route)init(0,1);if(t>=1)t=0;playing=true;last=performance.now();$('play').textContent='Ⅱ　暂停';requestAnimationFrame(tick)}
-$('track').oninput=e=>{let u=e.target.value/1000;stop();if(!route)init(0,1);t=u;walk()}
+$('play').onclick=()=>{if(playing)return stop();if(!route)init(view,1);if(t>=1)t=0;playing=true;last=performance.now();$('play').textContent='Ⅱ　暂停';requestAnimationFrame(tick)}
+$('track').oninput=e=>{let u=e.target.value/1000;stop();if(!route)init(view,1);t=u;walk()}
 function bound(){dx=Math.max(1200*(1-zoom),Math.min(0,dx));dy=Math.max(760*(1-zoom),Math.min(0,dy))}
 function scale(k,x=600,y=380){let z=Math.min(3.6,Math.max(1,zoom*k));dx=x-(x-dx)*z/zoom;dy=y-(y-dy)*z/zoom;zoom=z;bound();draw()}
-$('plus').onclick=()=>scale(1.35);$('minus').onclick=()=>scale(.75);$('reset').onclick=()=>scale(.1);$('labels').onclick=()=>{labels=!labels;$('labels').textContent=labels?'隐藏地名':'显示地名';draw()}
+$('plus').onclick=()=>scale(1.35);$('minus').onclick=()=>scale(.75);$('reset').onclick=()=>scale(.1);$('labels').onclick=()=>{labels=!labels;$('labels').textContent=labels?'隐藏地名':'显示地名';make()}
 function point(e){let b=cv.getBoundingClientRect();return [(e.clientX-b.left)*1200/b.width,(e.clientY-b.top)*760/b.height]}
 cv.onwheel=e=>{e.preventDefault();scale(e.deltaY>0?.88:1.14,...point(e))}
 let drag;cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag=[...point(e),dx,dy]}
 cv.onpointermove=e=>{if(!drag)return;let [x,y]=point(e);dx=drag[2]+x-drag[0];dy=drag[3]+y-drag[1];bound();draw()}
-cv.onpointercancel=()=>drag=null;cv.onpointerup=e=>{let [x,y]=point(e);if(drag&&hypot(x-drag[0],y-drag[1])<8){x=(x-dx)/zoom;y=(y-dy)/zoom;let a=targets.find(a=>hypot(x-a.x,y-a.y)<17||labels&&abs(x-a.X)<a.w/2&&abs(y-a.Y)<18);if(a){stop();describe(a.i);draw()}}drag=null}
-let cached=-1;init(0)
+cv.onpointercancel=()=>drag=null;cv.onpointerup=e=>{let [x,y]=point(e);if(drag&&hypot(x-drag[0],y-drag[1])<8){x=(x-dx)/zoom;y=(y-dy)/zoom;let a=targets.find(a=>hypot(x-a.x,y-a.y)<17||labels&&abs(x-a.X)<a.w/2&&abs(y-a.Y)<18);if(a){stop();if(view===6)memoryPick(a.i);else if(view===3)pickRoom(a.i);else {describe(a.i);draw()}}}drag=null}
+const A={"rooms":[[85,485,"荆棘缺口","篱笆后第一眼只见桥灯和远处的白花。脚下有根被水打湿的旧绳，末端垂向看不见的地方。"],[243,503,"旧邮桥","荆棘之后的第一座小桥，横跨西岸支流。缺栏上挂着一封信。抬头只能看见远方高架桥的一角。"],[418,500,"白花坡","两排狼印在花丛中分开。新的一排向右，旧的那排在一块会晃动的树皮前停住。","缝口兔×2","长坡分两段，坡顶留给第一次观察。"],[580,567,"根盘口","向右追狼，向上能看见屋边卷起的软梯，或从掀开的根盘反向钻回。站在低处才看得到树皮背面的藤结。","缝口兔×1","清场后可沿上缘折返，入口留出助跑距离。"],[739,562,"空心橡树","树洞挂着一只缺底的篮子。先去倒木看狼往哪走，回来正好踩着落下的篮沿爬上树心。"],[946,568,"横溪倒木","狼从断崖跃向风铃滩，身后的篮索应声而断。向上攀树走吊桥，向下落浅滩走水轮。任选一处开闸。","吹绒鼠×1","只守东端，西岸和下落点留空。"],[1249,542,"风铃滩","借风越过断崖，狼的脚印重新出现。顺河阶可回浅滩，沿花径追往庄园。","提灯兔×1　缝口兔×2","分两拨，退到浅滩就能脱离。"],[1394,521,"白蔷薇庭","白花在旧舞池的圆形地砖上绕了一圈。沿墙有通往磨坊的正路，也能从高处旧渠绕开整片庭院。","空心狼×1　舐血蛾×2","宽庭分两翼，飞蛾后入场，西侧留撤退口。"],[1536,530,"倒转磨坊","轮轴上缠了一截红线，转满一圈，墙上就会亮出麦穗的影子。沿上方木梁可绕至拱廊。"],[1764,463,"玫瑰拱廊","向上看，村里的灯正一盏盏亮起。地砖上满是麦穗纹，只有一行倒着铺，一直延伸到地下。","瓷面侍从×2","三拱分隔视线，中拱净空。"],[1927,432,"庄园侧门","狼的脚印消失在这扇门前。门缝里伸出一只戴白手套的手，轻轻掸掉门槛上的泥。往荆棘庄园。"],[458,377,"守林人小屋","炉火还热，屋后有一张旧水系图。放下软梯后，花坡和树冠之间少绕半棵树。"],[680,381,"树心螺阶","树瘤上钉着空蜂箱，沿内圈攀至蜂蜡阶。转向西边的小屋能解开软梯。","提灯兔×1","只在中段树台出现，不压上下落点。"],[547,213,"喜鹊窝","窝里有一串铜铃和一封啄破的信。信纸上画着桥栏的缺口，背面写着“从水边取信”。"],[817,119,"风巢","抬头时见过的白影原来是一串晾在树梢的手帕。风起时手帕依次展开，指向吊桥。","吹绒鼠×1","清场后可沿上缘折返，入口留出助跑距离。"],[958,202,"鹿角枝","左上可去风巢。右边的吊桥贴着峡谷上缘，下面能看见狼经过的倒木。","吹绒鼠×2","分守两端枝叉，树心出口安全。"],[1201,312,"旧吊桥","从桥缝看下去，水在脚下突然消失。桥中央的铁环可以放下一截维修梯，直通瀑顶。","舐血蛾×2","清场后可沿上缘折返，入口留出助跑距离。"],[1430,285,"引水亭","将水引回旧渠，瀑布露出鹿眠谷的石洞。也可以在下游解开水轮配重，两处牵动同一道闸。","缝口兔×2　提灯兔×1","先过拱脚再遭遇，亭下可避开灯火。"],[1658,333,"猎人栈道","一副猎人的雪鞋挂在断墙上。循着墙外石阶向下，能走到拱廊背面，避开整个花庭。"],[1862,283,"旧渡路口","钟楼比来时近了很多。身后最后一棵树的树皮上，刻着和邮桥相同的水位线。前往沉眠湖西岸渡口，隔水可见暮钟村。"],[1097,396,"瀑顶石槽","水漫过石唇，偏偏有一小块始终是干的。从这里踏上旧渠，或顺着检修绳下到瀑后的空腔。","吹绒鼠×1","清场后可沿上缘折返，入口留出助跑距离。"],[746,733,"盘根洞","割开背面的藤结，花坡的旧根盘便能从两侧掀开。","缝口兔×1","守洞腹，藤结和滑落区净空。"],[519,749,"狐尾坡","从石缝里伸出的白花朝左偏，提示那里有风。左边通桥腹，下方能听见船底磕碰石头。","吹绒鼠×1　缝口兔×2","岩角隔开远近两拨，可沿斜坡退走。"],[245,675,"邮桥桥腹","头顶就是邮桥那截补了一半的栏杆。扳开绞盘升起旧绳，能从桥底回到最初的篱笆。"],[126,866,"搁浅的小船","船舷压着半张邮袋。把信捡起来，透光可认出水印里的风车。这里可以回头，也可以沿水道深入。","缝口兔×1","清场后可沿上缘折返，入口留出助跑距离。"],[411,868,"渡口暗渠","撑船的竹篙指着一段反光的石壁。沿浅水走到根洞背面，绕过狐尾坡。","舐血蛾×3","上下错开，石壁下有安全凹处。"],[933,796,"浅滩","倒木正下方，浅水中央有一道干净的脚印。水位再低一点，或许能摸到潭底。"],[1084,501,"水帘背后","瀑布分成两缕，夹着一排旧脚窝。沿脚窝往上可回瀑顶。洞中有外婆用过的顶针。","舐血蛾×2","清场后可沿上缘折返，入口留出助跑距离。"],[1283,728,"河阶","两层冲刷出的河床。借风上岸通风铃滩，顺着石阶往下能抵达磨坊底部。","缝口兔×2　吹绒鼠×1","两条河床可换线，入口各留一段空地。"],[1494,845,"水轮底座","水轮边缘的旧升降笼卡住了配重。解开它，闸门升起，浅滩便能进鹿眠谷。","空心狼×1","单独遭遇，笼门边留退路。"],[1248,976,"沉没邮室","退水露出的房间里全是写给同一间屋子的信。架后有一条通往信箱的暗道。","提灯兔×2","先后从两侧出现，架子切断视线。"],[991,909,"潭底石门","水退后，门框上的石鱼露出水面。穿过这里，可以从浅滩直达邮室。","缝口兔×2","清场后可沿上缘折返，入口留出助跑距离。"],[1666,709,"地下送货廊","麦穗刻痕倒着铺，顺它走能从里侧拉开花园小门。这里仅提供庄园送餐道的线索。","瓷面侍从×1　舐血蛾×2","横廊分隔两波，靠门一端无敌人。"],[1850,608,"无声温室","外墙早已塌进河谷。把藤蔓绕开，门外正是玫瑰拱廊。玻璃上留着一枚小小的狼爪印。","瓷面侍从×1","清场后可沿上缘折返，入口留出助跑距离。"],[1062,664,"鹿眠谷","一只飞蛾落在枯枝上。水退了，整棵树却抬起了头。鹿角掀起的花瓣托住红披风，胜出后借这股风离谷。","开花的鹿×1","区域首领。先看花瓣流向，再利用两岸避让。"],[834,451,"断篮索","狼踏断藤索，篮沿卡在树洞里。从这里攀上螺阶。","缝口兔×1","下层落地后再触发。"],[796,287,"蜂蜡阶","树瘤间长满蜂蜡，向内走稳妥，沿外枝连跳可先登顶。","舐血蛾×2","飞蛾绕开内圈。"],[1082,254,"撕裂的旗","三面旗先后绷紧。踩过断板时可往下落到吊索上，爬回再试。","吹绒鼠×1","只守上索。"],[1327,341,"拱脚","听见铜铃再走。第二个桥洞里长出一排向上卷的花。","披衣狼×1","精英。倒影比本体迟半步，西拱可退。"],[934,372,"风绒台","上升花粉吹动发丝。在这里第一次试借风，掉下去会落回篮索。"],[803,620,"橡树腔","树洞底那只空篮子的影子落在洞口，挂钩上缠着银线。"],[854,707,"滑石滩","石片依次翻起，下层缓坡能接住失足的人。","缝口兔×2","只守平石。"],[1130,829,"砂洲","拣起一根白鹿的毛。右边的水面有规律地起伏，跟水轮的节拍一致。","提灯兔×1","下层可避灯火。"],[1376,808,"闸门前庭","水轮投下长影，阴影掠过红苔时才看得清落脚处。","空心狼×1　舐血蛾×2","精英。先绕开狼，再决定是否清场。"],[1413,923,"检修窝","狭缝里有半件补过三次的雨衣。配重绳从头顶垂下。"],[663,913,"倒根井","老根像手指一样扣着井沿。借风穿过井顶花絮，回到树腔。","缝口兔×2","只守井底。"],[336,789,"邮差的暗格","湿信封上还黏着桥头的白花。透过裂隙能看见邮差的鞋底。"],[173,772,"干船坞","沿船底木钉跳过软泥。掉下去可从左岸爬回。","提灯兔×1　缝口兔×1","上下两路错开。"],[359,602,"石燕巢","燕子只在灯熄的一瞬钻进砖缝。抬头能看到第一幕缺了一截的栏杆。"],[561,312,"空蜂房","敲一下有回声的蜂箱，背板后藏着一枚旧扣子。","蜂衣侍者×1","精英。借蜂箱隔开来回折返的蜂群。"],[362,235,"白羽梢","树梢尽头只有一只倒扣的茶杯，杯底藏着一截线。"],[111,358,"风信台","从守林人屋后乘风落在邮桥上游，找回一封始终没有落地的信。"],[1300,170,"断钟索","钟声在脚底响起，踩住三道松紧不同的旧索。","舐血蛾×2","两只分段出现。"],[1514,181,"钟楼下院","走廊尽头的铜钟没有舌头，守门人却在掩耳。","铜铃守卫×1","精英。两端都有避让空间。"],[1768,211,"鸽舍","落在喂食台的信鸽带来一张通往暮钟村的屋顶图。"],[1380,638,"蔷薇窄门","从两扇背靠背的门间穿过。右侧短梯直通磨坊。","瓷面侍从×2","第一扇门后留安全台。"],[1647,437,"面粉阁","脚印在白色粉尘中异常清楚。沿吊袋绕到花庭东边。","提灯兔×1　舐血蛾×2","上下层分开。"],[1770,831,"倒影池","水中的温室依然完整，几扇玻璃窗只在倒影里开着。","迟来的舞者×1","精英。先从水里看清行礼。"],[1903,754,"玻璃地窖","温室落下的玻璃开出一丛透明小花。"],[742,1001,"无名信箱","箱盖上绣着歪歪扭扭的红帽子。她认出了自己小时候的针脚。"]],"EDGES":[[0,1],[1,2],[2,3],[3,4],[4,5],[5,35],[35,12],[12,36],[36,15],[15,37],[37,16],[16,38],[38,17],[17,20],[20,27],[27,34],[34,26],[26,41],[41,5],[26,42],[42,28],[28,43],[43,29],[29,28],[28,26],[12,11],[11,49],[49,13],[13,36],[13,50],[13,14],[14,15],[35,39],[39,15],[11,51],[51,0],[41,21],[21,22],[22,23],[23,47],[47,24],[24,25],[25,45],[45,21],[21,40],[40,4],[23,48],[25,46],[46,23],[21,3],[11,3],[23,0],[16,20],[45,59],[26,31],[31,30],[30,44],[44,29],[30,59],[29,32],[32,57],[57,58],[32,33],[33,9],[33,57],[29,8],[28,6],[34,6],[6,7],[7,8],[8,9],[9,10],[6,55],[55,8],[8,56],[56,9],[55,7],[56,18],[18,17],[17,53],[53,54],[54,19],[19,18],[53,52],[52,16],[20,6],[45,40],[17,52]],"HIDDEN":[13,40,44,46,48,49,50,51,52,54,58,59],"ELITE":[38,43,49,53,57],"CAMP":[0,4,11,26,8,18],"AIR":[6,7,8,9,10,14,18,19,32,33,39,51,52,53,54,55,56,57,58],"DRY":[30,31,34,44],"ROUTES":[[],[0,1,2,3,4,5,34],[0,1,2,3,4,5,35,12,36,15,37,16,38,17,20,27,34],[0,1,2,3,4,5,41,26,42,28,43,29,28,26,34],[26,41,21,22,23,0],[34,27,20,17,53,54,19],[34,6,7,8,9,10]]}
+const roomMap={3:0,4:1,14:23,16:2,25:3,17:4,12:5,18:6,19:34,21:10,22:19,23:16,24:29,20:38}
+let room=0,branch=0
+const trips=[[],[0,1,2,3,4,5,6,7,8,9,10],[...A.ROUTES[2],6,7,8,9,10],[...A.ROUTES[3],6,7,8,9,10],A.ROUTES[4],A.ROUTES[5]]
+const names=['全谷 · 60 间','狼的足迹','树冠引水','浅滩水轮','回到旧邮桥','旧渡路口']
+function rp(i){let [x,y]=A.rooms[i];return [x*.586+13,y*.684-8]}
+function roomBG(){
+ box(0,0,1200,760,grad(0,760,'#b3c7b0','#f2e4bc','#c6b486','#747963'))
+ for(let i=0;i<3;i++){let f=x=>120+i*155+sin(x*.009+i)*55+20*sin(x*.028);band(f,['#79916641','#767f493d','#273f3552'][i]);for(let x=0;x<1200;x+=9){c.globalAlpha=.17;tree(x,f(x)+20,26+R()*75,R()<.6);c.globalAlpha=1}}
+ for(let i=0;i<22;i++)line(Array.from({length:121},(_,x)=>[x*10,540+i*14+18*sin(i*.25+x*.14)+R()*4]),'#28362926',1)
+ c.globalAlpha=.52;arch(117,348,75,115);manor(1140,192,1.15);tree(425,390,128);tree(74,250,136);c.globalAlpha=1
+ if(labels){text('林 冠',133,80,24);text('鹿 眠 谷　 /　 纵向展开',922,49,22);text('地下水系',101,711,21,'#f5ecd2','#3a4a3a')}
+}
+function roomDraw(){
+ let track=trips[branch],color=['#4c6454','#563655','#096049','#135888','#833834','#76511c'][branch]
+ for(let [a,b] of A.EDGES){let q=[rp(a),rp(b)];line(q,'#f3e7caad',6);line(q,'#44503e98',2.5)}
+ if(branch){let q=track.flatMap(n=>branch===1&&n===6?[[655,365],rp(n)]:[rp(n)]);line(q,'#fff1ca',9);line(q,color,5)}
+ c.setLineDash([4,5]);line([rp(5),[655,365],rp(6)],'#8c302a',3);c.setLineDash([])
+ if(labels)text('狼跃',679,365,14,'#8c302a')
+ let neighbors=A.EDGES.filter(e=>e.includes(room)).map(e=>e[0]===room?e[1]:e[0])
+ for(let n of neighbors)line([rp(n),rp(room)],'#b43c22',3)
+ let keep=[0,1,2,3,4,5,6,8,10,12,14,16,17,19,23,26,29,30,32,34,38,53]
+ for(let i=0;i<60;i++){let [x,y]=rp(i),on=room===i,hot=track.includes(i),r=on?17:13
+ dot(x,y,r+2,'#f9efda');dot(x,y,r,on?'#af3929':hot?color:i===34?'#863826':A.ELITE.includes(i)?'#9a5c23':A.CAMP.includes(i)?'#257368':A.HIDDEN.includes(i)?'#665c79':'#33483b')
+ text(String(i).padStart(2,'0'),x,y,13,'#fff3dc',null)
+ if(labels&&(keep.includes(i)||hot||zoom>1.48||on)){
+ let Y=y+(i===5||i===38||i===1||i===0||i===19||i===53||i===4?-26:26)
+ text(A.rooms[i][2],Math.max(40,Math.min(x,1155)),Y,zoom>1.48?12:15,on?'#992817':'#213a30')
+ }
+ targets.push({x,y,i,X:x,Y:y,w:26})
+ }
+ $('read').textContent='60 个房间 · 88 条连接　／　红线为相邻通路，虚线为狼跃'
+}
+function pickRoom(i,center=false){
+ room=i;let d=A.rooms[i],tags=[A.HIDDEN.includes(i)&&'隐秘',A.ELITE.includes(i)&&'精英',A.CAMP.includes(i)&&'休息处',A.AIR.includes(i)&&'借风',A.DRY.includes(i)&&'退水后',i===34&&'区域首领'].filter(Boolean)
+ $('meta').textContent='房间 '+String(i).padStart(2,'0')+'　'+tags.join(' · ');$('name').textContent=d[2];$('body').textContent=d[3];$('place').textContent=d[4]||'相邻房间';$('note').textContent=d[5]||'点击下方房间，沿现有连接逐间查看。'
+ $('key').replaceChildren()
+ for(let e of A.EDGES.filter(e=>e.includes(i))){let n=e[0]===i?e[1]:e[0];btn('key','→ '+n+' '+A.rooms[n][2],()=>pickRoom(n,true))}
+ btn('key','返回世界图',()=>{init(0,0);let index=Object.keys(roomMap).find(k=>roomMap[k]===i);if(index){describe(+index);draw()}})
+ if(center&&zoom>1){let [x,y]=rp(i);dx=600-x*zoom;dy=380-y*zoom;bound()}draw()
+}
+function inside(i=0,k=0){
+ stop();modes=worldModes;sites=worldSites;view=3;branch=k;zoom=1;dx=dy=0;room=i;$('track').hidden=$('play').hidden=true
+ $('routes').replaceChildren();$('title').textContent='谷内路线 · 按房间连接展开'
+ Array.from($('views').children).forEach((b,n)=>b.classList.toggle('on',n===3))
+ names.forEach((s,j)=>btn('routes',s+'<span>'+(j?trips[j].length+' 站':'总览')+'</span>',()=>inside(trips[j][0]??0,j),k===j))
+ if(cached!==3){cached=3;make()}pickRoom(i)
+}
+
+// 房号按折叠图排列。只有列出的边可通行。
+const memories=[
+['庄园水阶','高窗倒走后，顺泄水槽下行。回头能看见刚才那扇窗，钟声从水面传来。'],
+['旧渡路口','接鹿眠谷 19。沿坡下到西岸的渡口。'],
+['芦苇屋','从屋顶看见外婆晒布的院子。拨开芦苇，下面是西岸渡口的梯顶。'],
+['小晒台','木夹排成三列。夹在最低处的一只刻着歪歪扭扭的名字，是她小时候的。'],
+['针线阁','记忆支线。年轻的母亲给自己的衣领缝了一个看不见的内袋。针脚和小红帽斗篷上的一样。'],
+['桑树杈','借风攀上分叉，剪下缠住篮子的枯藤，放出一群白蛾。'],
+['风向标','井绳垂落后可以绕上钟楼屋脊，摸到一枚旧渡钱。'],
+['暮钟村井沿','唯一入村口。推开井盖，镜里那条白床单在村巷上方随风扬起。到此才接猎人章。'],
+['搓衣滩','踩斜着的搓板越过石缝。两只皂泡虫会把人向坡下推，低处能绕回。'],
+['晾衣巷','白布在风里一张张揭开。最后一张后面露出一个端盆的小女孩。'],
+['西岸渡口','西岸栈桥，渡船开往暮钟村。'],
+['断桥西端','看见对岸钟亭，踏步到此为止。缺口下方，完整桥影里有一双小靴子跑过。'],
+['旧裁衣室','从量衣墙攀进窗，按桌沿刻痕找到两代孩子的身高。可从内侧打开针线阁。'],
+['浆洗院','母亲支线。母亲年幼时把衣角夹歪，年轻的外婆弯腰重新夹好。沿树回到屋顶。'],
+['井栏背面','出井后可从村侧转动辘轳，揭开墙上往年的水痕。仅连通井道侧。'],
+['井绳','倒钟响后垂下。连续踩三个绳结，冲出井沿。落回水面可立即再试。'],
+['水磨后墙','沿轮齿向下，松开木销，绕回搓衣滩。'],
+['木盆湾','空盆随涟漪高低起伏。顺盆越过芦苇，失足会落到搓衣滩一侧。'],
+['湖心翻船','乘船去暮钟村。风从湖面掠过，船翻了，小红帽落进记忆。'],
+['白蛾窗','从镜面反穿窗纸，两只白蛾绕着灯罩巡飞。可回看桥上的缺口。'],
+['量衣墙','小红帽将手掌按在墙上，下面叠着更小的掌印。这条回环通向母亲的旧屋。'],
+['外婆的晒场','外婆只说“来，帮我拿一下那头。”她站得很远，手中白布垂入水里。'],
+['合布台','拿起另一角，朝外婆走。每走一步，水中的两岸就靠近一点。叠到一起，白布化成通向东桥的石阶。'],
+['井口月光','现实与倒影第二次接触。钟响后从绳结离开，井沿透进真实的村声。'],
+['沉轮','顺轮背反跳，轮下藏着旧渡钱。两侧的苔壁可落脚。'],
+['渡棚影','镜里的棚顶朝下，踩梁绕过垂网。可放下通往沉轮的木板。'],
+['西桥影','入口休息处。沿拱顶正行，或从缺口落上被风兜起的床单。两路都通往晒场。'],
+['碎月桥孔','桥孔里有两只食光蛾。追着月亮的倒影落脚，白石不随波纹移动。'],
+['缺月拱','稳住中央踏板，开通向旧屋的爬梯。往东听得见晒衣夹的响声。'],
+['小脚印','小女孩跑过去，脚印在水上停住。玩家站到最后一双脚印上，视线抬向外婆。'],
+['东桥影','合布后才接上西侧。休息处。可直接去倒钟或去下层找渡船。'],
+['倒钟亭','踩摆动的钟舌登顶，拉下钟绳。响声穿过镜面，井绳从真实世界落下。'],
+['船底暗格','倒扣的小船里放着半块刻花肥皂，带回来能让搓衣滩的泡泡映出彩色的光。'],
+['缆桩','拨开垂网搭上木板。回西桥或沿下缘探船底。'],
+['垂布坡','踏着下垂的白布滑落，失足仍有低兜接住。等布鼓起来再借风。'],
+['晾衣绳','风从左向右。借风越过三个绳结，可提前跳上碎月桥孔退出。'],
+['风袋','两块床单交替鼓起。跟着背面的补丁落脚，落空沿斜布回到起点。'],
+['小渡船','船舷刻着三道身高线。提着篮子的小女孩只够得着最矮那道。往上回到小脚印。'],
+['旧摆渡灯','点灯，年轻的外婆把面包递给船夫。现实岸边也亮起同一盏灯，方便回访辨路。'],
+['空船坞','从钟亭下绕入。船只系在屋梁上，放下一条船，打通去东桥的路。']
+]
+const pathsLake=[
+ [],[0,1,9,10,18,26,27,28,29,21,22,30,31,23,15,7],
+ [26,34,35,36,37,29,21,22,30],
+ [28,20,12,4,5,13,12,20,28],
+ [26,25,24,32,33,25,26],
+ [30,38,39,31,23,15,7]]
+const strands=['全湖 · 40 间','初访 · 桥上','借风 · 桥下','母亲的旧屋','沉轮与船底','摆渡灯与井绳']
+const links=[]
+for(let pathIds of [...pathsLake,[1,2,3,11,10,2],[9,8,16,17,10],[9,17],[24,25],[26,33],[27,19,20],[34,33],[35,27],[36,28],[30,39],[15,14,6,7]]){
+ for(let j=1;j<pathIds.length;j++){
+ let a=pathIds[j-1],b=pathIds[j]
+ if(!links.some(e=>e.includes(a)&&e.includes(b)))links.push([a,b])
+ }}
+const mp=i=>[82+i%8*147+15*sin(i*2),102+Math.floor(i/8)*132+13*cos(i*1.3)]
+function memoryBG(){
+ let oldLabels=labels;labels=false;lakeBG();labels=oldLabels;box(0,0,1200,760,'#0c1c36ce')
+ if(labels){text('沉 眠 湖   /   记 忆 与 倒 影',44,34,21,'#ffedbc',null,'left');text('庄园水阶 → 暮钟村旧井',1155,34,17,'#e7eddc',null,'right')
+ text('金色 · 主线节点　　　蓝绿 · 休息处　　　朱红 · 当前房间　　　亮线 · 所选路线',36,727,16,'#f9e5c1',null,'left')}
+}
+function memoryDraw(){
+ let pathIds=pathsLake[branch]
+ for(let [a,b] of links)line([mp(a),mp(b)],a===room||b===room?'#ed8566':'#90b4c0',a===room||b===room?4:2)
+ if(branch)line(pathIds.map(mp),'#ffcb6f',5)
+ memories.forEach(([n],i)=>{
+ let [x,y]=mp(i),on=room===i
+ dot(x,y,17,on?'#a43825':[10,26,30].includes(i)?'#257e77':[0,18,21,22,31,7].includes(i)?'#ba813d':'#253751')
+ c.beginPath();c.arc(x,y,17,0,2*PI);c.strokeStyle=pathIds.includes(i)?'#ffca75':'#cee0d8';c.lineWidth=2;c.stroke()
+ text(String(i).padStart(2,'0'),x,y,15,'#fff6d9',null)
+ if(labels)text(n,x,y+33,16,on?'#ffbc80':'#fff9df','#14223b')
+ targets.push({x,y,i,X:x,Y:y+33,w:n.length*17})
+ })
+ $('read').textContent='40 个房间 · '+links.length+' 条连接　／　路线仅为示例，房间可点选'
+}
+function memoryPick(i,center=false){
+ room=i
+ $('meta').textContent='沉眠湖　/　'+String(i).padStart(2,'0')
+ $('name').textContent=memories[i][0];$('body').textContent=memories[i][1]
+ $('place').textContent='把床单的另一角递给我'
+ $('note').textContent='10 西岸登船，18 湖心翻船入镜。两路汇到 29，和外婆合布后才能去 30。敲响 31 的倒钟，井绳落下，通往暮钟村。'
+ $('key').replaceChildren()
+ for(let e of links.filter(e=>e.includes(i))){let n=e.find(j=>j!==i);btn('key','→ '+n+' '+memories[n][0],()=>memoryPick(n,true))}
+ btn('key','镜湖剖面',()=>init(5,0));btn('key','世界路线',()=>init(0,6))
+ if(center&&zoom>1){let [x,y]=mp(i);dx=600-x*zoom;dy=380-y*zoom;bound()}
+ draw()
+}
+function memoryOpen(k=0){
+ branch=k;zoom=1;dx=dy=0;room=pathsLake[k][0]??0
+ $('track').hidden=$('play').hidden=true
+ $('routes').replaceChildren();$('title').textContent='庄园之后 · 暮钟村之前'
+ strands.forEach((n,j)=>btn('routes',n,()=>memoryOpen(j),j===k))
+ if(cached!==6){cached=6;make()}memoryPick(room)
+}
+
+let cached=-1;init(location.hash==='#vista'?2:location.hash==='#memory'?6:location.hash==='#lake'?5:location.hash==='#manor'?4:0);window.onhashchange=()=>init(location.hash==='#vista'?2:location.hash==='#memory'?6:location.hash==='#lake'?5:location.hash==='#manor'?4:0,0)
 </script></html>

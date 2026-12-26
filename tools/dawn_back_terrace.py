@@ -2,7 +2,7 @@
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 opening = Path(__file__).resolve().parents[1] / "godot_project" / "opening"
 left, top, width, height = 560, -300, 1336, 400
@@ -40,11 +40,11 @@ u = (y-crest)/(lip-crest)
 cap = palette(u+coarse*.05+middle*.06, [0,.25,.56,.84,1.04],
               ["a5ab5d","afb263","8d9a51","7e8944","707a3a"])
 
-# Broken undercut: a sunlit grass edge over cool, exposed soil that merges
+# Sunlit grass rolls into shaded turf that merges
 # with the darker grass behind the fence. Avoid a horizontal stripe.
 depth = y-lip + middle*6 + fine*2
 bank = palette(depth+coarse*5, [-7,5,18,43,84,120],
-               ["7a8442","535436","5d523d","826b50","6d733e","555f39"])
+               ["828d43","717d3d","778643","909a50","78813c","555f39"])
 blend = smooth(-5,9,depth)[...,None]
 rgb = cap*(1-blend) + bank*blend
 rgb += (7*coarse + 4*middle + 3*fine + 2*grain)[...,None]
@@ -84,26 +84,26 @@ def ledge(cx, cy, w, h, tilt):
 for stone in [(756,-125,59,34,7), (796,-116,32,21,4), (831,-104,52,25,10),
               (862,-97,23,11,3), (821,-50,45,24,-4), (849,-44,23,14,1),
               (1031,-65,53,25,-6), (1069,-57,38,16,2), (1102,-53,23,12,-3),
-              (1519,-79,46,19,-6), (1553,-84,31,16,-2)]:
+              (1270,-39,37,17,-5), (1304,-37,28,12,2), (1463,-58,55,29,-7), (1500,-51,21,13,-3), (1519,-79,46,19,-6), (1553,-84,31,16,-2)]:
     ledge(*stone)
 
 # Low clumps break the lip at unequal intervals. Keep the cap open and
 # brush pigment along the contour rather than planting another flower row.
-for _ in range(89):
+for _ in range(138):
     i = int(rng.integers(10,width-12))
-    j = lip[i]-top+rng.uniform(-12,8)
+    j = lip[i]-top+rng.uniform(-9,38)
     for _ in range(7):
         a, b = i+rng.uniform(-9,9), j+rng.uniform(-2,3)
         h = rng.uniform(4,15)
         color = [(115,127,58,195),(173,164,80,165),(75,86,44,176)][rng.integers(3)]
         d.polygon([(a-2,b),(a+rng.uniform(-5,7),b-h),(a+2,b)],color)
-for _ in range(2100):
+for _ in range(1350):
     i = int(rng.integers(0,width-20))
     j = int(rng.uniform(crest[i]-top+1,-top+24))
     color = (237,212,140,68) if rng.random()<.56 else (39,49,28,65)
-    d.line((i,j,i+rng.integers(3,19),j+rng.integers(-3,4)),color,int(rng.integers(1,4)))
+    d.line((i,j,i+rng.integers(3,11),j+rng.integers(-3,4)),color,int(rng.integers(1,4)))
 
-base = Image.alpha_composite(base,marks.filter(ImageFilter.GaussianBlur(.48)))
+base = Image.alpha_composite(base,marks)
 rgb = np.asarray(base)[:,:,:3] - shade[...,None]*[1.1,.91,.61]
 alpha = (smooth(-3,5,y-crest+fine*2+grain) * smooth(560,715,x)
          * (1-smooth(1580,1860,x)) * (1-smooth(36,88,y)))

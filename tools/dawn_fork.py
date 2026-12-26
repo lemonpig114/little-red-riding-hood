@@ -42,6 +42,7 @@ def paint(name,warp=.75,blur=.42,fog=False):
     for i,v in enumerate([255,235,163]):p[:,:,i]+=wash+glow*(v-p[:,:,i])
     im=Image.fromarray(p.clip(0,255).astype('uint8'))
     if blur:im=im.convert('RGBa').filter(ImageFilter.GaussianBlur(blur)).convert('RGBA')
+    if name is None:return im
     im.save(art/('fork_'+name+'.png'),compress_level=3)
     print(name,flush=True)
 def cloud(x,y,w):
@@ -90,11 +91,14 @@ def cottage(x,y):
     for u in range(-83,84,7):
         if 16<u<35:continue
         tuft(x+u,y+5+.00055*u*u,r(7,13),('4c6742','78853c','bbaf4c'))
-def vista():
+def vista(terrain_only=False):
     start(3980,1220,7999)
     for y in range(670):line([(0,y),(g.w,y)],mix('67a8be','fff1c7',(y-178)/369))
     for x,y,w in [(770,391,282),(1200,435,188),(1755,411,210),(2030,329,127),(2370,462,221),(2910,350,393)]:
         cloud(x,y,w)
+    if terrain_only:
+        # Keep the same brush sequence for the ridge and the cottage.
+        g.im.paste((0,0,0,0),(0,0,g.w,g.h))
     for j,c in enumerate(['b7c5b5','95b5b0','7a9f99']):
         f=lambda x:477+44*j+49*cos(.007*x+2*j)+20*sin(.014*x)+6*sin(.061*x)+13*sin(.03*x+j)
         mass(f,c)
@@ -118,34 +122,81 @@ def vista():
         for i in range(1050):
             x=r(1,g.w);y=f(x)+r(2,85)
             oval(x,y,r(4,36),r(.5,3),col(choose(['d4c468','bfc366','a6b152']),r(-3,6)))
-    # The road goes around the shoulder; no bridge, stair or river crossing.
-    route=[(1430,596),(1464,612),(1560,609),(1635,621),(1722,649),(1785,658),(1814,661),
-           (1865,660),(1880,656),(1858,646),(1824,640),(1818,633),(1839,629),
-           (1912,640),(2013,663),(2085,667),(2186,660),(2280,679)]
-    for a,b in zip(route,route[1:]):
-        w=6 if a[0]<1550 else 9
-        line([a,b],'bf9954',w+2);line([a,b],'f5d688',w)
-    for x in range(1210,2850,9):
-        y=679+13*sin(.017*x)+12*cos(.011*x)
-        tuft(x,y,r(10,24),('517566','758e58','acb456'))
-    for x in range(1590,1863,22):
-        y=590+14*sin(.005*x+5)+7*cos(.016*x)
-        tuft(x,y,19,('517566','749755','a4b955'))
-    for x in [1552,1569,1603,1655,1728,1750,1936,1956]:
-        y=599+28*sin((x-1570)*.006)
-        line([(x,y),(x+1,y+15)],'64553a',3)
-        line([(x,y),(x+1,y+3)],'e6c278',3)
-    for x,y,k in [(1275,602,1.),(1378,588,1.16),(1540,600,1.01)]:
-        oval(x+28,y,109,7,'748846');oak(x,y,k)
-    cottage(1446,597)
-    mass(lambda x:698+7*sin(.013*x),'64999b')
-    for i in range(1130):
-        x=r(0,g.w);y=698+r(2,92)+7*sin(.013*x)
-        oval(x,y,r(6,45),r(.4,1.9),choose(['aad1ab','8cbbb0','f6e1a0','b5cdaa','88b3aa']))
-    for x in range(847,2210,13):
-        y=691+7*sin(.013*x)
-        tuft(x,y,r(5,13),('4e6950','688a54','bfc45d'))
-    paint('bank',.55,.54)
+    # Eastward from the west rim. The manor is north (left), the bell
+    # tower beyond Mirror Lake is south. Keep the only red roof on the spur.
+    def tower(x,y,w,h,spire,stone,slate):
+        top=y-h
+        shape([(x-w,y),(x-w,top),(x+w,top),(x+w,y)],stone)
+        shape([(x-w,y),(x-w,top),(x,top),(x,y)],mix(stone,slate,.42))
+        shape([(x-w-3,top),(x,top-spire),(x+w+3,top)],slate)
+        line([(x,top-spire),(x+w+2,top)],mix(stone,'ffe1ae',.36),2)
+        line([(x,top-spire),(x,top-spire-7)],slate,2)
+        for a in [-.5,.38]:
+            line([(x+a*w,top+5),(x+a*w,top+13)],slate,3)
+    for x in range(790,1100,13):
+        tuft(x,562+16*sin(x*.026),r(23,39),('718f81','84a28b','a8b389'))
+    for x,w,h,spire in [(995,10,66,32),(1026,14,78,46),(1059,9,64,28)]:
+        tower(x,585,w,h,spire,'c4bca0','72848a')
+    shape([(981,578),(997,541),(1050,541),(1072,566),(1072,589)],'849391')
+    line([(989,553),(1061,553)],'c6bfa0',4)
+    for x in range(900,1110,11):
+        tuft(x,573+9*sin(x*.04),r(16,34),('658579','7e9a77','a3af78'))
+    # A bend in the last approach vanishes behind the hazel hedge.
+    mass(lambda x:634-45*exp(-((x-1312)/184)**2)+8*sin(x*.019),'afba60')
+    for i in range(610):
+        x=r(990,1510);y=637-45*exp(-((x-1312)/184)**2)+8*sin(x*.019)+r(0,54)
+        oval(x,y,r(1,14),r(.4,1.6),choose(['cacc70','e4d480','a1af52']))
+    route=[(1340,597),(1328,606),(1220,615),(1200,623),(1240,634),(1173,652)]
+    for a,b in zip(route,route[1:]):line([a,b],'efd58b',6)
+    for x,y,k in [(1169,599,.83),(1264,590,1.04),(1398,595,.91)]:
+        oval(x+26,y,89,6,'798f49');oak(x,y,k)
+    cottage(1313,597)
+    for i in range(7):
+        x=1441+i*15
+        tower(x,605+5*sin(i),8,23+6*cos(i),12,'cbbb92','837b70')
+    tower(1476,602,11,64,37,'d4c59f','676d70')
+    oval(1476,558,6,6,'edda9f')
+    line([(1476,554),(1476,558),(1480,560)],'69695a',1)
+    for x in range(1410,1650,9):
+        tuft(x,607+8*cos(x*.037),r(12,24),('597868','79955e','a4ac63'))
+    for j,pal in enumerate([('51756b','678b71','90a66f'),('3e665e','567c64','839951'),
+                            ('335854','446d5d','73904e'),('28494b','355e4e','57784b')]):
+        def ridge(x):return 648+j*43+20*sin(x*.016+j*2)+15*cos(x*.008+j)
+        mass(ridge,pal[0])
+        for x in range(0,g.w,11):
+            tuft(x,ridge(x)+r(-7,11),r(11,24)+j*3,pal)
+        if j==0:
+            # The shore winds behind two wooded points.
+            for x in range(1390,1675):
+                t=(x-1530)/142
+                y=624+11*t*t+3*sin(x*.053)+1.7*cos(x*.12)
+                near=661-43*t*t+3*sin(x*.08)
+                if near>y:line([(x,y),(x,near)],'83aca2',2)
+                if x%9==0:tuft(x,y-4,r(6,14),('54776b','709268','9ca75b'))
+            for i in range(62):
+                x=r(1460,1587);y=r(633,648)
+                oval(x,y,r(3,21),r(.3,1.2),choose(['bcd5ba','f5e7a9','77a7a1']))
+            for x in range(1372,1700,7):
+                y=663-37*exp(-((x-1390)/60)**2)-37*exp(-((x-1658)/78)**2)+5*cos(x*.06)
+                tuft(x,y,r(11,25),('456555','5c8059','8b9e51'))
+        if j==1:
+            # The broken viaduct is well above the unseen stream bed.
+            for x in [997,1059,1121]:
+                shape([(x-6,736),(x-4,653),(x+5,653),(x+8,736)],'807f6a')
+                line([(x+4,660),(x+7,735)],'bbb285',3)
+                if x==1121:break
+                for i in range(63):
+                    y=699-37*sqrt(max(0,1-((i-31)/31)**2))
+                    line([(x+i,653),(x+i,y)],'a59b78')
+                    line([(x+i,y-4),(x+i,y)],'6c7161',3)
+            line([(963,652),(1136,652)],'d8bf87',5)
+            line([(963,656),(1136,656)],'796f56',3)
+            for x in range(965,1136,14):line([(x,652),(x,645)],'a29b79',4)
+            for x in [934,951,962,978,1146,1159,1163]:
+                tuft(x,r(651,677),r(23,33),pal)
+            for x in range(982,1151,10):
+                tuft(x,715+11*sin(x*.074),r(12,24),pal)
+    return paint(None if terrain_only else 'bank',.55,.54)
 def drift(fn,start,end,n,depth):
     # Dense ribbons of ivory, bluebell and straw gold separated by grass.
     for i in range(n):
@@ -160,7 +211,7 @@ def banks():
     # Middle valley. Leave the register under the three oaks open.
     def bank(x,y):
         opening=exp(-((x-1240.)/700.)**6)
-        return y+(677+13*cos(.012*x)+7*sin(.026*x)-y)*opening
+        return y+(710+13*cos(.012*x)+7*sin(.026*x)-y)*opening
     for x in [269,410,571,641,2590,2670,2750,3015,3270,3400]:
         g.tree(x,690,r(11,29),'48635c','979960',('39605b','5b794b','929e4b'))
     for j,pal in enumerate([('466354','70905c','9caa56'),('315550','526e51','879348')]):
@@ -280,6 +331,16 @@ def grass():
     paint('drift',.66,.31,True)
 def mouth():
     start(1230,1540,817)
+    # A solid knoll behind the roots follows the same parallax as the trees.
+    def brow(x):
+        return 1160+path(x+15190)-12+6*sin(x*.038)+4*sin(x*.081)
+    for dy,c in [(0,'667541'),(36,'738346'),(73,'82914d'),(109,'8c974b')]:
+        mass(lambda x:brow(x)+dy+9*sin(x*.017+dy),c)
+    state=random.getstate()
+    for _ in range(1400):
+        x=r(0,g.w);y=brow(x)+r(5,200)
+        oval(x,y,r(1,16),r(.6,3),col('88904b',r(-22,16)))
+    random.setstate(state)
     for x in [144,269,412,481,863,957]:
         y=1160+path(x+15190)
         g.tree(x,y,r(24,57),'304740','747552',('365844','547143','879442'))
@@ -290,7 +351,7 @@ def mouth():
         y=965+127*sin(.004*x)+r(-53,48)
         tuft(x,y,r(36,98),('293f3c','445c37','858c36'))
     for x in range(-48,1300,51):
-        tuft(x,r(1146,1192),r(46,126),('2e4737','47603a','839739'))
+        tuft(x,brow(x)+r(-22,4),r(38,92),('384d37','5c703c','939b44'))
     p=np.array(g.im)
     x=np.arange(g.w)
     p[:,:,3]=np.minimum(p[:,:,3],np.clip(np.minimum(x,1229-x)*2.5,0,255))
@@ -302,9 +363,18 @@ if __name__=='__main__':
     parser.add_argument('--verge-only',action='store_true',
                         help='Repaint the lane shoulder and fence vegetation; no profiles.')
     parser.add_argument('--output',type=Path,default=art)
+    parser.add_argument('--vista-only',action='store_true')
+    parser.add_argument('--copse-only',action='store_true')
     opts=parser.parse_args()
     art=opts.output
     art.mkdir(parents=True,exist_ok=True)
+    if opts.copse_only:
+        mouth()
+        raise SystemExit
+    if opts.vista_only:
+        vista()
+        banks()
+        raise SystemExit
     if opts.verge_only:
         road.surface(road.road,9820,4080,-280,'hollow_lane',False,art)
         road.rng.seed(1107)

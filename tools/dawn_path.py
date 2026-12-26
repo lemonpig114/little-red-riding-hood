@@ -9,7 +9,7 @@ art.mkdir(parents=True,exist_ok=True)
 r.seed(204)
 rng=np.random.default_rng(204)
 R=r.uniform
-p=[(-1200,0),(175,0),(355,80),(690,80),(1040,110),(1350,110),(1660,42),(1980,12),(2220,12),(2550,100),(2880,100),(3240,-16),(3550,-70),(3950,-70),(4260,24),(4740,87),(4930,87),(5180,190),(5410,190),(5620,90),(5960,35),(6380,-105),(6600,-105),(6910,-35),(7280,80),(7670,80),(8050,0),(8410,-30),(8760,-30),(9090,40),(10200,40)]
+p=[(-1200,0),(175,0),(355,80),(690,80),(1040,110),(1350,110),(1660,42),(1980,12),(2220,12),(2550,100),(2880,100),(3240,-16),(3550,-70),(3950,-70),(4260,24),(4740,87),(4930,87),(5180,190),(5410,190),(5620,90),(5890,43),(6220,-70),(6410,-95),(6570,-88),(6750,-142),(6850,-149),(6980,-115),(7180,-42),(7370,-23),(7520,26),(7620,30),(7810,-29),(8010,-48),(8210,-27),(8440,22),(8620,30),(8900,-23),(9030,-22),(9250,40),(10200,40)]
 if not porch:(out/'profile.gd').write_text('extends RefCounted\nconst ROAD = '+str([list(a) for a in p])+'\n')
 def y(x):return float(np.interp(x,*zip(*p)))
 def c(hex,k=0):return tuple(max(0,min(255,int(v+k))) for v in bytes.fromhex(hex))
@@ -87,7 +87,7 @@ for i in range(4):stone(1340+i*45,280+20*i,89,27,'a69b81')
 # Overhanging crowns shade the lane in broken pools, in world coordinates.
 mask=Image.new('L',im.size)
 pen=ImageDraw.Draw(mask)
-for center in [740,1810,2245,2850,3180,3790,4630,7120,7530,8250,8860]:
+for center in [740,1810,2245,2850,3180,3790,4630,6200,6740,7060,7660,7940,8840,9150]:
     for i in range(175):
         x=r.gauss(center+130,166)+1200;t=ys[int(x)]+R(-84,61)
         w=R(18,94)
@@ -97,8 +97,10 @@ dark=Image.composite(Image.new('RGB',im.size,(33,33,52)),im.convert('RGB'),mask.
 dark.putalpha(im.getchannel('A'))
 big=dark
 for i in range(6):
+    if '--trail' in sys.argv and i<3:continue
     im=big.crop((1900*i,0,1900*(i+1),H))
     save('bank%d'%i,6)
+if '--trail' in sys.argv:sys.exit(0)
 if '--banks' in sys.argv:sys.exit(0)
 im=Image.new('RGBA',(704,260));d=ImageDraw.Draw(im)
 for j in range(4):

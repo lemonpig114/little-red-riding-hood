@@ -1,5 +1,5 @@
 """Offline gouache layers for the meadow. py tools/dawn_sky.py"""
-import random,math
+import random,math,sys,re
 from math import sin,cos,pi
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFilter,ImageColor
@@ -32,7 +32,7 @@ def save(name,warp=1,blur=.45):
  for i in range(3):p[:,:,i]=(p[:,:,i]+n).clip(0,255)
  im=Image.fromarray(p)
  if blur:im=im.convert("RGBa").filter(ImageFilter.GaussianBlur(blur)).convert("RGBA")
- if name:im.save(out/('sky_'+name+'.png'),compress_level=3)
+ if name and '--graze' not in sys.argv:im.save(out/('sky_'+name+'.png'),compress_level=3)
  print(name,flush=True)
  return im
 def layer(f,c):
@@ -116,7 +116,10 @@ def sheep(x,y,s,heads,alternate):
  top=round(y)-38
  if all(abs(left-l)>=32 or abs(top-t)>=46 for l,t,_ in heads):
   heads.append((left,top,z<.5))
-  if alternate:z=.65 if z<.5 else .24
+  if isinstance(alternate,float):
+   other=.65 if z<.5 else .24
+   z=z+(other-z)*alternate
+  elif alternate:z=.65 if z<.5 else .24
  dots(x+sign*s*.56,y-s*z,s*.16,s*.23,'564f40')
  dots(x+sign*s*.51,y-s*(z+.12),s*.26,s*.08,'645947')
 def field(alternate=False):
@@ -215,6 +218,31 @@ def rotor():
  dots(238,238,12,12,'ac7751')
  dots(237,237,7,7,'714731')
  save('rotor',.27,.45)
+def graze():
+ # Replay the original drawing at intermediate head heights. Only write a
+ # separate animation atlas after matching both existing endpoints.
+ state=random.getstate(),rng.bit_generator.state
+ heads=re.findall(r'Vector3i\((\d+),(\d+),\d\)',(out/'flock.gd').read_text('utf8'))
+ base=Image.open(out/'sky_field.png').convert('RGBA')
+ other=Image.open(out/'sky_graze.png').convert('RGBA')
+ atlas=Image.new('RGBA',(17*36,len(heads)*50))
+ for i in [0,16,*range(1,16)]:
+  random.setstate(state[0])
+  rng.bit_generator.state=state[1]
+  painted,_=field(i/16.)
+  for j,(x,y) in enumerate(heads):
+   x,y=int(x),int(y)
+   tile=painted.crop((x-2,y-2,x+34,y+48))
+   if i==0:assert tile.tobytes()==base.crop((x-2,y-2,x+34,y+48)).tobytes()
+   if i==16:
+    l,t=j%8*36,j//8*50
+    assert tile.tobytes()==other.crop((l,t,l+36,t+50)).tobytes()
+   atlas.paste(tile,(i*36,j*50))
+ atlas.save(out/'sky_nod.png')
+ print('Verified both endpoints:',len(heads),'sheep, 17 poses')
+
 if __name__=='__main__':
- sky();village();pasture();rotor()
+ sky();village()
+ if '--graze' in sys.argv:graze()
+ else:pasture();rotor()
 

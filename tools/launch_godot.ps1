@@ -1,5 +1,5 @@
 ﻿param(
-    [ValidateSet("run", "editor", "study", "stitch", "chapter", "bend", "road", "pocket", "yard", "orchard", "valley", "ravine", "first", "listen", "dawn", "export")]
+    [ValidateSet("run", "editor", "export")]
     [string]$Mode = "run",
     [switch]$SyncKra
 )
@@ -93,83 +93,81 @@ Set-Content -Path $ConfigFile -Value $GodotExe -Encoding UTF8
 Write-Host "使用 Godot: $GodotExe" -ForegroundColor Green
 
 $importedDir = Join-Path $GodotProjectDir ".godot\imported"
-$yardNeedsImport = $Mode -in @("yard","chapter","pocket") -and
-    (@(Get-ChildItem -Path $importedDir -Filter '*.ctex' -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -match '^(linen|valley|kit|apple)\.png-' }).Count -lt 4)
-$orchardNeedsImport = $Mode -eq "orchard" -and
-    (@(Get-ChildItem -Path $importedDir -Filter '*.ctex' -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -match '^(ochre|nocturne|valley)\.png-' }).Count -lt 3)
-$pocketNeedsImport = $Mode -eq "pocket" -and
-    (-not (Get-ChildItem -Path $importedDir -Filter 'grandma.png-*.ctex' -ErrorAction SilentlyContinue))
-$listenNeedsImport = $Mode -eq "listen" -and
-    (@(Get-ChildItem -Path $importedDir -Filter '*.ctex' -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -match '^(stride|brake|talk)[0-9]{2}[.]png-' }).Count -lt 132)
-$portalNeedsImport = $false
-if ($Mode -eq "dawn") {
-    foreach ($source in Get-ChildItem -Path (Join-Path $GodotProjectDir "opening") -Recurse -Include *.png,*.wav) {
-        $target = Select-String -LiteralPath "$($source.FullName).import" -Pattern '^path="res://(.+)"' -ErrorAction SilentlyContinue
-        if (-not $target) { $portalNeedsImport = $true; break }
-        $cache = Get-Item -LiteralPath (Join-Path $GodotProjectDir $target.Matches[0].Groups[1].Value) -ErrorAction SilentlyContinue
-        if (-not $cache -or $cache.LastWriteTimeUtc -lt $source.LastWriteTimeUtc) { $portalNeedsImport = $true; break }
-    }
+function Test-OpeningAssetNeedsImport($Source, $ProjectDir) {
+    $target = Select-String -LiteralPath "$($Source.FullName).import" -Pattern '^path="res://(.+)"' -ErrorAction SilentlyContinue
+    if (-not $target) { return $true }
+    $cache = Get-Item -LiteralPath (Join-Path $ProjectDir $target.Matches[0].Groups[1].Value) -ErrorAction SilentlyContinue
+    if (-not $cache) { return $true }
+    if ($cache.LastWriteTimeUtc -ge $Source.LastWriteTimeUtc) { return $false }
+
+    # 相同内容重新烘焙后 Godot 会保留原缓存时间。只对时间较新的源文件核对导入记录。
+    $record = [IO.Path]::ChangeExtension($cache.FullName, '.md5')
+    $digest = Select-String -LiteralPath $record -Pattern '^source_md5="([0-9a-f]{32})"' -ErrorAction SilentlyContinue
+    if (-not $digest) { return $true }
+    return (Get-FileHash -LiteralPath $Source.FullName -Algorithm MD5).Hash -ne $digest.Matches[0].Groups[1].Value
 }
-if ($Mode -in @("first","valley","ravine")) {
+
+$portalNeedsImport = $false
+if ($Mode -eq "run" -and (Test-Path $importedDir)) {
+    foreach ($source in Get-ChildItem -Path (Join-Path $GodotProjectDir "opening") -Recurse -Include *.png,*.wav) {
+        if (Test-OpeningAssetNeedsImport $source $GodotProjectDir) { $portalNeedsImport = $true; break }
+    }
+    if (-not $portalNeedsImport -and (Test-Path (Join-Path $GodotProjectDir "title"))) {
+        foreach ($source in Get-ChildItem -Path (Join-Path $GodotProjectDir "title") -Recurse -Include *.png,*.wav,*.ogg,*.ttf) {
+            if (Test-OpeningAssetNeedsImport $source $GodotProjectDir) { $portalNeedsImport = $true; break }
+        }
+    }
+    if (-not $portalNeedsImport -and (Test-Path (Join-Path $GodotProjectDir "valley\music"))) {
+        foreach ($source in Get-ChildItem -Path (Join-Path $GodotProjectDir "valley\music") -Recurse -Include *.wav,*.ogg) {
+            if (Test-OpeningAssetNeedsImport $source $GodotProjectDir) { $portalNeedsImport = $true; break }
+        }
+    }
+    if (-not $portalNeedsImport) {
+        foreach ($source in Get-ChildItem -Path (Join-Path $GodotProjectDir "valley\steel") -Filter '*.png') {
+            if (Test-OpeningAssetNeedsImport $source $GodotProjectDir) { $portalNeedsImport = $true; break }
+        }
+    }
+    if (-not $portalNeedsImport -and (Test-Path (Join-Path $GodotProjectDir "valley\stitch"))) {
+        foreach ($source in Get-ChildItem -Path (Join-Path $GodotProjectDir "valley\stitch") -Recurse -Include *.wav) {
+            if (Test-OpeningAssetNeedsImport $source $GodotProjectDir) { $portalNeedsImport = $true; break }
+        }
+    }
+    if (-not $portalNeedsImport -and (Test-Path (Join-Path $GodotProjectDir "valley\sfx"))) {
+        foreach ($source in Get-ChildItem -Path (Join-Path $GodotProjectDir "valley\sfx") -Recurse -Include *.wav) {
+            if (Test-OpeningAssetNeedsImport $source $GodotProjectDir) { $portalNeedsImport = $true; break }
+        }
+    }
+    if (-not $portalNeedsImport -and (Test-Path (Join-Path $GodotProjectDir "valley\vfx"))) {
+        foreach ($source in Get-ChildItem -Path (Join-Path $GodotProjectDir "valley\vfx") -Recurse -Include *.png) {
+            if (Test-OpeningAssetNeedsImport $source $GodotProjectDir) { $portalNeedsImport = $true; break }
+        }
+    }
+    if (-not $portalNeedsImport -and (Test-Path (Join-Path $GodotProjectDir "valley\grove"))) {
+        foreach ($source in Get-ChildItem -Path (Join-Path $GodotProjectDir "valley\grove") -Recurse -Include *.glb) {
+            if (Test-OpeningAssetNeedsImport $source $GodotProjectDir) { $portalNeedsImport = $true; break }
+        }
+    }
+    if (-not $portalNeedsImport) {
+        $dial = Get-Item -LiteralPath (Join-Path $GodotProjectDir "valley/life_dial.svg")
+        $portalNeedsImport = Test-OpeningAssetNeedsImport $dial $GodotProjectDir
+    }
     $portalTextures = @("grove_oak","elm","steps","slope","bridge","crag","briar")
     $portalTextures += 0..11 | ForEach-Object { "wolf/turn{0:D2}" -f $_ }
     foreach ($name in $portalTextures) {
         $source = Get-Item -LiteralPath (Join-Path $GodotProjectDir "valley/$name.png")
-        $target = Select-String -LiteralPath "$($source.FullName).import" -Pattern '^path="res://(.+\.ctex)"' -ErrorAction SilentlyContinue
-        if (-not $target) { $portalNeedsImport = $true; break }
-        $cache = Get-Item -LiteralPath (Join-Path $GodotProjectDir $target.Matches[0].Groups[1].Value) -ErrorAction SilentlyContinue
-        if (-not $cache -or $cache.LastWriteTimeUtc -lt $source.LastWriteTimeUtc) { $portalNeedsImport = $true; break }
+        if (Test-OpeningAssetNeedsImport $source $GodotProjectDir) { $portalNeedsImport = $true; break }
     }
 }
-if ($Mode -ne "editor" -and ($listenNeedsImport -or $portalNeedsImport -or $yardNeedsImport -or $orchardNeedsImport -or $pocketNeedsImport -or -not (Test-Path $importedDir))) {
+if ($Mode -ne "editor" -and ($portalNeedsImport -or -not (Test-Path $importedDir))) {
     Write-Host "正在自动导入纹理资源（首次或同步后需要几秒）..." -ForegroundColor Cyan
-    if ($Mode -in @("pocket","road","bend","valley","ravine","first","listen","dawn")) {
-        # Godot 4.4 的无头渲染器在首次导入 GLB 预览图时无法读取纹理。
-        $importProcess = Start-Process -FilePath $GodotExe -ArgumentList @("--audio-driver", "Dummy", "--path", ('"' + $GodotProjectDir + '"'), "--import") -WindowStyle Hidden -PassThru -Wait
-        if ($importProcess.ExitCode -ne 0) { throw "资源导入失败，请检查 Godot 输出。" }
-    } else {
-        Start-Process -FilePath $GodotExe -ArgumentList @("--headless", "--path", $GodotProjectDir, "--import") -Wait -NoNewWindow
-    }
+    $importProcess = Start-Process -FilePath $GodotExe -ArgumentList @("--audio-driver", "Dummy", "--path", ('"' + $GodotProjectDir + '"'), "--import") -WindowStyle Hidden -PassThru -Wait
+    if ($importProcess.ExitCode -ne 0) { throw "资源导入失败，请检查 Godot 输出。" }
 }
 
-$argsList = @("--path", $GodotProjectDir)
+$argsList = @("--path", ('"' + $GodotProjectDir + '"'))
 if ($Mode -eq "editor") {
-    $argsList = @("-e", "--path", $GodotProjectDir)
-    Write-Host "正在打开 Godot 编辑器..." -ForegroundColor Cyan
-} elseif ($Mode -eq "dawn") {
-    $argsList = @("--path", ('"' + $GodotProjectDir + '"'), "--windowed", "--resolution", "1280x720", "res://opening/dawn.tscn")
-} elseif ($Mode -eq "orchard") {
-    $argsList += @("--windowed", "--resolution", "1280x720", "res://orchard/orchard.tscn")
-} elseif ($Mode -eq "yard") {
-    $argsList += @("--windowed", "--resolution", "1280x720", "res://courtyard/yard.tscn")
-    Write-Host "正在打开外婆的后院..." -ForegroundColor Cyan
-} elseif ($Mode -eq "first") {
-    $argsList = @("--path", ('"' + $GodotProjectDir + '"'), "--windowed", "--resolution", "1280x720", "res://valley/valley.tscn","--","first")
-} elseif ($Mode -eq "listen") {
-    $argsList = @("--path", ('"' + $GodotProjectDir + '"'), "--windowed", "--resolution", "1280x720", "res://valley/listen_preview.tscn")
-} elseif ($Mode -eq "ravine") {
-    $argsList = @("--path", ('"' + $GodotProjectDir + '"'), "--windowed", "--resolution", "1280x720", "res://valley/valley.tscn","--","preview")
-} elseif ($Mode -eq "valley") {
-    $argsList = @("--path", ('"' + $GodotProjectDir + '"'), "--windowed", "--resolution", "1280x720", "res://valley/valley.tscn")
-} elseif ($Mode -eq "bend") {
-    $argsList = @("--path", ('"' + $GodotProjectDir + '"'), "--windowed", "--resolution", "1280x720", "res://bend/crossing.tscn")
-} elseif ($Mode -eq "road") {
-    $argsList = @("--path", ('"' + $GodotProjectDir + '"'), "--windowed", "--resolution", "1280x720", "res://road/road.tscn")
-} elseif ($Mode -eq "pocket") {
-    $argsList = @("--path", ('"' + $GodotProjectDir + '"')) + @("--windowed", "--resolution", "1280x720", "res://silver_stitch/fable/story.tscn")
-} elseif ($Mode -eq "chapter") {
-    $argsList += @("--windowed", "--resolution", "1280x720", "res://silver_stitch/chapter.tscn")
-} elseif ($Mode -eq "stitch") {
-    $argsList += @("--windowed", "--resolution", "1280x720", "res://silver_stitch/silver_stitch.tscn")
-    Write-Host "正在打开银绣与篱笆试片..." -ForegroundColor Cyan
-} elseif ($Mode -eq "study") {
-    $argsList += @("--windowed", "--resolution", "1280x720", "res://scenes/red_hood_study.tscn")
-    Write-Host "正在打开小红帽美术对比..." -ForegroundColor Cyan
+    $argsList += "--editor"
 } else {
-    Write-Host "正在启动小红帽测试场景..." -ForegroundColor Cyan
+    $argsList += @("--windowed", "--resolution", "1280x720")
 }
-
 Start-Process -FilePath $GodotExe -ArgumentList $argsList

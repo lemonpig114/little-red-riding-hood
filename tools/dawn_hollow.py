@@ -1,17 +1,36 @@
 """Draw the sloping deer track and the road beyond bank5 in world coordinates."""
 from pathlib import Path
 from PIL import Image,ImageDraw
-import random,math,numpy as np
-from dawn_verge import shoulder
+import random,math,sys,numpy as np
+from dawn_verge import shoulder, rooted_grass
 root=Path(__file__).resolve().parents[1]/'godot_project/opening'
 out=root/'art'
 road=[[10200,40],[10410,40],[10760,94],[10940,94],[11240,38],[11690,38],[12050,-38],[12410,-38],[12750,14],[14000,14]]
-ridge=[[7570,36],[7860,-110],[8190,-211],[8500,-246],[8750,-242],[8920,-216],[9190,-147],[9510,-107],[9810,-30],[10090,60],[10330,115]]
+ridge=[[7570,36],[7860,-110],[8190,-211],[8310,-246],[8650,-246],[8750,-242],[8920,-216],[9190,-147],[9510,-107],[9810,-30],[10090,60],[10330,115]]
 rng=random.Random(1107)
 U=rng.uniform
 ri=rng.randint
 def color(s,amount=0):
     return tuple(int(min(255,max(0,v+amount))) for v in bytes.fromhex(s))
+
+def deer_verge(im,draw,line):
+    # Leave stretches of exposed moss between low sprays. Each root follows
+    # the local slope, so the fans also sit in the soil on the steep ascent.
+    r=random.Random(2815)
+    for back in (True,False):
+        x=0
+        while x<len(line):
+            x+=r.randint(32,92)
+            depth=r.uniform(-42,-31) if back else r.uniform(19,27)
+            height=r.uniform(11,24) if back else r.uniform(6,12)
+            tone=r.choice([(145,156,81),(104,129,64),(91,112,54),(164,157,82)])
+            for _ in range(r.randint(2,5)):
+                u=x+r.randint(-19,19)
+                if not 0<=u<len(line):continue
+                y=line[u]+depth+r.uniform(-3,3)
+                if not im.getpixel((u,int(y)))[3]:continue
+                rooted_grass(im,draw,u,y,height*r.uniform(.5,1.12),r.uniform(8,18),r,tone,r.randint(3,6))
+
 def surface(profile,lo,w,top,name,raised,dst=out):
     xs=np.arange(w)
     line=np.interp(xs+lo,*zip(*profile))-top
@@ -23,6 +42,10 @@ def surface(profile,lo,w,top,name,raised,dst=out):
         palette=['50674c','87934f','b1a76c','797447','696438','46522e','40472a','313125','1e2625','152022']
         breaks=[-49,-20,-14,8,22,30,45,74,180,320]
     pigment=dy
+    if raised:
+        # Moss in the hollow beneath the wolf's ledge, lit through the birches.
+        amount=np.clip(1-abs(xs+lo-8480)/535,0,1)
+        pigment=dy-np.maximum(dy-65,0)*amount*(.72+.06*np.cos(xs*.042))
     if not raised:
         world=xs+lo
         # Tapered paint washes follow the shoulder, leaving the tread and silhouettes alone.
@@ -54,8 +77,8 @@ def surface(profile,lo,w,top,name,raised,dst=out):
             # Consume the old sequence so lane pebbles, pigment and rocks do not shift.
             points=[(u,y),(v,y-h),(u+U(2,8),y)]
             ink=color(rng.choice(['536039','737641','909148','a0a350']),U(-24,10))
-            if raised:d.polygon(points,ink)
-    if not raised:shoulder(im,d,line,lo)
+    if raised:deer_verge(im,d,line)
+    else:shoulder(im,d,line,lo)
     for j in range(w//10):
         x=ri(0,w-1);y=line[x]+U(-25,40)
         k=U(-4,5)
@@ -72,5 +95,5 @@ def surface(profile,lo,w,top,name,raised,dst=out):
     Image.fromarray(data).save(dst/(name+'.png'))
 if __name__ == "__main__":
     (root/'hollow_profile.gd').write_text('extends RefCounted\nconst ROAD = '+str(road)+'\nconst RIDGE = '+str(ridge)+'\n')
-    surface(road,9820,4080,-280,'hollow_lane',False)
+    if '--ridge' not in sys.argv:surface(road,9820,4080,-280,'hollow_lane',False)
     surface(ridge,7570,2760,-545,'deer_track',True)

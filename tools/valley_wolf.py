@@ -28,4 +28,7 @@ for i in range(12):
         basis = bone.bone.matrix_local.to_3x3()
         bone.rotation_quaternion = (basis.transposed() @ Euler(angle).to_matrix() @ basis).to_quaternion()
     s.render.filepath = str(dest / ('turn%02d.png' % i))
-    bpy.ops.render.render(write_still=True)
+    if 'motion_capture' in globals():
+        motion_capture(s, 'turn%02d'%i)
+    else:
+        bpy.ops.render.render(write_still=True)

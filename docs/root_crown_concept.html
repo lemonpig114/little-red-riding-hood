@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>根盘口 · 空间关系示意</title>
+<style>
+  :root { color-scheme: dark; font-family: "Microsoft YaHei", system-ui, sans-serif; }
+  body { margin:0; background:#101a1b; color:#eef1dd; }
+  .wrap { max-width:1500px; margin:0 auto; padding:22px 24px 32px; }
+  h1 { margin:0 0 5px; font-size:26px; letter-spacing:.08em; }
+  .sub { color:#a8b7a6; margin-bottom:16px; }
+  .frame { border:1px solid #536f60; border-radius:18px; overflow:hidden; box-shadow:0 20px 80px #0008; background:#b8d4c4; }
+  svg { display:block; width:100%; height:auto; }
+  .notes { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px; }
+  .card { border:1px solid #395449; background:#182525; border-radius:12px; padding:12px 14px; min-height:76px; }
+  .card b { display:block; color:#dcf09b; margin-bottom:5px; }
+  .card span { color:#bdcabe; font-size:14px; line-height:1.5; }
+  @media(max-width:900px){ .notes{grid-template-columns:repeat(2,1fr)} }
+  @media(max-width:600px){ .notes{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>根盘口 · 中层道路、攀爬藤蔓与下行树洞</h1>
+  <div class="sub">这是空间与玩法的侧视示意，不是最终 3D 几何。所有路线都保留自然坡度和回头空间。</div>
+  <section class="frame">
+  <svg viewBox="0 0 1600 820" role="img" aria-label="根盘口空间关系侧视图">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a8d9d3"/><stop offset="1" stop-color="#dce8cf"/></linearGradient>
+      <linearGradient id="mount" x2="0" y2="1"><stop stop-color="#607b6a"/><stop offset="1" stop-color="#334d42"/></linearGradient>
+      <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#735337"/><stop offset="1" stop-color="#2c2925"/></linearGradient>
+      <linearGradient id="valley" x2="0" y2="1"><stop stop-color="#263b3b"/><stop offset="1" stop-color="#101b1f"/></linearGradient>
+      <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+      <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="7" cy="8" r="2" fill="#e8f6d5" opacity=".55"/><circle cx="24" cy="20" r="1.5" fill="#f9f5cd" opacity=".45"/></pattern>
+    </defs>
+    <rect width="1600" height="820" fill="url(#sky)"/>
+    <path d="M0 280 Q170 140 380 210 T760 170 T1110 240 T1600 130 V440 H0Z" fill="#91b8a0" opacity=".52"/>
+    <path d="M0 350 Q220 180 420 275 Q570 95 790 230 Q980 90 1210 260 Q1420 110 1600 215 V530 H0Z" fill="url(#mount)"/>
+    <path d="M270 360 Q490 220 710 280 Q900 190 1080 310 L1260 420 L240 500Z" fill="#2d493d" opacity=".86"/>
+    <path d="M0 505 Q170 470 350 520 Q530 555 730 505 Q950 455 1130 500 Q1360 560 1600 475 V820 H0Z" fill="url(#ground)"/>
+    <path d="M0 480 Q155 442 316 500 L380 602 Q190 625 0 595Z" fill="#72ba39"/>
+    <path d="M0 480 Q155 442 316 500 L380 602 Q190 625 0 595Z" fill="url(#dots)"/>
+    <text x="42" y="540" fill="#f4f5dc" font-size="23" font-weight="700">白花坡</text>
+    <!-- upper mountain ledge -->
+    <path d="M70 350 Q260 292 420 330 Q590 260 760 302 Q940 268 1100 330 Q1250 365 1510 315" fill="none" stroke="#c5d69a" stroke-width="16" stroke-linecap="round"/>
+    <path d="M70 350 Q260 292 420 330 Q590 260 760 302 Q940 268 1100 330 Q1250 365 1510 315" fill="none" stroke="#8aa35f" stroke-width="6" stroke-linecap="round"/>
+    <text x="690" y="260" fill="#eef5d0" font-size="19">上层山肩步道（攀爬后可到达，向左延伸很长）</text>
+    <!-- hero oak canopy -->
+    <path d="M320 380 Q260 235 405 155 Q520 75 670 155 Q770 65 940 150 Q1120 126 1190 245 Q1300 240 1340 375 Q1190 420 1090 370 Q920 435 770 360 Q580 445 420 370Z" fill="#244b37"/>
+    <path d="M350 330 Q410 188 570 160 Q735 105 910 175 Q1080 160 1205 290" fill="none" stroke="#5f8e57" stroke-width="20" opacity=".8"/>
+    <!-- hero trunk -->
+    <path d="M635 735 Q610 640 625 540 Q635 455 590 360 Q565 270 625 220 Q700 285 710 390 Q715 470 770 545 Q815 625 845 735Z" fill="#62452e"/>
+    <path d="M680 735 Q690 610 675 505 Q660 380 650 250" fill="none" stroke="#956c42" stroke-width="20" opacity=".7"/>
+    <path d="M620 570 Q535 495 450 448 Q390 418 370 360" fill="none" stroke="#6c4b2d" stroke-width="45" stroke-linecap="round"/>
+    <path d="M750 580 Q840 490 930 420 Q970 375 985 315" fill="none" stroke="#6c4b2d" stroke-width="48" stroke-linecap="round"/>
+    <path d="M624 690 Q540 630 420 612 Q350 600 306 550" fill="none" stroke="#62442b" stroke-width="35" stroke-linecap="round"/>
+    <!-- climb vines -->
+    <path d="M430 580 Q515 520 570 440 Q620 360 660 285" fill="none" stroke="#1b8a43" stroke-width="16" stroke-linecap="round"/>
+    <path d="M980 390 Q1015 350 1010 290 Q1005 246 1037 205" fill="none" stroke="#1b8a43" stroke-width="16" stroke-linecap="round"/>
+    <g fill="#63bd45"><ellipse cx="480" cy="520" rx="15" ry="7" transform="rotate(-35 480 520)"/><ellipse cx="530" cy="463" rx="17" ry="8" transform="rotate(26 530 463)"/><ellipse cx="580" cy="390" rx="16" ry="8" transform="rotate(-28 580 390)"/><ellipse cx="625" cy="320" rx="16" ry="8" transform="rotate(28 625 320)"/><ellipse cx="1006" cy="337" rx="16" ry="8" transform="rotate(-30 1006 337)"/><ellipse cx="1014" cy="277" rx="16" ry="8" transform="rotate(25 1014 277)"/><ellipse cx="1034" cy="215" rx="17" ry="8" transform="rotate(-24 1034 215)"/></g>
+    <g fill="#eff1d3" font-size="17" font-weight="700"><text x="450" y="610">攀爬藤蔓 · 未获得能力前不可通行</text><text x="1000" y="180">第二组藤蔓</text></g>
+    <!-- middle road -->
+    <path d="M260 520 Q450 485 620 520 Q800 560 1000 510 Q1210 460 1515 510" fill="none" stroke="#cf9d62" stroke-width="48" stroke-linecap="round"/>
+    <path d="M260 520 Q450 485 620 520 Q800 560 1000 510 Q1210 460 1515 510" fill="none" stroke="#e3bb82" stroke-width="6" stroke-linecap="round"/>
+    <text x="740" y="590" fill="#fff0c8" font-size="22" font-weight="700">中层主路：连续、起伏、可战斗、可向左回走</text>
+    <!-- traveler -->
+    <circle cx="290" cy="476" r="9" fill="#1e2020"/><path d="M290 486 L290 513 M290 493 L277 505 M290 494 L304 503" stroke="#252323" stroke-width="7" stroke-linecap="round"/><path d="M276 478 Q290 452 305 478Z" fill="#b9272c"/><circle cx="316" cy="507" r="8" fill="#9a6a3e"/>
+    <!-- distant hollow oak -->
+    <path d="M1300 600 Q1288 520 1308 420 Q1320 350 1375 338 Q1430 355 1438 430 Q1450 530 1450 615Z" fill="#65472d"/>
+    <path d="M1330 610 Q1320 555 1332 480 Q1340 425 1378 420 Q1413 430 1415 485 Q1420 555 1410 610Z" fill="#101820"/>
+    <path d="M1290 600 Q1350 560 1420 600" fill="none" stroke="#8b6038" stroke-width="24"/>
+    <text x="1260" y="665" fill="#eef5d0" font-size="19">走一段林间路后 · 可进入的树洞</text>
+    <!-- lower cutaway -->
+    <path d="M800 665 Q900 610 1020 640 Q1130 700 1270 640 Q1400 600 1600 650 V820 H800Z" fill="url(#valley)"/>
+    <path d="M1380 610 Q1260 650 1180 700 Q1100 770 990 820" fill="none" stroke="#709a82" stroke-width="11" opacity=".8"/>
+    <path d="M1365 610 Q1260 665 1215 720 Q1150 785 1080 820" fill="none" stroke="#b8d2a1" stroke-width="4"/>
+    <path d="M1480 645 Q1390 690 1350 750" fill="none" stroke="#46695c" stroke-width="28" stroke-linecap="round"/>
+    <text x="930" y="745" fill="#b9d9c3" font-size="20">树洞下行：根隙 → 湿石溪沟 → 更深的鹿眠谷（瀑布放在更后面）</text>
+    <!-- route arrows -->
+    <path d="M360 535 L500 520" stroke="#f5e7a9" stroke-width="6" marker-end="url(#none)" opacity=".9"/>
+    <path d="M1460 520 L1525 510" stroke="#f5e7a9" stroke-width="6"/>
+    <g font-size="16" fill="#dce7c8"><text x="110" y="705">左侧：白花坡来路</text><text x="1430" y="455">右侧：继续通往空心橡树林</text></g>
+  </svg>
+  </section>
+  <section class="notes">
+    <div class="card"><b>空间尺度</b><span>主路横向贯穿整段，树洞前安排一段连续林间路，入口不会一眼贴在巨树旁。</span></div>
+    <div class="card"><b>攀爬能力</b><span>两组绿色藤蔓只作为可识别的攀爬线路。没有把借风写进通行逻辑。</span></div>
+    <div class="card"><b>下层谷地</b><span>树洞先进入根隙和溪沟，再继续向下。瀑布只作为后段视线边界。</span></div>
+    <div class="card"><b>3D 转译原则</b><span>主路允许坡度和粗糙落脚面，山体负责支撑和纵深，不再生成平行悬空平台。</span></div>
+  </section>
+</main>
+</body>
+</html>

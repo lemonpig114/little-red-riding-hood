@@ -263,6 +263,11 @@ def export_layers(out_dir):
         meta["canvas"] = {"width": cw, "height": ch, "foot_anchor": [cw // 2, int(ch * 0.96)]}
         namelist = z.namelist()
         paint_layers = [el for el in root.iter() if el.tag.endswith("layer") and el.attrib.get("nodetype") == "paintlayer"]
+        # The artist's painted lining is still named like other Krita paste layers.
+        # Keep the original rig slot even when Krita renumbers the layer files.
+        by_id = {el.get("uuid"): el for el in paint_layers}
+        lining = by_id.get("{a77426fd-4995-4936-b8c6-21f79320cf7f}")
+        old_lining = by_id.get("{d88c55ed-f3a2-4fe5-8764-2a60fa122c7d}")
         # 预解码基础「头」图层，用于给眨眼/闭眼补丁做自动肤色对齐与眼部柔和羽化
         head_ref = None
         for el in paint_layers:
@@ -279,6 +284,13 @@ def export_layers(out_dir):
         exported = 0
         for i, el in enumerate(paint_layers):
             name = el.attrib.get("name", "")
+            if lining is not None and el is old_lining:
+                el = lining
+                name = "裙底"
+            elif el is lining:
+                if old_lining is not None:
+                    continue
+                name = "裙底"
             if any(kw in name for kw in IGNORE_KEYWORDS):
                 continue
             fname = el.attrib.get("filename", "")
