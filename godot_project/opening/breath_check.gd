@@ -42,7 +42,8 @@ func run():
 		var clip=w.wolf.texture.resource_path.get_file().get_basename()
 		var key=""
 		if hold>0 and hold<386:key="pause%d"%n
-		if clip in ["listen24","listen37","talk13"] and b.elapsed>.25:key=clip
+		if clip in ["listen24","listen37"] and b.elapsed>.25:key=clip
+		if s.fork.line==3 and b.elapsed>.25:key="roof_hold"
 		if key!="":
 			if not samples.has(key):samples[key]=[]
 			samples[key].append(b.stroke)
@@ -51,7 +52,7 @@ func run():
 		if b.visible!=(w.wolf.self_modulate.a==0.):errors.append("duplicate plate")
 		if clip.begins_with("bound") and b.visible and s.fork.flight>.21:errors.append("airborne layer")
 	Input.action_release("move_right")
-	for key in ["pause0","pause1","pause2","pause3","listen24","listen37","talk13"]:
+	for key in ["pause0","pause1","pause2","pause3","listen24","listen37","roof_hold"]:
 		var data=samples.get(key,[])
 		if data.size()<100 or data.max()-data.min()<.8:
 			errors.append("no full breath "+key)

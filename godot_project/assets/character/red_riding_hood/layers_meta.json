@@ -11,9 +11,9 @@
     {
       "name": "闭眼脸1",
       "orig_name": "闭眼脸1",
-      "kra_layer": "layer4",
+      "kra_layer": "layer3",
       "file": "闭眼脸1.png",
-      "z_index": 45,
+      "z_index": 46,
       "center_offset": [
         69.0,
         -992.5
@@ -32,9 +32,9 @@
     {
       "name": "眨眼2",
       "orig_name": "眨眼2",
-      "kra_layer": "layer5",
+      "kra_layer": "layer4",
       "file": "眨眼2.png",
-      "z_index": 44,
+      "z_index": 45,
       "center_offset": [
         71.0,
         -992.5
@@ -53,9 +53,9 @@
     {
       "name": "眨眼1",
       "orig_name": "眨眼1",
-      "kra_layer": "layer6",
+      "kra_layer": "layer5",
       "file": "眨眼1.png",
-      "z_index": 43,
+      "z_index": 44,
       "center_offset": [
         72.5,
         -992.5
@@ -74,9 +74,9 @@
     {
       "name": "蝴蝶结",
       "orig_name": "蝴蝶结",
-      "kra_layer": "layer8",
+      "kra_layer": "layer7",
       "file": "蝴蝶结.png",
-      "z_index": 41,
+      "z_index": 42,
       "center_offset": [
         74.5,
         -833.0
@@ -95,9 +95,9 @@
     {
       "name": "前披风",
       "orig_name": "前披风",
-      "kra_layer": "layer9",
+      "kra_layer": "layer8",
       "file": "前披风.png",
-      "z_index": 40,
+      "z_index": 41,
       "center_offset": [
         -92.0,
         -585.5
@@ -116,9 +116,9 @@
     {
       "name": "躯干",
       "orig_name": "躯干",
-      "kra_layer": "layer10",
+      "kra_layer": "layer9",
       "file": "躯干.png",
-      "z_index": 39,
+      "z_index": 40,
       "center_offset": [
         120.5,
         -797.5
@@ -137,9 +137,9 @@
     {
       "name": "大臂2",
       "orig_name": "大臂2",
-      "kra_layer": "layer11",
+      "kra_layer": "layer10",
       "file": "大臂2.png",
-      "z_index": 38,
+      "z_index": 39,
       "center_offset": [
         133.0,
         -771.0
@@ -158,9 +158,9 @@
     {
       "name": "小臂2",
       "orig_name": "小臂2",
-      "kra_layer": "layer12",
+      "kra_layer": "layer11",
       "file": "小臂2.png",
-      "z_index": 37,
+      "z_index": 38,
       "center_offset": [
         163.0,
         -628.5
@@ -179,9 +179,9 @@
     {
       "name": "大臂1",
       "orig_name": "大臂1",
-      "kra_layer": "layer13",
+      "kra_layer": "layer12",
       "file": "大臂1.png",
-      "z_index": 36,
+      "z_index": 37,
       "center_offset": [
         -37.0,
         -784.0
@@ -200,9 +200,9 @@
     {
       "name": "小臂1",
       "orig_name": "小臂1",
-      "kra_layer": "layer14",
+      "kra_layer": "layer13",
       "file": "小臂1.png",
-      "z_index": 35,
+      "z_index": 36,
       "center_offset": [
         -69.0,
         -636.0
@@ -221,9 +221,9 @@
     {
       "name": "握拳1",
       "orig_name": "握拳",
-      "kra_layer": "layer15",
+      "kra_layer": "layer14",
       "file": "握拳1.png",
-      "z_index": 34,
+      "z_index": 35,
       "center_offset": [
         -81.0,
         -543.5
@@ -242,9 +242,9 @@
     {
       "name": "握拳2",
       "orig_name": "握拳",
-      "kra_layer": "layer16",
+      "kra_layer": "layer15",
       "file": "握拳2.png",
-      "z_index": 33,
+      "z_index": 34,
       "center_offset": [
         212.5,
         -540.5
@@ -263,9 +263,9 @@
     {
       "name": "手2",
       "orig_name": "手2",
-      "kra_layer": "layer17",
+      "kra_layer": "layer16",
       "file": "手2.png",
-      "z_index": 32,
+      "z_index": 33,
       "center_offset": [
         208.5,
         -535.5
@@ -284,9 +284,9 @@
     {
       "name": "手1",
       "orig_name": "手1",
-      "kra_layer": "layer18",
+      "kra_layer": "layer17",
       "file": "手1.png",
-      "z_index": 31,
+      "z_index": 32,
       "center_offset": [
         -106.5,
         -527.5
@@ -305,9 +305,9 @@
     {
       "name": "裙子1",
       "orig_name": "裙子1",
-      "kra_layer": "layer19",
+      "kra_layer": "layer18",
       "file": "裙子1.png",
-      "z_index": 30,
+      "z_index": 31,
       "center_offset": [
         7.5,
         -498.5
@@ -326,9 +326,9 @@
     {
       "name": "裙子2",
       "orig_name": "裙子2",
-      "kra_layer": "layer20",
+      "kra_layer": "layer19",
       "file": "裙子2.png",
-      "z_index": 29,
+      "z_index": 30,
       "center_offset": [
         16.5,
         -516.5
@@ -347,9 +347,9 @@
     {
       "name": "裙子3",
       "orig_name": "裙子3",
-      "kra_layer": "layer21",
+      "kra_layer": "layer20",
       "file": "裙子3.png",
-      "z_index": 28,
+      "z_index": 29,
       "center_offset": [
         11.5,
         -321.5
@@ -368,9 +368,9 @@
     {
       "name": "兜帽",
       "orig_name": "兜帽",
-      "kra_layer": "layer22",
+      "kra_layer": "layer21",
       "file": "兜帽.png",
-      "z_index": 27,
+      "z_index": 28,
       "center_offset": [
         1.5,
         -1019.0
@@ -389,9 +389,9 @@
     {
       "name": "刘海",
       "orig_name": "刘海",
-      "kra_layer": "layer23",
+      "kra_layer": "layer22",
       "file": "刘海.png",
-      "z_index": 26,
+      "z_index": 27,
       "center_offset": [
         68.0,
         -1048.0
@@ -410,9 +410,9 @@
     {
       "name": "前发2",
       "orig_name": "前发2",
-      "kra_layer": "layer24",
+      "kra_layer": "layer23",
       "file": "前发2.png",
-      "z_index": 25,
+      "z_index": 26,
       "center_offset": [
         99.0,
         -1046.5
@@ -431,9 +431,9 @@
     {
       "name": "小腿2",
       "orig_name": "小腿",
-      "kra_layer": "layer25",
+      "kra_layer": "layer24",
       "file": "小腿2.png",
-      "z_index": 24,
+      "z_index": 25,
       "center_offset": [
         87.5,
         -216.0
@@ -452,9 +452,9 @@
     {
       "name": "小腿1",
       "orig_name": "小腿",
-      "kra_layer": "layer26",
+      "kra_layer": "layer25",
       "file": "小腿1.png",
-      "z_index": 23,
+      "z_index": 24,
       "center_offset": [
         -60.0,
         -155.0
@@ -473,9 +473,9 @@
     {
       "name": "足1",
       "orig_name": "足",
-      "kra_layer": "layer27",
+      "kra_layer": "layer26",
       "file": "足1.png",
-      "z_index": 22,
+      "z_index": 23,
       "center_offset": [
         -70.5,
         -18.5
@@ -494,9 +494,9 @@
     {
       "name": "足2",
       "orig_name": "足",
-      "kra_layer": "layer28",
+      "kra_layer": "layer27",
       "file": "足2.png",
-      "z_index": 21,
+      "z_index": 22,
       "center_offset": [
         129.0,
         -37.5
@@ -515,9 +515,9 @@
     {
       "name": "前发",
       "orig_name": "前发",
-      "kra_layer": "layer29",
+      "kra_layer": "layer28",
       "file": "前发.png",
-      "z_index": 20,
+      "z_index": 21,
       "center_offset": [
         -94.0,
         -939.5
@@ -536,9 +536,9 @@
     {
       "name": "头",
       "orig_name": "头",
-      "kra_layer": "layer30",
+      "kra_layer": "layer29",
       "file": "头.png",
-      "z_index": 19,
+      "z_index": 20,
       "center_offset": [
         40.5,
         -980.0
@@ -557,9 +557,9 @@
     {
       "name": "后发",
       "orig_name": "后发",
-      "kra_layer": "layer31",
+      "kra_layer": "layer30",
       "file": "后发.png",
-      "z_index": 18,
+      "z_index": 19,
       "center_offset": [
         -83.0,
         -817.0
@@ -578,9 +578,9 @@
     {
       "name": "后发2",
       "orig_name": "后发2",
-      "kra_layer": "layer32",
+      "kra_layer": "layer31",
       "file": "后发2.png",
-      "z_index": 17,
+      "z_index": 18,
       "center_offset": [
         102.0,
         -995.0
@@ -599,9 +599,9 @@
     {
       "name": "大腿2",
       "orig_name": "大腿2",
-      "kra_layer": "layer33",
+      "kra_layer": "layer32",
       "file": "大腿2.png",
-      "z_index": 16,
+      "z_index": 17,
       "center_offset": [
         97.0,
         -443.0
@@ -620,9 +620,9 @@
     {
       "name": "大腿1",
       "orig_name": "大腿1",
-      "kra_layer": "layer34",
+      "kra_layer": "layer33",
       "file": "大腿1.png",
-      "z_index": 15,
+      "z_index": 16,
       "center_offset": [
         3.5,
         -443.5
@@ -643,20 +643,20 @@
       "orig_name": "裙底",
       "kra_layer": "layer35",
       "file": "裙底.png",
-      "z_index": 14,
+      "z_index": 15,
       "center_offset": [
-        4.5,
-        -276.5
+        21.5,
+        -339.0
       ],
       "size": [
-        445,
-        103
+        509,
+        210
       ],
       "rect": [
-        409,
-        875,
-        445,
-        103
+        394,
+        759,
+        509,
+        210
       ]
     },
     {
