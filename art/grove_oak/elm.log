@@ -1,0 +1,6 @@
+C:\Users\11257\Documents\godotgame\小红帽\tools\grove_oak.py:26: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes=True
+00:20.531  render           | Saved: 'C:\Users\11257\Documents\godotgame\小红帽\art\grove_oak\elm.png'
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-07-14 01:35:40)
+
+Blender quit

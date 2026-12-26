@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>白花幽林 · 角色体型对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f9f4e8;color:#422f29;font-family:"Microsoft YaHei",sans-serif}svg{display:block;width:100%;height:auto}text{fill:#422f29} .small{font:24px "Microsoft YaHei";letter-spacing:2px;fill:#79685a}.name{font:bold 38px SimSun,serif;letter-spacing:4px}.value{font:bold 35px Georgia,serif;fill:#923d2e}.tick{font:25px Georgia;fill:#866f5c}.guide{stroke:#9b7a55;stroke-opacity:.35;stroke-width:1.5;stroke-dasharray:6 10}#switch{cursor:pointer}#switch:hover rect,#switch:focus rect{fill:#ebd7bd}#hare{transition:transform .28s;transform-origin:782px 834px} .old #hare{transform:scale(.74285714)}
+</style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2280 1080" role="group" aria-label="四位角色的体型比例图">
+<defs><linearGradient id="paper" x2="0" y2="1"><stop stop-color="#f6efde"/><stop offset=".6" stop-color="#fffaf0"/><stop offset="1" stop-color="#efe5d2"/></linearGradient><radialGradient id="shadow"><stop stop-color="#42281c" stop-opacity=".23"/><stop offset="1" stop-color="#61432b" stop-opacity="0"/></radialGradient></defs>
+<rect width="2280" height="1080" fill="url(#paper)"/>
+<path d="M77 51v74" stroke="#983e2f" stroke-width="8"/><text x="111" y="106" style="font:bold 55px SimSun;letter-spacing:5px">白花幽林</text>
+<text x="400" y="102" style="font:34px 'Microsoft YaHei';letter-spacing:5px">角色体型对照</text>
+<text x="2196" y="101" text-anchor="end" class="small">小红帽站立高度 = 100%　 /　概念比例</text>
+<path d="M74 162H2206" stroke="#b19775" stroke-width="2"/>
+<text class="tick" x="132" y="242" text-anchor="end">100%</text><path class="guide" d="M156 234H2206"/>
+<text class="tick" x="132" y="302" text-anchor="end">90%</text><path class="guide" d="M156 294H2206"/>
+<text class="tick" x="132" y="422" text-anchor="end">70%</text><path class="guide" d="M156 414H2206"/>
+<text class="tick" x="132" y="572" text-anchor="end">45%</text><path class="guide" d="M156 564H2206"/>
+<text class="tick" x="132" y="842" text-anchor="end">0%</text><path class="guide" d="M156 834H2206"/>
+<path d="M155 834H2206" stroke="#937959" stroke-width="2"/>
+<g id="hood">
+<ellipse cx="388" cy="834" rx="203.52153110047846" ry="16" fill="url(#shadow)"/>
+<svg x="154.3062200956938" y="153.61722488038276" width="391.3875598086124" height="758.8516746411483" viewBox="36 0 409 793" overflow="hidden"><image href="whiteflower_lineup_01.png" width="1983" height="793"/></svg></g>
+<g text-anchor="middle"><text class="name" x="350" y="906">小红帽</text>
+<text x="350" y="957"><tspan class="small">兜帽顶　</tspan><tspan class="value" id="hoodVal">100%</tspan></text></g>
+<g id="hare">
+<ellipse cx="782" cy="834" rx="192.21294964028777" ry="16" fill="url(#shadow)"/>
+<svg x="597.1798561151079" y="121.9136690647482" width="369.64028776978415" height="798.705035971223" viewBox="445 0 367 793" overflow="hidden"><clipPath id="rabbitBounds"><path d="M445 0H778V540L812 585V793H445Z"/></clipPath><image href="whiteflower_lineup_01.png" clip-path="url(#rabbitBounds)" width="1983" height="793"/></svg></g>
+<g text-anchor="middle"><text class="name" x="782" y="906">缝合兔</text>
+<text x="782" y="957"><tspan class="small">耳尖　</tspan><tspan class="value" id="hareVal">70%</tspan></text></g>
+<g id="crow">
+<ellipse cx="1190" cy="834" rx="181.08127208480568" ry="16" fill="url(#shadow)"/>
+<svg x="1015.8833922261484" y="156.61484098939934" width="348.2332155477032" height="756.5724381625441" viewBox="781 0 365 793" overflow="hidden"><clipPath id="crowBounds"><path d="M781 0H1146V793H824V585L781 540Z"/></clipPath><image href="whiteflower_lineup_01.png" clip-path="url(#crowBounds)" width="1983" height="793"/></svg></g>
+<g text-anchor="middle"><text class="name" x="1190" y="906">拾针鸦</text>
+<text x="1190" y="957"><tspan class="small">收翅站立　</tspan><tspan class="value" id="crowVal">45%</tspan></text></g>
+<g id="hog">
+<ellipse cx="1796" cy="834" rx="421.46440677966103" ry="16" fill="url(#shadow)"/>
+<svg x="1390.7457627118645" y="112.98305084745766" width="810.5084745762712" height="806.4406779661017" viewBox="1146 0 797 793" overflow="hidden"><image href="whiteflower_lineup_01.png" width="1983" height="793"/></svg></g>
+<g text-anchor="middle"><text class="name" x="1796" y="906">钢针刺猬</text>
+<text x="1796" y="957"><tspan class="small">背刺顶　</tspan><tspan class="value" id="hogVal">90%</tspan></text></g>
+<path d="M74 991H2206" stroke="#b19775"/>
+<text x="76" y="1045" class="small">刺猬鼻尖至尾刺约为主角身高的 130%　 ·　 乌鸦展翼目标为 150%</text>
+<g tabindex="0" role="button" id="switch" aria-label="切换缝合兔高度"><rect x="1746" y="1008" width="460" height="55" rx="27.5" fill="#f8f0df" stroke="#b59571"/><text id="button" x="1976" y="1045" text-anchor="middle" style="font:24px 'Microsoft YaHei';fill:#873628">缝合兔　原高约 52%　→　70%</text></g>
+</svg>
+<script>
+const toggle=document.getElementById('switch');
+function resizeHare(){
+ const old=document.body.classList.toggle('old');
+ document.getElementById('hareVal').textContent=old?'≈ 52%':'70%';
+ document.getElementById('button').textContent=old?'查看放大方案　→　70%':'对照旧邮桥原高　→　约 52%';
+}
+toggle.onclick=resizeHare;
+toggle.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();resizeHare()}};
+if(!location.search.includes('print'))document.getElementById('button').textContent='对照旧邮桥原高　→　约 52%';
+</script></html>
