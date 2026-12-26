@@ -1,6 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded;
 #include "res://shaders/portrait.gdshaderinc"
+#include "res://shaders/hood_light.gdshaderinc"
 
 // 专为小红帽披风、发丝、多层裙摆设计的平滑柔体飘动 Shader（配合细分 Polygon2D 网格）
 // 核心防抖原则：绝不使用 TIME * 可变速度！由 GDScript 连续积分推进 wind_phase，从根源消除任何颤抖/相位跳变。
@@ -159,6 +160,7 @@ void vertex() {
 		+ drag_offset * w_rad_drag;
 
 	VERTEX += mix(vert_disp, rad_disp, radial_weight);
+	relief_position = (MODEL_MATRIX * vec4(VERTEX,0.,1.)).xy;
 }
 
 void fragment() {
@@ -167,6 +169,7 @@ void fragment() {
 		vec2 offset = 0.64 * dFdx(UV) + 0.97 * dFdy(UV);
 		tex = portrait(texture(TEXTURE, UV, -0.34 * finish), UV,
 			texture(TEXTURE, UV-offset).a, texture(TEXTURE, UV+offset).a);
+		tex.rgb = sculpt(tex.rgb,UV,TEXTURE_PIXEL_SIZE);
 	}
 	if (tex.a <= 0.01) {
 		discard;

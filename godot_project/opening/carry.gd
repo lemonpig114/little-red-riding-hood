@@ -99,8 +99,8 @@ func pose(h,basket,dt,time):
 	var relaxed=support*(1.-air)
 	var hang=h.shoulder()+Vector2((13.+wave*absf(speed)*4.)*turn,78.)
 	solve(h,true,(goal+near_offset).lerp(hang,relaxed),1.,relaxed)
-	basket.position=h.to_global(h.hand_point()-near_offset)
-	var far_target=h.to_local(basket.position)+far_offset
+	basket.global_position=h.to_global(h.hand_point()-near_offset)
+	var far_target=h.to_local(basket.global_position)+far_offset
 	solve(h,false,far_target,1. if support>.999 else support,relaxed)
 	h.sprite_hand1_open.hide()
 	h.sprite_hand1_fist.show()

@@ -5,6 +5,7 @@ render_mode unshaded;
 // 搭配 COPY_MODE_VIEWPORT 的 BackBufferCopy：挥剑瞬间明显撕开空间涟漪，随后随时间柔和扩散减淡归零！
 uniform sampler2D screen_texture : hint_screen_texture, filter_linear, repeat_disable;
 uniform float sweep : hint_range(0.0, 1.0) = 1.0;
+uniform float tip = -1.0;
 uniform float progress : hint_range(0.0, 1.0) = 0.0;
 uniform float sweep_dir = 1.0;
 uniform float distort_strength : hint_range(0.0, 0.08) = 0.038;
@@ -22,7 +23,7 @@ void fragment() {
 	float edge_fade = sin(clamp(y, 0.0, 1.0) * 3.14159265) * pow(max(0.0, sin(clamp(s, 0.0, 1.0) * 3.14159265)), 0.55);
 	// 明显的随时间连续减淡曲线：起手瞬发强劲扭动 -> 中后段柔和平滑消退至 0！
 	float time_fade = pow(clamp(1.0 - progress, 0.0, 1.0), 1.80);
-	float front = 0.68 * sweep + progress * 1.55;
+	float front = tip < 0.0 ? 0.68 * sweep + progress * 1.55 : tip;
 	float reveal = 1.0 - smoothstep(front - 0.19, front, s);
 	float strength = edge_fade * time_fade * reveal * sweep;
 

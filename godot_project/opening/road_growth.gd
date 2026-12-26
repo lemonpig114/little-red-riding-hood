@@ -15,7 +15,7 @@ const HABITAT=[
 
 static func habitat(x:float)->Array:
 	if x<1700.:return HABITAT[0]
-	if x<9200.:return HABITAT[1]
+	if x<6440.:return HABITAT[1]
 	if x<12600.:return HABITAT[2]
 	if x<14330.:return HABITAT[3]
 	if x<18380.:return HABITAT[4]
@@ -25,6 +25,28 @@ static func shade(terrain, x:float, f:float)->float:
 	# Gentle microrelief over the profile, apart from the actual road chip noise.
 	var bend=terrain.floor_at(x+35.)-terrain.floor_at(x-35.)
 	return (sin(x*.025+f)*3.6+sin(x*.0085-f)*5.2)/(1.+absf(bend)*.018)
+
+# All vertices of one leaf/stalk carry its root as UV. Sort these runs once
+# by distance across the road, keeping each plant's internal paint order.
+# World Y alone would reverse neighbours on a steep slope.
+static func depth_indices(roots:PackedVector2Array,terrain)->PackedInt32Array:
+	var runs:Array[Vector3]=[]
+	var first=0
+	while first<roots.size():
+		var p=roots[first]
+		var end=first+3
+		while end<roots.size() and roots[end]==p:end+=3
+		runs.append(Vector3(p.y-terrain.floor_at(p.x),first,end))
+		first=end
+	runs.sort()
+	var order=PackedInt32Array()
+	order.resize(roots.size())
+	var out=0
+	for run in runs:
+		for i in range(int(run.y),int(run.z)):
+			order[out]=i
+			out+=1
+	return order
 
 static func scatter(mesh, terrain, lo:float, hi:float):
 	var chance=RandomNumberGenerator.new()
@@ -37,7 +59,7 @@ static func scatter(mesh, terrain, lo:float, hi:float):
 			var clear=1.
 			if center>13660. and center<14480.:
 				clear=.49 if not fore else .96
-			elif not fore and ((center>1760. and center<2480.) or (center>3590. and center<4300.) or (center>7120. and center<7830.)):
+			elif not fore and ((center>1760. and center<2480.) or (center>3590. and center<4300.)):
 				clear=.22 # a wall shadow, not a row across the stones
 			elif center<385. and not fore:
 				clear=.34
@@ -63,6 +85,8 @@ static func scatter(mesh, terrain, lo:float, hi:float):
 			tufts.sort_custom(func(a,b):return a.w<b.w)
 			for tuft in tufts:
 				if tuft.x<lo or tuft.x>=hi:continue
+				# Leave the timber silhouette clear, including wind at its ends.
+				if tuft.x>4860. and tuft.x<5680.:continue
 				if not fore and tuft.x>-225. and tuft.x<124.:continue
 				clump(mesh,chance,Vector2(tuft.x,tuft.y),tuft.z,form,soil,green,fore,tuft.w)
 
@@ -146,8 +170,13 @@ static func underleaf(mesh,root:Vector2,seed:int,height:float,green:Color):
 	var r=RandomNumberGenerator.new()
 	r.seed=seed
 	for j in r.randi_range(1,3):
+		# One short blade crosses the stem on the camera side of the root.
 		var q=root+Vector2(r.randf_range(-7.,7.),r.randf_range(-3.,6.))
+		if j==0:q=root+Vector2((q.x-root.x)*.25,4.)
 		mesh.base=q
-		ribbon(mesh,q,height*r.randf_range(.45,1.17),r.randf_range(-1.26,1.32),r.randf_range(1.1,2.8),Color("707449"),green)
+		var h=height*r.randf_range(.45,1.17)
+		var lean=r.randf_range(-1.26,1.32)
+		if j==0:lean=clampf((root.x-q.x)*3./h,-.55,.55)
+		ribbon(mesh,q,h,lean,r.randf_range(1.1,2.8),Color("707449"),green)
 	mesh.base=root
 

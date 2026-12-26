@@ -26,7 +26,8 @@ func _ready()->void:
 	anim_player.play("idle")
 	anim_player.advance(0.)
 	_parts=[bone_hip,bone_torso,bone_head,bone_arm1_upper,bone_arm1_lower,bone_hand1,
-			bone_arm2_upper,bone_arm2_lower,bone_hand2,bone_cloak_front,bone_cloak_back,bone_thigh1,bone_thigh2,bone_shin1,bone_shin2]
+			bone_arm2_upper,bone_arm2_lower,bone_hand2,bone_cloak_front,bone_cloak_back,bone_thigh1,bone_thigh2,bone_shin1,bone_shin2,
+			bone_foot1,bone_foot2]
 	remember()
 	floor_snap_length=13.
 	floor_constant_speed=true

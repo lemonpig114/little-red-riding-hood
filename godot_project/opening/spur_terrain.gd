@@ -18,6 +18,7 @@ var vertices=PackedVector2Array()
 var pigment=PackedColorArray()
 var chance=RandomNumberGenerator.new()
 var mesh_node:MeshInstance2D
+var herbs=preload("spur_herbs.gd").new()
 var lo=0.
 var hi=1.
 var step_until=14610.
@@ -67,6 +68,13 @@ func configure(profile:PackedVector2Array,opts:Dictionary={}):
 	mesh_node.mesh=mesh
 	vertices.clear()
 	pigment.clear()
+	var road=Sprite2D.new()
+	road.texture=preload("art/spur_postroad.png")
+	road.centered=false
+	road.position=Vector2(14144,-420)
+	add_child(road)
+	herbs.build(self)
+	add_child(herbs)
 
 func floor_y(x:float)->float:
 	for i in range(1,ground.size()):

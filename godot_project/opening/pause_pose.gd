@@ -69,7 +69,7 @@ func follow(sprite,choice,dx,dt):
 	tail_time+=dt*(1. if swing>0. else 0.)
 	idle_time=age
 	var progress=0.
-	if age> .75 and not is_authored_blink(clip) and TRACK.EYES.has(clip):
+	if age> .75 and not is_authored_blink(clip) and (TRACK.EYES.has(clip) or clip.begins_with("wolfwatch")):
 		blink_left-=dt
 		if blink_left<0.:
 			progress=-blink_left
@@ -82,7 +82,7 @@ func follow(sprite,choice,dx,dt):
 	eyelid=smoothstep(0.,.061,progress)*(1.-smoothstep(.087,.185,progress))
 	var mat=sprite.material
 	mat.set_shader_parameter("idle_blink",eyelid)
-	if eyelid>0.:
+	if eyelid>0. and TRACK.EYES.has(clip):
 		var e=TRACK.EYES[clip]
 		mat.set_shader_parameter("lid_center",Vector2(e[0],e[1]))
 		mat.set_shader_parameter("lid_u",Vector2(e[2],e[3]))
@@ -102,13 +102,14 @@ func is_authored_blink(clip):
 	var n=int(clip.right(2))
 	return (clip.begins_with("talk") and n in [14,15,16,53,54]) or (clip.begins_with("listen") and n in [7,8,35])
 
-func offsets(clip,base,out):
+func offsets(clip,base,out,tail_gain:=1.):
 	if clip.begins_with("bound") or clip.begins_with("rest") or (clip.begins_with("wait") and clip!="wait00"):return
 	var contact=sampled_contact.get(clip)
 	var coords=sampled_tail.get(clip,sampled_tail.get("idle00"))
 	var supported=clip.begins_with("stride") or clip.begins_with("brake")
 	var sway=tail_time
 	var s=smoothstep(0.,1.,settle) if supported else 0.
+	if s==0. and swing==0.:return
 	for i in out.size():
 		var px=base[i]+Vector2(378,247)
 		var unpatch=1.
@@ -121,5 +122,5 @@ func offsets(clip,base,out):
 		var p=base[i]+Vector2(378,247)
 		# Vary the pulse and let the tip lag. Different period to breathing.
 		var delay=.008*(p.y-190.)
-		var w=(.24*sin(sway*1.72-delay)+.13*sin(sway*.77-delay*1.37)+.04*sin(sway*2.52-delay))*swing
+		var w=(.24*sin(sway*1.72-delay)+.13*sin(sway*.77-delay*1.37)+.04*sin(sway*2.52-delay))*swing*tail_gain
 		out[i]+=coords[i]*w

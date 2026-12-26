@@ -1,17 +1,18 @@
-extends "res://valley/wildflowers.gd"
+extends "roadside_flowers.gd"
 
 # The two roads and their vegetation share one coordinate frame. The distant
 # cottage is registered to the opposite hill, not to the moving camera.
 const ROAD_GROWTH=preload("road_growth.gd")
 const BEDS=[14750.,15770.,16985.,18020.]
 const COLORS=["fff6cc","f9be8e","dbceff","fff7d4"]
-const RETURN_WOOD=9850.
 var backdrop=[]
-var wood
+var hillside_plate
+var legacy_midground=false
 var sprigs=[]
 var heads=[]
 var taken=[]
 var drops=[]
+var butterflies=[]
 var gather=-1
 var elapsed=0.
 var near=-1
@@ -22,22 +23,47 @@ var contact=Vector2.ZERO
 func build(s):
 	# Bake is split only at the texture limit, not at a playable scene cut.
 	s.art("fork_lane0",13300,-280,-3)
-	s.art("fork_lane1",16850,-280,-3)
+	var lane=s.art("fork_lane1",16850,-280,-3)
+	lane.region_enabled=true
+	lane.region_rect=Rect2(0,0,3383,lane.texture.get_height()) # Ends within the overpainted bank, x20233.
+	lane.region_filter_clip_enabled=true
 	# Keep the existing weathered gap. Beyond it the ground bends downhill,
 	# so omit just the old extension which used to run uphill into a card.
 	var rail=s.art("fork_rail",13550,-500,-16)
 	rail.region_enabled=true
 	rail.region_rect=Rect2(0,0,1007,rail.texture.get_height())
-	s.art("fork_copse",15190,-1160,-13)
-	for a in [["bank",12020,-1270,-65,1.5,.43,.15],["field",12116,-1215,-60,1.65,.69,.32],["drift",14830,-970,-38,1.47,.86,.48]]:
-		var sp=s.art("fork_"+a[0],a[1],a[2],a[3],a[4])
+	var hillside=s.art("ford_copse",15190,-1160,-13)
+	hillside.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	hillside_plate=hillside
+	hillside.visible=legacy_midground
+	# The first register is unchanged: the wolf still aims at local (1313,550).
+	# None of these planes end at the old fade point. Each crest has a true silhouette.
+	for a in [["hills",12020,-1270,-65,1.5,.43,.15],["downs",12116,-1215,-60,1.65,.69,.32],["bank",14830,-970,-38,1.47,.86,.48]]:
+		var key="ford2_downs" if a[0]=="downs" else "ford_"+a[0]
+		var sp=s.art(key,a[1],a[2],a[3],a[4])
+		sp.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		backdrop.append([sp,sp.position,Vector2(1.-a[5],1.-a[6])])
+	# Match the panorama's coverage. The shader positions the daylight and
+	# cloud layers in angular coordinates, independent of the ridge parallax.
+	var sky=s.art("ford_clouds",12020,-1270,-66)
+	sky.scale=backdrop[0][0].texture.get_size()*1.5/sky.texture.get_size()
+	sky.material=ShaderMaterial.new()
+	sky.material.shader=preload("valley_sky.gdshader")
+	sky.texture_repeat=CanvasItem.TEXTURE_REPEAT_ENABLED
+	sky.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	backdrop.append([sky,sky.position,backdrop[0][2]])
 	for a in [["birch",15435,.92],["twin",15610,1.1],["birch",16690,.84],["apple",17500,.92],
 			["birch",18460,1.1],["twin",18840,.95],["birch",19425,1.12],["twin",19670,.9],
 			["apple",20140,1.04],["birch",20530,1.18]]:
 		s.tree(a[0],a[1],a[2],-12)
 	# The visual groundcover is generated separately from the quest flowers.
 	ROAD_GROWTH.scatter(self,s,13300.,20600.)
+	ROAD_GROWTH.scatter(self,s,22800.,26100.)
+	ROAD_GROWTH.scatter(self,s,27780.,28800.)
+	for patch in [[26120.,179.],[26290.,193.],[26492.,191.],[26581.,184.],[27134.,190.],[27642.,186.]]:
+		for i in 8:
+			var root=Vector2(patch[0]+36.*sin(i*2.4),patch[1]+6.*cos(i*1.6))
+			ROAD_GROWTH.underleaf(self,root,int(root.x)*3+i,23.+11.*sin(i),Color("998443"))
 	rng.seed=41589
 	for a in [[13520,91,10,3],[13780,86,14,2],[14100,61,9,3],[14382,127,30,0],
 			[14612,174,39,1],[14984,191,62,0],[15116,196,34,2],[15385,189,31,3],
@@ -59,6 +85,7 @@ func build(s):
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX]=points
 	arrays[Mesh.ARRAY_TEX_UV]=roots
+	arrays[Mesh.ARRAY_INDEX]=ROAD_GROWTH.depth_indices(roots,s)
 	arrays[Mesh.ARRAY_COLOR]=colors
 	mesh=ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
@@ -76,6 +103,57 @@ func build(s):
 		p.z_index=38
 		p.visible=false
 		drops.append(p)
+	for i in [1,2]:
+		for j in 3:
+			var insect=Node2D.new()
+			insect.z_index=1
+			s.add_child(insect)
+			var ink=Color(["ffde89","fff7d4","f1c397"][j])
+			for side in [-1,1]:
+				var wing=Node2D.new()
+				insect.add_child(wing)
+				petal(wing,Vector2.ZERO,Vector2(11,-10),6.,Color("774438"))
+				petal(wing,Vector2.ZERO,Vector2(9,-9),5.,ink)
+				petal(wing,Vector2.ZERO,Vector2(8,3),4.,ink.darkened(.14))
+				petal(wing,Vector2(6,-7),Vector2(2,-1),1.4,Color("8d5337"))
+			petal(insect,Vector2(0,4),Vector2(0,-9),1.3,Color("683c2b"))
+			insect.scale=Vector2.ONE*(.76+j*.1)
+			insect.hide()
+			butterflies.append([insect,i,j,-1.,Vector2.ZERO,1.])
+
+func flutter(s,dt):
+	for b in butterflies:
+		var bug=b[0]
+		var i=b[1]
+		var j=b[2]
+		var delta=s.hero.position.x-BEDS[i]
+		if absf(delta)>1000.:
+			bug.hide()
+			b[3]=-1.
+			continue
+		if b[3]<0.:
+			if taken[i]:
+				bug.hide()
+				continue
+			bug.show()
+			bug.position=sprigs[i].to_global(Vector2(2,-129)) if j==0 else sprigs[i].position+Vector2(75 if j==1 else -46,-58+j*9)
+			if absf(delta)<158.-j*25. or gather==i:
+				b[3]=0.
+				b[4]=bug.position
+				b[5]=1. if delta<=0. else -1.
+		var t=maxf(0.,b[3])
+		if b[3]>=0.:
+			if t>=3.6:
+				bug.hide()
+				continue
+			b[3]+=dt
+			var rise=1.-exp(-t*3.)
+			bug.position=b[4]+Vector2(b[5]*((125.+j*32.)*t+rise*42.*sin(t*5.+j)),-rise*(111.+26.*j)-t*44.+22.*sin(t*7.+j)*rise)
+		bug.modulate.a=1.-smoothstep(2.6,3.6,t)
+		bug.rotation=.28*sin(5.*t+j)+.33*b[5]
+		var spread=.34+.16*sin(s.time*3.+j) if b[3]<0. else .58+.41*sin(t*(47.+j*4.)+i)
+		bug.get_child(0).scale.x=-spread
+		bug.get_child(1).scale.x=spread
 
 func petal(parent,origin,v,w,ink):
 	var p=Polygon2D.new()
@@ -168,19 +246,37 @@ func touch(s,dt):
 	if elapsed>=.84:gather=-1
 
 func wind(s,dt):
-	if not wood and s.stranger.grove:
-		wood=preload("grove.gd").new()
-		wood.position.x=RETURN_WOOD
-		wood.z_index=-48
-		s.add_child(wood)
 	var c=s.cam.position
-	if wood:wood.update_view(c.x-RETURN_WOOD,c.y)
-	for a in backdrop:
+	if hillside_plate:hillside_plate.visible=legacy_midground
+	for bi in backdrop.size():
+		var a=backdrop[bi]
 		var plane=a[0]
-		plane.visible=c.x>11760. and c.x<19100.
+		# Keep sky (3) and distant mountains (0). Replaced midground plates (1=downs, 2=bank)
+		# are fully removed when 3D midground is active so turning 3D off reveals zero duplicate 2D woods.
+		var replaced=(not legacy_midground) and (bi==1 or bi==2)
+		plane.region_enabled=false
+		plane.visible=(not replaced) and c.x>11760.
 		if plane.visible:
 			plane.position=a[1]+(c-Vector2(13700,-340))*a[2]
-			plane.modulate.a=smoothstep(11850.,13250.,c.x)*(1.-smoothstep(17700.,18950.,c.x))
+			# Slow the distant pan as we turn into the enclosed garden.
+			if bi==0 or bi==3:
+				var turn=maxf(0.,c.x-22100.)
+				plane.position.x+=.43*(turn-minf(turn,1400.)*(1.-.5*minf(turn/1400.,1.)))
+			if bi==0:
+				# A distant vista barely changes angular size when we frame the wolf.
+				# Scale around the camera, keeping the cottage on its hill.
+				var lookout=smoothstep(11760.,12400.,c.x)*(1.-smoothstep(14800.,16600.,c.x))
+				var k=pow(1.04/s.cam.zoom.x,.78*lookout)
+				plane.position=c+(plane.position-c)*k
+				plane.scale=Vector2.ONE*1.5*k
+			plane.modulate.a=smoothstep(11850.,13250.,c.x) # Original first overlook, before the fork.
+	# Don't shade the old village sky behind an opaque panorama. Keep both
+	# loaded; if the viewport grows past the page, the sky is still there.
+	var far=backdrop[0][0]
+	var extent=s.cam.get_viewport_rect().size/s.cam.zoom
+	var cover=Rect2(far.position,far.texture.get_size()*far.scale)
+	s.sky.visible=c.x<16400. or not cover.encloses(Rect2(c-extent*.5,extent).grow(32.))
+	flutter(s,dt)
 	if c.x<12300.:return
 	stir(s.time,s.hero.position,dt)
 	for i in BEDS.size():
@@ -197,3 +293,16 @@ func wind(s,dt):
 		p.scale.y=.78*cos(19.*t+i)
 		p.rotation=9.*t+i
 		p.modulate.a=.8*sin(PI*t)
+
+func restore_blooms():
+	for i in BEDS.size():
+		if not taken[i]:continue
+		var flower=heads[i]
+		flower.reparent(sprigs[i],false)
+		flower.position=Vector2(2,-117)
+		flower.scale=Vector2.ONE
+		flower.rotation=0.
+		flower.z_index=0
+		sprigs[i].get_child(0).add_point(Vector2(2,-117))
+		taken[i]=false
+	picked=0

@@ -1,0 +1,41 @@
+{
+  "candle_saucer": {
+    "scale_to_stage": 0.2857142857142857,
+    "candle_crop": [
+      435,
+      213,
+      151,
+      606
+    ],
+    "saucer_crop": [
+      208,
+      708,
+      611,
+      180
+    ],
+    "wick_in_candle_px": [
+      80.53846153846155,
+      16.0
+    ],
+    "wax_top_in_candle_px": [
+      75.5,
+      56.0
+    ],
+    "saucer_offset_from_wick_raw": [
+      -307.53846153846155,
+      479.0
+    ],
+    "saucer_bottom_from_wick_raw": 642.0,
+    "saucer_center_x_in_saucer_px": 305.0,
+    "saucer_bottom_y_in_saucer_px": 163.0
+  },
+  "basket": {
+    "basket_size": [
+      640,
+      595
+    ],
+    "stage_width": 412.0,
+    "stage_center_x": 946.0,
+    "stage_bottom_y": 776.0
+  }
+}

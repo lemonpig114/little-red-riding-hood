@@ -1,5 +1,6 @@
 shader_type canvas_item;
 uniform bool food=false;
+uniform float fold=0.;
 varying vec4 tint;
 
 float hash(vec2 p){
@@ -20,6 +21,12 @@ void fragment(){
 	float paper=grain(p*.095);
 	float wash=grain(vec2(p.x+.36*p.y,p.y)*vec2(.032,.051));
 	vec2 uv=UV+TEXTURE_PIXEL_SIZE*vec2(paper,wash)*3.;
+	if(!food && fold>0.){
+		// Pull the loose embroidered corner aside, keeping the wicker still.
+		float flap=smoothstep(.405,.55,UV.x)*(1.-smoothstep(.82,.91,UV.x))
+			*smoothstep(.395,.47,UV.y)*(1.-smoothstep(.65,.78,UV.y));
+		uv+=vec2(-.082,.055)*flap*fold;
+	}
 	vec4 base=texture(TEXTURE,uv,-.38);
 	vec3 c=base.rgb;
 	float l=dot(c,vec3(.28,.58,.14));

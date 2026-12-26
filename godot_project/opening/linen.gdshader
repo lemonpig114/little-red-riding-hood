@@ -1,36 +1,11 @@
 shader_type canvas_item;
 #include "res://opening/breeze.gdshaderinc"
-uniform vec2 size_px;
-uniform float style;
+#include "res://opening/linen_shape.gdshaderinc"
 varying vec3 surface;
-
 void vertex(){
-	float u=UV.x, v=UV.y;
-	float x=MODEL_MATRIX[3].x+VERTEX.x;
-	float line=-329.+42.*sin(3.141593*(x-930.)/820.);
-	float a=clamp((VERTEX.x-7.)/(size_px.x-14.),0.,1.);
-	float arc=sin(3.141593*a);
-	float wind=breeze(vec2(x,line),.16+.38*v);
-	float phase=seconds*3.9-.006*x-5.*v;
-	float soft=sin(phase)+.32*sin(2.2*phase+u*6.);
-	float gust=wind*(1.+.13*soft);
-	float hang=sin(3.14159*v);
-	float width=size_px.x;
-	// Two pinned corners, gathering at the clips, deeper travelling folds at the free edge.
-	float s=VERTEX.x+v*(7.*sin(u*7.+style)+6.*gust*soft)+hang*6.*sin(u*5.+style);
-	float drape=sin(s*.081+style+.8*sin(s*.031+v*3.));
-	float fold=sin(s*.144+v*2.+style);
-	float depth=(.23+.77*smoothstep(0.,.38,v))*(9.*drape+3.*fold+5.*sin(s*.043+v));
-	depth+=hang*arc*(13.+33.*wind)+4.*gust*v*sin(s*.06+phase);
-	float edge=sin(u*8.+style+v*2.)*5.+4.*drape+2.*fold;
-	float reach=size_px.y*v;
-	VERTEX.x+=reach*(.24*gust+.04*hang)+hang*(.5-u)*17.+v*edge*.66;
-	VERTEX.y=line+reach+arc*(10.+style*2.-v*5.)-2.+v*edge;
-	VERTEX.y-=reach*(.042*gust*gust)+7.*gust*v*v*sin(phase+u*4.);
-	VERTEX.y+=depth*.13;
-	surface=vec3(VERTEX,depth);
+	surface=drape_sheet(VERTEX,UV,MODEL_MATRIX[3].x);
+	VERTEX=surface.xy;
 }
-
 float band(float d,float radius){
 	return 1.-smoothstep(radius-.5,radius+.5,abs(d));
 }

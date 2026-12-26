@@ -7,6 +7,9 @@ render_mode unshaded;
 // - 随 v_modulate.a 衰减时由多频 fBm 噪波从外围薄烟丝先侵蚀化开，绝不出现“硬贴纸淡出”感
 // - 浓密烟芯略压沉郁、外缘轻缕微透，自带暗黑童话水墨双色层次
 uniform float flow_speed = 0.42;
+uniform float flow_time = -1.0;
+uniform float floor_y = 1e6;
+varying float mist_y;
 uniform float flow_amp = 0.036;
 uniform float core_darken = 0.46;
 uniform float erosion_strength = 0.34;
@@ -37,10 +40,11 @@ float mist_fbm(vec2 p) {
 
 void vertex() {
 	v_modulate = COLOR;
+	mist_y = (MODEL_MATRIX * vec4(VERTEX,0.0,1.0)).y;
 }
 
 void fragment() {
-	float t = TIME * flow_speed;
+	float t = (flow_time < 0.0 ? TIME : flow_time) * flow_speed;
 	vec2 n_uv = UV * 3.2;
 	float fx = mist_fbm(n_uv + vec2(t, -t * 0.55)) - 0.5;
 	float fy = mist_fbm(n_uv + vec2(-t * 0.65, t * 0.85) + vec2(9.3, 4.7)) - 0.5;
@@ -72,5 +76,5 @@ void fragment() {
 	vec3 wisp_col = base_col * vec3(1.16, 1.04, 1.04);
 	vec3 col = mix(wisp_col, core_col, smoothstep(0.24, 0.84, base_a) * core_darken);
 
-	COLOR = vec4(col, final_a);
+	COLOR = vec4(col, final_a * (1.0 - smoothstep(floor_y-22.0,floor_y,mist_y)));
 }

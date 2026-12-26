@@ -57,7 +57,11 @@ func run():
 	var old=0
 	var elapsed=0.
 	Input.action_press("move_right")
-	for i in 9100:
+	var moved={}
+	var birds_flew=false
+	var called=false
+	var saw_door=false
+	for i in 10800:
 		await physics_frame
 		# Window focus changes clear held actions even in a scripted run.
 		if not Input.is_action_pressed("move_right"):Input.action_press("move_right")
@@ -77,6 +81,10 @@ func run():
 			last=f.line
 			start=s.time
 			print(last," at ",s.time," x=",x,"   ",s.captions.text)
+		if f.line in [3,6,8,9,11,13,14] and h.velocity.x>20. and (not f.line in [8,11,13] or f.age>f.STORY[f.line][1]*.5):
+			moved[f.line]=true
+		if f.line>=0 and (f.line<f.LAST or f.age<f.STORY[f.line][1]):
+			verify(s.captions.text!=f.PICKED,"narration covered dialogue")
 		if f.line in [0,2,3,4,6,8,9,11,13] and f.age>1.1:still("cue%02d"%f.line)
 		if f.flight>=0. and not f.departed:
 			if w.wolf.visible:
@@ -108,23 +116,32 @@ func run():
 			voice=true
 			if f.voice>1.:still("bouquet")
 		if f.flight>0. and not pick and x<18630.:
-			verify(s.captions.text=="" and not s.foot.playing,"straight route: no narration or steps")
+			verify((f.age<f.STORY[f.LAST][1] or s.captions.text=="") and not s.foot.playing,"straight route: no narration or steps")
 			verify(s.birds.playing,"straight route: continuous birdsong")
 		if x>15080.:still("slope")
 		if x>16430.:still("meadow")
 		if x>17820.:still("rise")
 		if x>18700.:still("woods")
+		if s.gate.flight>0.:birds_flew=true
+		if "外婆？" in s.captions.text and x>26100.:called=true
 		if x>=s.END-1. and h.velocity.x==0.:
+			Input.action_release("move_right")
+			for k in 75:
+				await physics_frame
+				if "竟然开着" in s.captions.text and s.captions.modulate.a>.8:saw_door=true
 			still("end")
 			break
 	Input.action_release("move_right")
 	verify(s.hero==h and s.cam==c,"same hero and camera")
 	verify(max_pan<12. and max_zoom<.015,"camera discontinuity")
+	print("Moving lines ",moved.keys())
+	verify(moved.size()==7,"move through replies and wolf releases")
 	verify(last==f.LAST and f.passed and f.departed and not w.wolf.visible,"wolf crossed, left")
 	verify(in_view>96 and overhead>20,"wolf visible over fence")
 	verify(through==[0,1,2,3] and hill.picked==(4 if pick else 0),"flower choices")
 	verify(pick==voice,"narrator branch")
-	verify(h.position.x>=s.END-1. and h.is_on_floor(),"forest end")
+	verify(h.position.x>=s.END-1. and h.is_on_floor(),"doorstep")
+	verify(birds_flew and called and saw_door,"birds, call and open door")
 	print("Result ",args," x=",h.position.x," t=",s.time," choices=",through," picked=",hill.picked," narration=",voice,
 		" wolf on screen=",in_view," airborne=",overhead," peak pan=",max_pan," zoom=",max_zoom," frames=",shots.size()," errors=",errors)
 	s.birds.stop()

@@ -48,12 +48,15 @@ var _dark_bus_idx: int = -1
 var _ambience_bus_idx: int = -1
 
 
-static func get_or_create(host: Node) -> Node:
+var combat_only := false
+
+static func get_or_create(host: Node, effects_only := false) -> Node:
 	if is_instance_valid(_instance):
 		return _instance
 	if host == null:
 		return null
 	var mgr: Node = new()
+	mgr.set("combat_only", effects_only)
 	mgr.name = "SFXManager"
 	host.add_child(mgr)
 	_instance = mgr
@@ -77,7 +80,8 @@ func _ready() -> void:
 	_build_all_sounds()
 	_load_candidate_banks()
 	_load_saved_selection()
-	_apply_ambience_selection()
+	if not combat_only:
+		_apply_ambience_selection()
 
 
 func _exit_tree() -> void:
@@ -96,7 +100,7 @@ func _setup_audio_buses() -> void:
 		_dark_bus_idx = AudioServer.bus_count
 		AudioServer.add_bus(_dark_bus_idx)
 		AudioServer.set_bus_name(_dark_bus_idx, DARK_BUS_NAME)
-		AudioServer.set_bus_send(_dark_bus_idx, &"Master")
+		AudioServer.set_bus_send(_dark_bus_idx, &"SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else &"Master")
 
 		# Effect 0: 柔和暗沉低通滤镜（削掉 4.2kHz 以上尖锐刺耳毛刺）
 		var lp := AudioEffectLowPassFilter.new()

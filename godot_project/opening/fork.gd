@@ -31,12 +31,14 @@ var hill=preload("flower_hill.gd").new()
 var line=-1
 var age=0.
 var voice=-1.
+var pickup_pending=false
 var flight=-1.
 var passed=false
 var departed=false
 var point=0.
 var gait=0.
 var want_pick=false
+var released=-1.
 var last_mark=11420.
 var start_out=0.
 
@@ -51,35 +53,54 @@ func movement_mark():
 	if line<10:return RACE_MARK
 	return FLOWER_MARK
 
+# The wolf keeps his original marks. The child can walk ahead during replies.
+func reached_line(n,fraction=.5):
+	return line>n or (line==n and age>=STORY[n][1]*fraction)
+
+func player_mark():
+	if line<3:return ROOF_MARK
+	if line<6:return RACE_MARK
+	if not reached_line(8,.82):return 14180.
+	if not reached_line(11):return 14510.
+	return hill.BEDS[0]+80.
+
+func free_walk():
+	return reached_line(13) or flight>=0.
+
 func pace(s,axis,dt):
 	if not s.stranger.done:return axis
 	var h=s.hero
 	var x=h.position.x
 	var walking=PACE.walking(axis,x)
-	if line==LAST and age>=STORY[line][1] and (flight>=0. or x>=14340.):
-		if flight<0.:flight=0.
-		flight+=dt
+	if reached_line(11):
 		hill.offer(s)
 		if want_pick:hill.pick(s)
-		want_pick=false
-		if hill.gather!=-1:return 0.
-		var leaving=lerpf(.08,1.,smoothstep(0.,.69,flight))
-		# Release at the flower/leap cue, not at every caption. Shift continues
-		# to set a lower ceiling; the optional E pickup keeps its old handling.
-		return signf(axis)*minf(absf(axis),leaving)
 	want_pick=false
-	var mark=movement_mark()
+	if free_walk():
+		released=maxf(0.,released)+dt
+		# Let the wolf finish speaking before he leaps, even if she has left.
+		if line==LAST and flight<0.:
+			flight=0.
+			s.foot.stop()
+		if flight>=0.:flight+=dt
+		if hill.gather!=-1:return 0.
+		var leaving=lerpf(.60,1.,smoothstep(0.,.69,released))
+		return signf(axis)*minf(absf(axis),leaving)
+	if hill.gather!=-1:return 0.
+	var mark=player_mark()
 	if mark!=last_mark:
 		if x>=last_mark-12.:start_out=0.
 		last_mark=mark
 	start_out=minf(PACE.START,start_out+dt)
 	if axis<=0.:return walking
-	if mark==RACE_MARK and x>=mark-1. and h.is_on_floor() and line in [6,7,8,9]:
+	# Walk through both short replies, leaving room to reach the broken rail.
+	if line in [6,8,9]:walking=minf(walking,.46)
+	if x>=mark-1. and h.is_on_floor() and line in [5,7,8]:
 		h._set_facing(-1)
 	return PACE.approach(PACE.set_out(walking,start_out),x,mark,dt,h.move_speed)
 
 func locked(s):
-	return hill.gather!=-1 or (s.stranger.done and flight<0. and s.hero.position.x>=movement_mark()-16.)
+	return hill.gather!=-1 or (s.stranger.done and not free_walk() and s.hero.position.x>=player_mark()-16.)
 
 
 func gesture(s,dt):
@@ -91,35 +112,47 @@ func gesture(s,dt):
 		h.bone_head.rotation-=.17*w
 		s.carry.free_hand(h,h.shoulder(false)+Vector2(83,-34),w)
 	if hill.gather!=-1:
+		var before=hill.picked
 		hill.touch(s,dt)
-		if hill.picked==1 and voice<0.:voice=0.
+		if before==0 and hill.picked==1:pickup_pending=true
 
 func frame(s,target):
 	var x=s.hero.position.x
 	var open=smoothstep(12000.,13270.,x)*(1.-smoothstep(13350.,13900.,x))
 	var race=smoothstep(13400.,13870.,x)*(1.-smoothstep(13930.,14400.,x))
 	var hill_view=smoothstep(13950.,14410.,x)*(1.-smoothstep(17800.,19050.,x))
-	s.cam.zoom*=1.-.21*open-.16*hill_view+.07*race
-	target+=Vector2(157.,-72.)*open+Vector2(-189.,22.)*race+Vector2(94.,-52.)*hill_view
+	# Keep the dialogue framing while easing the lens across the reveal and chase.
+	var reveal=smoothstep(12000.,13270.,x)*(1.-smoothstep(13270.,14120.,x))
+	var chase=smoothstep(13480.,13910.,x)*(1.-smoothstep(13910.,14570.,x))
+	s.cam.zoom*=1.-.228*reveal-.16*hill_view+.025*chase
+	target+=Vector2(181.,-92.)*open+Vector2(-189.,22.)*race+Vector2(94.,-52.)*hill_view
 	# Look ahead for someone who stopped, never drag the moving player
 	# backwards during the leap. Release gradually as the copse hides him.
 	if flight>=0. and flight<8.:
 		var hold=smoothstep(0.,1.45,flight)*(1.-smoothstep(5.2,8.,flight))
 		var follow=minf(14458.+flight*194.,x+641.)
 		target.x=lerpf(target.x,maxf(target.x,follow),hold)
+	# Keep the leap in the left half of the frame even at full running speed.
+	# Release the extra framing as the wolf disappears down the steps.
+	var ahead=maxf(0.,x-FLOWER_MARK)
+	var together=1.-smoothstep(2.2,6.5,flight)
+	target.x-=minf(950.,ahead*.79)*together
 	return target
 
 func captions(s,dt):
 	age+=dt
 	var x=s.hero.position.x
 	var next=line+1
-	if next<=LAST and x>=STORY[next][0]-2. and (line<0 or age>=STORY[line][1]):
+	if next<=LAST and (x>=STORY[next][0]-2. or (next>=12 and s.furthest>=FLOWER_MARK-2.)) and (line<0 or age>=STORY[line][1]):
 		line=next
 		age=0.
 		s.captions.text=STORY[line][2]
 	if line<0:return
 	var duration=STORY[line][1]
 	var t=age
+	if pickup_pending and line==LAST and age>=duration:
+		pickup_pending=false
+		voice=0.
 	if voice>=0.:
 		voice+=dt
 		duration=4.35
@@ -128,7 +161,6 @@ func captions(s,dt):
 	s.captions.modulate.a=smoothstep(0.,.23,t)*(1.-smoothstep(duration-.34,duration,t))
 	if t>duration:s.captions.text=""
 	if hill.near>=0:s.hint.text="E　采花"
-	elif x>s.END-60.:s.hint.text="鲜花  ·  试演至此      R  重演"
 
 func path(x):
 	for i in range(1,STAIRS.size()):
@@ -142,7 +174,7 @@ func wolf_x(x):
 	# race mark, then take only a few steps while she approaches the flowers.
 	return minf(LAUNCH,x-205.-54.*smoothstep(11420.,13260.,x)-151.*smoothstep(13910.,14410.,x))
 
-func pose(s,w):
+func pose(s,w,dt:=1./60.):
 	# Called only after sniffing. Reuse the actual V6 sprite, shadow, talk-
 	# track eye coordinates and prefetch queue instead of creating a second wolf.
 	var x=wolf_x(w.progress)
@@ -154,7 +186,6 @@ func pose(s,w):
 	var index=int(fmod(s.time,3.)*6.)
 	var depth=0.
 	var arc=0.
-	var gaze=s.hero.bone_head.global_position
 	var active=flight>=0.
 	if active:
 		var t=clampf((flight-7./24.)/(18./24.),0.,1.)
@@ -165,12 +196,12 @@ func pose(s,w):
 		slope=-.25*sin(TAU*t)
 		k=lerpf(.63,.46,depth)
 		clip="bound"
-		index=clampi(int(flight*24.),0,31)
+		index=clampf(flight*24.,0.,31.)
 		var run=maxf(0.,flight-32./24.)
 		if run>0.:
 			# Fully land on the same stairs the player reaches through the rail.
-			# Ease off the landing and run across the gap in the rock rib.
 			var d=run*291.-58.*(1.-exp(-run*3.4))
+			if s.morning.active:d=s.morning.descend(s,old,dt)-LAND
 			x=LAND+d
 			y=s.spur.height(x)
 			slope=atan2(s.spur.height(x+68.)-s.spur.height(x-68.),136.)
@@ -180,42 +211,39 @@ func pose(s,w):
 				w.wolf.hide()
 				w.shadow.hide()
 				return
-			gait+=maxf(0.,x-old)/(w.STEP*k)
-			clip="brake" if d<19. else "stride"
-			index=clampi(11-int(d*12./19.),0,11) if d<19. else int((gait-.215)*24.+240.)%24
+			if s.morning.active and x<=old:
+				clip="idle"
+				index=int(fmod(s.time,3.)*6.)
+			else:
+				gait+=maxf(0.,x-old)/(w.STEP*k)
+				clip="brake" if d<19. else "stride"
+				index=11.-d*12./19. if d<19. else (gait-.215)*24.
 		passed=passed or t>=1.
-	elif x-old>.08:
+	elif w.planted and w.look_back>0.:
+		clip="wolfwatch"
+		index=w.look_back*28.
+	elif not w.planted and x>old:
 		var d=x-(w.STOP-205.)
 		var brake=minf(absf(x-wolf_x(13280.)),minf(absf(x-wolf_x(13910.)),LAUNCH-x))
-		w.gait+=maxf(0.,x-old)/(w.STEP*k)
-		clip="stride"
-		index=int(w.gait*24.)%24
-		if d<25. or brake<25.:
+		if s.morning.running:
+			w.gait+=maxf(0.,x-old)/(w.GALLOP*k)
+			clip="gallop"
+			index=w.gait*16.
+		else:
+			w.gait+=maxf(0.,x-old)/(w.STEP*k)
+			clip="stride"
+			index=w.gait*24.
+		if not s.morning.active and (d<25. or brake<25.):
 			clip="brake"
-			index=clampi(11-int(minf(d,brake)*12./25.),0,11)
-	elif line==4 and age>1.38:
-		# Dip the muzzle towards the gap after the eye movement, then lift
-		# it before rejoining the road. Only the opening of the sniff clip.
-		clip="listen"
-		index=roundi(16.*sin(PI*clampf((age-1.38)/1.17,0.,1.)))
+			index=11.-minf(d,brake)*12./25.
 	elif line>=0 and age<STORY[line][1] and STORY[line][2].begins_with("狼"):
 		clip="talk"
-		index=clampi(int(95.*age/STORY[line][1]),0,95)
-		if line==4 and age>1.05:
-			gaze=Vector2(14250.,-46.)
-		if line in [12,13]:gaze=Vector2(14750.,-62.)
-	elif line==3:
-		clip="talk"
-		index=clampi(int(13.*age),0,13)
-		gaze=Vector2(14030.,-438.)
-	elif line==14 and age>1.85:
-		clip="listen"
-		index=mini(47,int((age-1.85)*24.))
+		# Keep V6's real jaw and lids. The opening director layers the
+		# roof/gap reaction over whichever resting cel is actually drawn.
+		index=clampf(95.*age/STORY[line][1],0.,95.)
 	w.previous_x=x
-	var filename=w.frame_path(clip,index)
-	if not w.cached.has(filename):return
+	if not w.select_pose(clip,index,dt):return
 	var wolf=w.wolf
-	wolf.texture=w.cached[filename]
 	wolf.visible=true
 	wolf.z_index=-20 if depth>=.5 else -1
 	wolf.scale=Vector2(-k,k)
@@ -228,10 +256,3 @@ func pose(s,w):
 	w.shadow.z_index=wolf.z_index-1
 	w.shadow.modulate.a=1.-.005*arc
 	wolf.modulate=Color.WHITE.lerp(Color("b4bfa5"),smoothstep(14750.,s.spur.HIDDEN_X,x))
-	var shift=Vector2.ZERO
-	if clip=="talk":
-		var iris=w.EYES.POS[index]
-		var aim=wolf.to_local(gaze)-(iris-wolf.texture.get_size()*.5)
-		wolf.material.set_shader_parameter("iris_center",iris)
-		if not index in [14,15,16,53,54]:shift=aim.normalized()*Vector2(1.45,1.25)
-	wolf.material.set_shader_parameter("gaze_shift",shift)

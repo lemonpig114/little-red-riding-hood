@@ -10,9 +10,15 @@ config_version=5
 
 [application]
 
-config/name="小红帽 - 画风与绑骨测试"
-run/main_scene="res://scenes/main.tscn"
+config/name="Little Red"
+run/main_scene="res://title/title_screen.tscn"
 config/features=PackedStringArray("4.4", "Forward Plus")
+
+[autoload]
+
+GameSettings="*res://save/game_settings.gd"
+SaveManager="*res://save/save_manager.gd"
+TitleAudioHost="*res://title/title_audio_bridge.gd"
 
 [display]
 
@@ -78,3 +84,14 @@ common/physics_interpolation=true
 [rendering]
 
 environment/defaults/default_clear_color=Color(0.06, 0.07, 0.1, 1)
+
+[shader_globals]
+
+low_quality={
+"type": "bool",
+"value": false
+}
+valley_phase_delay={
+"type": "float",
+"value": 0.0
+}

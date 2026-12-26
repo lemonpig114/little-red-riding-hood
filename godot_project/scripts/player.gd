@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+const Impact = preload("res://scripts/impact.gd")
+
 const PORTRAIT_SHADER := preload("res://shaders/portrait.gdshader")
 const WIND_SHADER := preload("res://shaders/wind_sway.gdshader")
 enum Paint { OFF, BASE, FACE, CLOAK, CLASP, HEM, CLOTH, HAIR }
@@ -1384,15 +1386,17 @@ func _advance_sword_sweep() -> void:
 	if t <= 0.0:
 		return
 	if not is_instance_valid(_pending_sweep):
+		# Fit the silver edge to the tip sampled from the three different sword poses.
+		# The wider pressure wave covers the remainder of the original attack range.
 		match _attack_kind:
 			"dash_thrust":
 				_spawn_hk_dash_slash_vfx()
 			"charged_finisher":
-				_spawn_hk_arc_slash_vfx(Vector2(16.0, -196.0), 380.0, 214.0, 98.0, -152.0, 84.0, 0.0, 0.27, true)
+				_spawn_hk_arc_slash_vfx(Vector2(33.0, -173.0), 241.0, 221.0, 103.0, -130.0, 57.0, 0.0, 0.27, true)
 			"slash_1":
-				_spawn_hk_arc_slash_vfx(Vector2(34.0, -122.0), 286.0, 144.0, 63.0, -111.0, 56.0, -4.0, 0.168, false)
+				_spawn_hk_arc_slash_vfx(Vector2(60.0, -183.0), 200.0, 214.0, 60.0, -144.0, 60.0, 0.0, 0.168, false)
 			"slash_2":
-				_spawn_hk_arc_slash_vfx(Vector2(36.0, -124.0), 298.0, 147.0, 64.0, 99.0, -64.0, 4.0, 0.172, false)
+				_spawn_hk_arc_slash_vfx(Vector2(38.0, -185.0), 214.0, 209.0, 63.0, 58.0, -124.0, 0.0, 0.172, false)
 	if _attack_is_dash:
 		_pending_sweep.global_position = _get_sword_world_axis().origin
 	else:
@@ -1400,6 +1404,14 @@ func _advance_sword_sweep() -> void:
 	_pending_sweep.set_windup(t)
 	if _attack_timer >= contact:
 		_pending_sweep = null
+
+
+func _on_hk_sword_swing(_did_hit: bool, _kind: String, _reach: float, _center_y_off: float, _half_h: float, _angle_deg: float, _heavy: bool) -> void:
+	pass
+
+
+func _on_hk_heavy_slam() -> void:
+	pass
 
 
 func _process_hk_sword_hits() -> void:
@@ -1411,6 +1423,7 @@ func _process_hk_sword_hits() -> void:
 			var did_hit := _apply_melee_hit(26, sword_dash_reach, -118.0, 108.0, 0.0, true, 0, 0.055, 10.0, global_position.y - 118.0, 1.24)
 			if did_hit:
 				_trigger_hit_recoil(165.0, 0.050, true)
+			_on_hk_sword_swing(did_hit, _attack_kind, sword_dash_reach, -118.0, 108.0, 0.0, true)
 		return
 
 	if _attack_kind == "charged_finisher":
@@ -1422,10 +1435,12 @@ func _process_hk_sword_hits() -> void:
 			var did_hit := _apply_melee_hit(45, sword_finisher_reach + 48.0, -142.0, 205.0, 38.0, true, 0, 0.075, 13.0, global_position.y - 122.0, 1.44)
 			if did_hit:
 				_trigger_hit_recoil(200.0, 0.060, true)
+			_on_hk_sword_swing(did_hit, _attack_kind, sword_finisher_reach + 48.0, -142.0, 205.0, 38.0, true)
 		elif _attack_hit_stage == 1 and _attack_timer >= 0.190 and is_on_floor():
 			_attack_hit_stage = 2
 			_spawn_ground_dust("slam", 0.78)
 			_play_sfx("land", -6.0, 0.06)
+			_on_hk_heavy_slam()
 		return
 
 	if _attack_kind == "slash_1":
@@ -1435,6 +1450,7 @@ func _process_hk_sword_hits() -> void:
 			var did_hit := _apply_melee_hit(20, sword_reach, -122.0, 122.0, 28.0, false, 0, 0.038, 7.6, global_position.y - 122.0, 1.12)
 			if did_hit:
 				_trigger_hit_recoil(115.0, 0.042, false)
+			_on_hk_sword_swing(did_hit, _attack_kind, sword_reach, -122.0, 122.0, 28.0, false)
 	elif _attack_kind == "slash_2":
 		if _attack_hit_stage == 0 and _attack_timer >= SwordMotion.CONTACT["slash_2"]:
 			_attack_hit_stage = 1
@@ -1442,6 +1458,7 @@ func _process_hk_sword_hits() -> void:
 			var did_hit := _apply_melee_hit(22, sword_reach + 10.0, -124.0, 124.0, -30.0, false, 0, 0.038, 8.0, global_position.y - 124.0, 1.14)
 			if did_hit:
 				_trigger_hit_recoil(115.0, 0.042, false)
+			_on_hk_sword_swing(did_hit, _attack_kind, sword_reach + 10.0, -124.0, 124.0, -30.0, false)
 
 
 func _trigger_hit_recoil(speed: float, duration: float, is_heavy: bool = false) -> void:
@@ -1466,6 +1483,9 @@ func _spawn_hk_arc_slash_vfx(
 	get_parent().add_child(vfx)
 	_pending_sweep = vfx
 	vfx.violet_slash = _violet_slash
+	if not _violet_slash and SLASH_VFX_SCRIPT.active_style_mode == 2 and not _dagger_sprites.is_empty():
+		var reach := sword_finisher_reach + 48.0 if is_heavy else sword_reach + (10.0 if _attack_kind == "slash_2" else 0.0)
+		vfx.follow_sword(self, _dagger_sprites[0] as Sprite2D, _sweep_offset, reach)
 	vfx.setup_hk_arc_slash(_facing, rx, ry, thickness, start_deg, end_deg, tilt_deg, duration, is_heavy)
 
 
@@ -1533,8 +1553,10 @@ func _spawn_thrust_vfx(
 
 func _spawn_charge_flash_vfx() -> void:
 	var vfx := SLASH_VFX_SCRIPT.new()
-	vfx.global_position = global_position + Vector2(-14.0 * float(_facing), -180.0 if hk_sword_mode else -226.0)
 	get_parent().add_child(vfx)
+	vfx.global_position = global_position + Vector2(-14.0 * float(_facing), -180.0 if hk_sword_mode else -226.0)
+	if hk_sword_mode and not _dagger_sprites.is_empty():
+		vfx.follow_glint(_dagger_sprites[0] as Sprite2D)
 	vfx.setup_charge_flash(_facing, 0.145 if hk_sword_mode else 0.165, hk_sword_mode)
 
 
@@ -1565,6 +1587,12 @@ func _refine_hit(enemy: Node2D, point: Vector2, near_x: float, far_x: float, y: 
 	var area := Rect2(global_position + Vector2(start_x, y - half_h), Vector2(far_x - near_x, half_h * 2.0))
 	return enemy.melee_contact(area, global_position.x, point.y, _facing)
 
+
+func _deliver_hit(enemy, damage, angle, heavy_feedback, index, point, wound) -> bool:
+	# Dash thrust and burst finishers can shake the camera without breaking armor.
+	if enemy.has_method("take_impact"):
+		return enemy.take_impact(damage, _facing, angle, Impact.force_for(_attack_kind), index, point, wound)
+	return enemy.take_hit(damage, _facing, angle, heavy_feedback, index, point, wound)
 
 func _apply_pierce_burst_hit(
 	damages: Array,
@@ -1602,7 +1630,7 @@ func _apply_pierce_burst_hit(
 					killed_any = true
 			elif enemy.has_method("take_hit"):
 				for idx in range(damages.size()):
-					if bool(enemy.take_hit(int(damages[idx]), _facing, slash_angle_deg, idx == damages.size() - 1, idx, hit_pos, wound_scale)):
+					if _deliver_hit(enemy, int(damages[idx]), slash_angle_deg, idx == damages.size() - 1, idx, hit_pos, wound_scale):
 						killed_any = true
 			if not hit_any or global_position.distance_squared_to(hit_pos) < global_position.distance_squared_to(contact):
 				contact = hit_pos
@@ -1734,7 +1762,7 @@ func _apply_directional_melee_hit(
 			hit_pos = _refine_hit(enemy, hit_pos, min_dx, max_dx, center_y_off, half_height)
 			if not hit_pos.is_finite():
 				continue
-			if bool(enemy.take_hit(damage, _facing, slash_angle_deg, is_heavy, 0, hit_pos, wound_scale)):
+			if _deliver_hit(enemy, damage, slash_angle_deg, is_heavy, 0, hit_pos, wound_scale):
 				killed_any = true
 			if not hit_any or global_position.distance_squared_to(hit_pos) < global_position.distance_squared_to(contact):
 				contact = hit_pos
@@ -1785,7 +1813,7 @@ func _apply_melee_hit(
 			hit_pos = _refine_hit(enemy, hit_pos, -26.0, reach, center_y_off, half_height)
 			if not hit_pos.is_finite():
 				continue
-			if bool(enemy.take_hit(damage, _facing, slash_angle_deg, is_heavy, hit_index, hit_pos, wound_scale)):
+			if _deliver_hit(enemy, damage, slash_angle_deg, is_heavy, hit_index, hit_pos, wound_scale):
 				killed_any = true
 			if not hit_any or global_position.distance_squared_to(hit_pos) < global_position.distance_squared_to(contact):
 				contact = hit_pos

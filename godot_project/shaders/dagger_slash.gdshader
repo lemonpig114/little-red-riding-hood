@@ -180,7 +180,9 @@ void fragment() {
 		float local_y1 = clamp((y - inner_bound) / max(crescent_width, 0.01), 0.0, 1.0);
 		if (white_blade_mix > 0.001) {
 			// 压低亮度的清雅白带灰剑光：绝不触发过曝刺眼白，与暗黑哥特场景完美融为一体！
-			vec3 wb1 = mix(vec3(0.48, 0.17, 0.24), vec3(0.73, 0.81, 0.89), smoothstep(0.15, 0.78, local_y1));
+			vec3 wb1 = mix(vec3(0.33, 0.32, 0.39), vec3(0.73, 0.81, 0.89), smoothstep(0.15, 0.78, local_y1));
+			alpha *= mix(0.56, 1.0, smoothstep(0.42, 0.9, local_y1));
+			alpha *= 1.0 - smoothstep(0.55, 0.98, progress);
 			float fiber = sin(94.0 * local_y1 + 3.0 * brush_main + s * 6.0);
 			alpha *= 1.0 - 0.46 * smoothstep(0.5, 0.95, fiber) * (1.0 - smoothstep(0.64,0.88,local_y1));
 			float hairs = smoothstep(0.42, 0.78, brush_fine) * (1.0 - smoothstep(0.60, 0.94, local_y1));

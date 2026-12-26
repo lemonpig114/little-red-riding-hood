@@ -45,9 +45,8 @@ vec4 portrait(vec4 src, vec2 uv, float light_side, float inner) {
 		c += vec3(.115,.069,.023) * metal * mid;
 		c += vec3(.47,.38,.24) * soft_spot(p,vec2(51.,8.),vec2(2.,1.6));
 	} else if (paint_layer == 5) {
-		// Remove isolated pale matte remnants below the charcoal petticoat.
-		a *= 1.0 - smoothstep(.901,.946,uv.y);
-		a *= 1.0 - smoothstep(.45,.65,luma) * smoothstep(.47,.61,uv.y);
+		// The new lining has a painted scalloped edge. Shade the recess, keep its outline.
+		c *= mix(.70, .89, smoothstep(.57, .98, uv.y));
 	} else if (paint_layer == 6) {
 		c += vec3(.011,.008,.008) * mid;
 	} else if (paint_layer == 7) {

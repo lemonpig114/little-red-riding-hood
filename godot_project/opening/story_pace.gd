@@ -2,8 +2,8 @@ extends RefCounted
 # One conversational pace across the forest and beside the wolf. Keep manual
 # Shift walking (which already asks for 48%), backing away and short taps.
 const TALK=0.60
-const IN=8320.
-const SETTLED=8760.
+const IN=7700.
+const SETTLED=8140.
 const START=.42
 
 static func walking(axis:float,x:float)->float:

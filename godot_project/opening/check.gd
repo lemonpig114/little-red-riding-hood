@@ -18,6 +18,8 @@ func run():
 	var out=ProjectSettings.globalize_path("res://../exports/dawn/")
 	DirAccess.make_dir_recursive_absolute(out+"frames")
 	var land=[]
+	var ridge_air=false
+	var ridge_landed=false
 	var tags=[1640,3500,4740,6980]
 	var fast="walk" in OS.get_cmdline_user_args()
 	var bench="bench" in OS.get_cmdline_user_args()
@@ -39,6 +41,8 @@ func run():
 	var paused_ok=true
 	var idle_frames=0
 	var idle_poses={}
+	var idle_stroke_low=0.
+	var idle_stroke_high=0.
 	var stable=true
 	var peak_wolf_step=0.
 	var leap_step=0.
@@ -46,7 +50,7 @@ func run():
 	var original=s.hero
 	var camera=s.cam
 	var grove_start=-1
-	for i in (9300 if turn else 8640):
+	for i in (11100 if turn else 10440):
 		await physics_frame
 		if bench and i==120:RenderingServer.frame_post_draw.connect(measure)
 		var jump=not fast and tags.size()>0 and s.hero.position.x>=tags[0]
@@ -75,7 +79,9 @@ func run():
 			else:peak_wolf_step=maxf(peak_wolf_step,absf(w.shadow.position.x-old_x))
 			if w.progress<=w.LEAVE:stable=stable and w.shadow.position.x==w.WAIT_X
 		if idle_test:
-			stable=stable and w.wolf.visible and w.glance>.99 and w.wolf is Sprite2D
+			stable=stable and w.wolf.visible and w.performance.head_turn<.15 and w.wolf is Sprite2D
+			idle_stroke_low=minf(idle_stroke_low,w.breath.stroke)
+			idle_stroke_high=maxf(idle_stroke_high,w.breath.stroke)
 			if w.wolf.texture:idle_poses[w.wolf.texture.resource_path]=true
 		if bench and grove_start<0 and s.hero.position.x>7600.:grove_start=samples.size()
 		if s.hero.position.x>8000.:peak_step=maxf(peak_step,absf(s.hero.position.x-before.x))
@@ -105,6 +111,11 @@ func run():
 		elif s.carry.support<.001:modes["single"]=true
 		grip_error=maxf(grip_error,absf(grip.y+30.-1.5*s.carry.support))
 		grip_error=maxf(grip_error,absf(grip.x+across*s.carry.support))
+		# The fourth jump now lands on the sloping path before the wolf.
+		if not fast and tags.is_empty() and s.hero.position.x<7900.:
+			if not s.hero.is_on_floor() and s.hero.velocity.y<0.:ridge_air=true
+			if ridge_air and s.hero.is_on_floor() and absf(s.floor_at(s.hero.position.x)-s.hero.position.y)<3.:
+				ridge_landed=true
 		if s.hero.is_on_floor() and s.floor_at(s.hero.position.x)-s.hero.position.y>20:
 			var n=roundi(s.hero.position.y)
 			if not n in land:land.append(n)
@@ -130,9 +141,9 @@ func run():
 	passed=passed and s.stranger.grove!=null and not s.stranger.wolf.visible and s.stranger.wolf.texture!=null
 	passed=passed and point_seen and s.fork.departed and s.fork.passed and s.fork.voice<0. and leap_step<12.5
 	print("Fork line ",s.fork.line," point ",point_seen," leap step ",leap_step," past rail ",s.fork.passed," gone ",s.fork.departed)
-	print("Wolf idle frames ",idle_frames," distinct poses ",idle_poses.size()," stable ",stable," max step ",peak_wolf_step)
+	print("Wolf idle frames ",idle_frames," distinct poses ",idle_poses.size()," breathing ",idle_stroke_low," .. ",idle_stroke_high," stable ",stable," max step ",peak_wolf_step)
 	passed=passed and stable and peak_wolf_step<4.
-	if turn:passed=passed and returned and pause_left==0 and paused_ok and idle_frames==180 and idle_poses.size()==48
+	if turn:passed=passed and returned and pause_left==0 and paused_ok and idle_frames==180 and idle_stroke_high-idle_stroke_low>.65
 	passed=passed and s.hero==original and s.cam==camera
 	print("Same actor/camera ",s.hero==original and s.cam==camera," pause check ",paused_ok," remaining ",pause_left)
 	passed=passed and shared and grip_error<.01 and clips.has("run") and clips.has("idle")
@@ -142,7 +153,9 @@ func run():
 	passed=passed and lift.x<170. and lift.y<80. and s.basket.cake_lift<.1 and s.basket.bottle_lift<.1
 	if turn:passed=passed and faced_left and s.hero._facing==1
 	if not fast:
-		for level in [-117,-207,55,-58]:passed=passed and level in land
+		print("Ridge jump landed ",ridge_landed)
+		passed=passed and ridge_landed
+		for level in [-117,-207,55]:passed=passed and level in land
 	s.birds.stop()
 	s.foot.stop()
 	s.queue_free()

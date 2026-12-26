@@ -1,5 +1,6 @@
 shader_type canvas_item;
 #include "res://opening/gouache.gdshaderinc"
+#include "res://opening/sunset_ink.gdshaderinc"
 varying vec2 blade;
 #include "res://opening/breeze.gdshaderinc"
 void vertex(){
@@ -17,4 +18,5 @@ void vertex(){
 }
 void fragment(){
 	COLOR.rgb=gouache(COLOR.rgb,blade);
+	if(evening_light>0.)COLOR.rgb=sunset_leaf(COLOR.rgb,blade+vec2(0.,850.));
 }

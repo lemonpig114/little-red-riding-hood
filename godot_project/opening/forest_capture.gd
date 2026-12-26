@@ -16,16 +16,16 @@ func run():
 	s.hero.position=Vector2(6220,s.floor_at(6220)-2.)
 	s.cam.position=Vector2(6480,-306)
 	s.furthest=6220.
-	var targets=[7050.,7860.,8430.,8950.,9220.,9610.,9980.,10200.,10600.,11100.,11410.,11880.,12165.]
+	var targets=[6760.,7810.,8060.,8390.,8740.,9220.,9610.,9980.,10200.,10600.,11100.,11410.,11880.,12165.]
 	var shots=0
 	var waiting="waiting" in OS.get_cmdline_user_args()
 	var pause=0
-	if waiting:targets=[8430.,8650.,9030.,9220.,9500.,9750.,10100.]
+	if waiting:targets=[7810.,8030.,8410.,8600.,8880.,9130.,9480.]
 	var portrait=false
 	var end_time=0.
 	for i in 2840:
 		await physics_frame
-		var still=waiting and s.hero.position.x>=8810. and pause<240
+		var still=waiting and s.hero.position.x>=8190. and pause<240
 		if still:pause+=1
 		s.step(1./60.,0. if still else 1.,false)
 		var snap=""
