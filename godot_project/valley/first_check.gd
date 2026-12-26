@@ -15,6 +15,7 @@ func run():
 			failed=true
 	for route in [[1750,2110,3500],[2820,3330,3760]]:
 		s.load_room(0)
+		s.hp=s.max_hp()
 		original=s.hero
 		var shots=[830,1560,2090,2180,2410,2650,2840,3200,3490,3690,4290,5540]
 		var landings=[s.portal.buttress,s.portal.branch] if route[0]==1750 else [133,-45]

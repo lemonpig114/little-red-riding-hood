@@ -1,12 +1,17 @@
 extends MeshInstance2D
 
 # One fixed meadow mesh. No per-stalk nodes or per-frame geometry rebuilds.
+const CUT_WIDTH:=512
+const CUT_SPAN:=6400.
 var rng=RandomNumberGenerator.new()
 var points=PackedVector2Array()
 var colors=PackedColorArray()
 var roots=PackedVector2Array()
 var base=Vector2.ZERO
 var trail=Vector2.INF
+var stalks:Array=[]
+var cut_image:Image
+var cut_tex:ImageTexture
 
 func tri(a,b,c,ink):
 	for p in [a,b,c]:
@@ -63,13 +68,14 @@ func stalk(h,kind):
 
 func plant(g):
 	rng.seed=1215
+	stalks.clear()
 	# Position, half spread, stem count, variety, tallest stem.
 	for patch in [[120,72,10,2,106],[236,42,6,1,76],[465,69,8,0,88],
 			[558,30,4,3,107],[892,48,6,2,90],[1018,65,10,1,104],
 			[1124,34,4,0,68],[1290,30,5,3,83],[1775,60,8,0,91],
 			[1940,47,7,1,87],[2180,52,6,3,96],[2450,58,9,2,89],
 			[2680,50,6,0,78],[3140,45,6,3,74],[3340,42,6,1,91],
-			[3540,58,8,2,76],[3660,37,4,0,60],[6400,77,9,1,93],[6680,87,12,2,123],
+			[3540,58,8,2,76],[3660,37,4,0,60],
 			[3992,35,4,0,61],[4368,14,2,2,47],[5015,24,3,1,52],[6035,29,4,0,60]]:
 		for i in patch[2]:
 			var u=rng.randf_range(-1,1)
@@ -79,9 +85,11 @@ func plant(g):
 			elif x>=3440:y=-45
 			elif x>=3030:y=133
 			base=Vector2(x,y+7)
+			var h=patch[4]*rng.randf_range(.72,1.08)*(1.-.22*absf(u))
 			for j in 4:
 				blade(base,Vector2(rng.randf_range(-30,30),-rng.randf_range(23,57)),rng.randf_range(2,5),Color("4a562a").lerp(Color("9c963f"),rng.randf()))
-			stalk(patch[4]*rng.randf_range(.72,1.08)*(1.-.22*absf(u)),patch[3])
+			stalk(h,patch[3])
+			stalks.append({"x":x,"y":y,"h":h,"kind":int(patch[3]),"cut":false})
 	var arrays=[]
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX]=points
@@ -91,9 +99,51 @@ func plant(g):
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	material=ShaderMaterial.new()
 	material.shader=preload("wildflowers.gdshader")
+	cut_image=Image.create(CUT_WIDTH,1,false,Image.FORMAT_R8)
+	cut_image.fill(Color(0.,0.,0.,1.))
+	cut_tex=ImageTexture.create_from_image(cut_image)
+	material.set_shader_parameter("cut_map",cut_tex)
+	material.set_shader_parameter("has_cut_map",true)
 	points.clear()
 	roots.clear()
 	colors.clear()
+
+func cut_in_rect(area:Rect2)->Array:
+	var severed:Array=[]
+	var dirty:=false
+	for st in stalks:
+		if st.cut:continue
+		var sx:float=st.x
+		var sy:float=st.y
+		var sh:float=st.h
+		if sx>=area.position.x and sx<=area.end.x and sy>=area.position.y and sy-sh<=area.end.y:
+			st.cut=true
+			var px:=clampi(int(floor(clampf(sx/CUT_SPAN,0.,0.9999)*float(CUT_WIDTH))),0,CUT_WIDTH-1)
+			cut_image.set_pixel(px,0,Color(1.,0.,0.,1.))
+			severed.append(st)
+			dirty=true
+	if dirty and cut_tex!=null:
+		cut_tex.update(cut_image)
+	return severed
+
+func reset_cuts()->void:
+	if cut_image==null:return
+	cut_image.fill(Color(0.,0.,0.,1.))
+	for st in stalks:st.cut=false
+	if cut_tex!=null:cut_tex.update(cut_image)
+
+func set_gusts(g0:Vector4,g1:Vector4,g2:Vector4,g3:Vector4)->void:
+	if material==null:return
+	material.set_shader_parameter("gust0",g0)
+	material.set_shader_parameter("gust1",g1)
+	material.set_shader_parameter("gust2",g2)
+	material.set_shader_parameter("gust3",g3)
+
+func has_uncut_near(x:float,y:float,radius:float=72.)->bool:
+	for st in stalks:
+		if not st.cut and absf(st.x-x)<=radius and absf(st.y-y)<=78.:
+			return true
+	return false
 
 func stir(clock,feet,dt):
 	if trail.distance_to(feet)>260:trail=feet

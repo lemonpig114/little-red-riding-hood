@@ -1,0 +1,2793 @@
+{
+  "cut_mask_width": 512,
+  "tufts": [
+    {
+      "slot": 1,
+      "kind": "fern",
+      "x": 10668.6,
+      "y": -494.5,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 2,
+      "kind": "fern",
+      "x": 6289.5,
+      "y": -94.1,
+      "r": 28.0,
+      "count": 2,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 3,
+      "kind": "fern",
+      "x": 6359.8,
+      "y": -165.1,
+      "r": 28.0,
+      "count": 2,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 4,
+      "kind": "fern",
+      "x": 6445.0,
+      "y": -158.6,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 5,
+      "kind": "fern",
+      "x": 6522.3,
+      "y": -151.7,
+      "r": 28.0,
+      "count": 2,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 6,
+      "kind": "fern",
+      "x": 7245.7,
+      "y": -125.0,
+      "r": 29.5,
+      "count": 2,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 7,
+      "kind": "fern",
+      "x": 7404.8,
+      "y": -146.1,
+      "r": 32.9,
+      "count": 2,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 8,
+      "kind": "fern",
+      "x": 7567.3,
+      "y": -177.2,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 9,
+      "kind": "fern",
+      "x": 6775.3,
+      "y": -165.0,
+      "r": 45.1,
+      "count": 2,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 10,
+      "kind": "fern",
+      "x": 7057.3,
+      "y": -128.7,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 11,
+      "kind": "fern",
+      "x": 6844.6,
+      "y": -168.4,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 12,
+      "kind": "fern",
+      "x": 10168.4,
+      "y": -472.1,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 13,
+      "kind": "fern",
+      "x": 7877.6,
+      "y": -288.7,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 14,
+      "kind": "fern",
+      "x": 8087.4,
+      "y": -357.1,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 15,
+      "kind": "fern",
+      "x": 10238.1,
+      "y": -472.6,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 16,
+      "kind": "fern",
+      "x": 8733.7,
+      "y": -349.7,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 17,
+      "kind": "fern",
+      "x": 11047.5,
+      "y": -497.6,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 18,
+      "kind": "fern",
+      "x": 8202.7,
+      "y": -270.6,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 19,
+      "kind": "fern",
+      "x": 9282.6,
+      "y": -403.0,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 20,
+      "kind": "fern",
+      "x": 9840.8,
+      "y": -407.4,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 21,
+      "kind": "fern",
+      "x": 11145.1,
+      "y": -512.5,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 22,
+      "kind": "fern",
+      "x": 7251.8,
+      "y": -117.1,
+      "r": 46.4,
+      "count": 2,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 23,
+      "kind": "fern",
+      "x": 7473.8,
+      "y": -131.4,
+      "r": 31.4,
+      "count": 2,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 24,
+      "kind": "fern",
+      "x": 9626.1,
+      "y": -381.3,
+      "r": 37.1,
+      "count": 2,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 25,
+      "kind": "fern",
+      "x": 8067.2,
+      "y": -306.0,
+      "r": 28.5,
+      "count": 2,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 26,
+      "kind": "fern",
+      "x": 6898.0,
+      "y": -128.3,
+      "r": 28.0,
+      "count": 2,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 27,
+      "kind": "fern",
+      "x": 11235.2,
+      "y": -519.1,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 28,
+      "kind": "fern",
+      "x": 6329.6,
+      "y": -166.0,
+      "r": 28.0,
+      "count": 2,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 29,
+      "kind": "fern",
+      "x": 7213.1,
+      "y": -114.6,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 30,
+      "kind": "fern",
+      "x": 7512.6,
+      "y": -144.4,
+      "r": 34.5,
+      "count": 3,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 31,
+      "kind": "fern",
+      "x": 6617.9,
+      "y": -159.7,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 32,
+      "kind": "fern",
+      "x": 10675.9,
+      "y": -509.5,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 33,
+      "kind": "fern",
+      "x": 9585.7,
+      "y": -374.4,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 34,
+      "kind": "fern",
+      "x": 6681.4,
+      "y": -153.7,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 35,
+      "kind": "fern",
+      "x": 7834.2,
+      "y": -224.4,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 36,
+      "kind": "fern",
+      "x": 8114.8,
+      "y": -298.2,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 37,
+      "kind": "fern",
+      "x": 11062.8,
+      "y": -513.0,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 38,
+      "kind": "fern",
+      "x": 7722.4,
+      "y": -208.3,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 39,
+      "kind": "fern",
+      "x": 8401.8,
+      "y": -318.7,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 40,
+      "kind": "fern",
+      "x": 9674.9,
+      "y": -372.4,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 41,
+      "kind": "fern",
+      "x": 8922.5,
+      "y": -386.1,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 42,
+      "kind": "fern",
+      "x": 11344.0,
+      "y": -514.4,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 43,
+      "kind": "fern",
+      "x": 9161.0,
+      "y": -413.8,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 44,
+      "kind": "fern",
+      "x": 8586.5,
+      "y": -308.8,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 45,
+      "kind": "fern",
+      "x": 10767.1,
+      "y": -498.0,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 46,
+      "kind": "fern",
+      "x": 8587.8,
+      "y": -322.0,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 47,
+      "kind": "fern",
+      "x": 8988.5,
+      "y": -404.8,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 48,
+      "kind": "fern",
+      "x": 10740.6,
+      "y": -511.0,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 49,
+      "kind": "anemone",
+      "x": 6560.2,
+      "y": -187.8,
+      "r": 41.6,
+      "count": 7,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 50,
+      "kind": "anemone",
+      "x": 6513.3,
+      "y": -194.9,
+      "r": 36.7,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 51,
+      "kind": "anemone",
+      "x": 6354.0,
+      "y": -207.2,
+      "r": 29.3,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 52,
+      "kind": "anemone",
+      "x": 7452.7,
+      "y": -164.4,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 53,
+      "kind": "anemone",
+      "x": 7308.7,
+      "y": -128.2,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 54,
+      "kind": "anemone",
+      "x": 9754.2,
+      "y": -415.2,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 55,
+      "kind": "anemone",
+      "x": 9720.6,
+      "y": -410.2,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 56,
+      "kind": "anemone",
+      "x": 10183.8,
+      "y": -476.5,
+      "r": 36.7,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 57,
+      "kind": "anemone",
+      "x": 10214.5,
+      "y": -480.5,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 58,
+      "kind": "anemone",
+      "x": 9227.6,
+      "y": -420.8,
+      "r": 48.9,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 59,
+      "kind": "anemone",
+      "x": 9306.0,
+      "y": -415.2,
+      "r": 42.3,
+      "count": 7,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 60,
+      "kind": "anemone",
+      "x": 9400.9,
+      "y": -417.2,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 61,
+      "kind": "anemone",
+      "x": 10841.1,
+      "y": -535.4,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 62,
+      "kind": "anemone",
+      "x": 9152.4,
+      "y": -424.2,
+      "r": 45.5,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 63,
+      "kind": "anemone",
+      "x": 9108.3,
+      "y": -423.6,
+      "r": 37.6,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 64,
+      "kind": "anemone",
+      "x": 10306.1,
+      "y": -489.3,
+      "r": 39.3,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 65,
+      "kind": "anemone",
+      "x": 10641.6,
+      "y": -512.4,
+      "r": 28.0,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 66,
+      "kind": "anemone",
+      "x": 10616.8,
+      "y": -505.2,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 67,
+      "kind": "anemone",
+      "x": 9030.5,
+      "y": -403.6,
+      "r": 35.8,
+      "count": 5,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 68,
+      "kind": "anemone",
+      "x": 9965.1,
+      "y": -431.5,
+      "r": 52.5,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 69,
+      "kind": "anemone",
+      "x": 9149.4,
+      "y": -407.0,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 70,
+      "kind": "anemone",
+      "x": 9141.7,
+      "y": -413.6,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 71,
+      "kind": "anemone",
+      "x": 9120.0,
+      "y": -413.6,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 72,
+      "kind": "anemone",
+      "x": 9896.5,
+      "y": -418.2,
+      "r": 49.9,
+      "count": 5,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 73,
+      "kind": "anemone",
+      "x": 10059.1,
+      "y": -447.2,
+      "r": 32.0,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 74,
+      "kind": "anemone",
+      "x": 9225.8,
+      "y": -403.1,
+      "r": 37.1,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 75,
+      "kind": "anemone",
+      "x": 10200.0,
+      "y": -468.6,
+      "r": 33.5,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 76,
+      "kind": "anemone",
+      "x": 8945.4,
+      "y": -396.8,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 77,
+      "kind": "anemone",
+      "x": 8901.9,
+      "y": -387.3,
+      "r": 29.4,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 78,
+      "kind": "anemone",
+      "x": 9291.6,
+      "y": -405.4,
+      "r": 34.9,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 79,
+      "kind": "anemone",
+      "x": 9267.2,
+      "y": -409.7,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 80,
+      "kind": "fern",
+      "x": 13986.0,
+      "y": -961.0,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 81,
+      "kind": "fern",
+      "x": 14239.0,
+      "y": -961.0,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 82,
+      "kind": "anemone",
+      "x": 14181.7,
+      "y": -965.0,
+      "r": 39.0,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 83,
+      "kind": "anemone",
+      "x": 14018.1,
+      "y": -965.0,
+      "r": 28.0,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 84,
+      "kind": "anemone",
+      "x": 14124.1,
+      "y": -965.0,
+      "r": 52.6,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 85,
+      "kind": "fern",
+      "x": 15571.0,
+      "y": -736.0,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 86,
+      "kind": "fern",
+      "x": 15804.0,
+      "y": -736.0,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 87,
+      "kind": "anemone",
+      "x": 15603.5,
+      "y": -740.0,
+      "r": 45.0,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 88,
+      "kind": "anemone",
+      "x": 15750.2,
+      "y": -740.0,
+      "r": 44.6,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 89,
+      "kind": "anemone",
+      "x": 15578.5,
+      "y": -740.0,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 90,
+      "kind": "anemone",
+      "x": 15680.3,
+      "y": -740.0,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 91,
+      "kind": "anemone",
+      "x": 15795.5,
+      "y": -740.0,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 92,
+      "kind": "fern",
+      "x": 14819.8,
+      "y": -481.5,
+      "r": 28.0,
+      "count": 2,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 93,
+      "kind": "fern",
+      "x": 14359.1,
+      "y": -641.4,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 94,
+      "kind": "fern",
+      "x": 14728.3,
+      "y": -499.7,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 95,
+      "kind": "fern",
+      "x": 11880.4,
+      "y": -427.2,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 96,
+      "kind": "fern",
+      "x": 14990.1,
+      "y": -468.9,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 97,
+      "kind": "fern",
+      "x": 13879.8,
+      "y": -746.0,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 98,
+      "kind": "fern",
+      "x": 14988.5,
+      "y": -493.3,
+      "r": 33.4,
+      "count": 2,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 99,
+      "kind": "fern",
+      "x": 15729.6,
+      "y": -507.7,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 100,
+      "kind": "fern",
+      "x": 11723.7,
+      "y": -466.8,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 101,
+      "kind": "fern",
+      "x": 11574.4,
+      "y": -489.3,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 102,
+      "kind": "fern",
+      "x": 14112.8,
+      "y": -695.5,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 103,
+      "kind": "fern",
+      "x": 14145.9,
+      "y": -693.6,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 104,
+      "kind": "fern",
+      "x": 14236.2,
+      "y": -680.6,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 105,
+      "kind": "fern",
+      "x": 14971.1,
+      "y": -474.8,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 106,
+      "kind": "fern",
+      "x": 14543.0,
+      "y": -568.6,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 107,
+      "kind": "fern",
+      "x": 15242.7,
+      "y": -471.2,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 108,
+      "kind": "fern",
+      "x": 12239.0,
+      "y": -395.1,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 109,
+      "kind": "fern",
+      "x": 14840.3,
+      "y": -476.8,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 110,
+      "kind": "fern",
+      "x": 15501.8,
+      "y": -486.9,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 111,
+      "kind": "fern",
+      "x": 13460.6,
+      "y": -718.8,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 112,
+      "kind": "fern",
+      "x": 13977.3,
+      "y": -734.9,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 113,
+      "kind": "fern",
+      "x": 16124.8,
+      "y": -528.7,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 114,
+      "kind": "fern",
+      "x": 11405.6,
+      "y": -516.7,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 115,
+      "kind": "fern",
+      "x": 14166.8,
+      "y": -692.4,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 116,
+      "kind": "anemone",
+      "x": 12290.3,
+      "y": -448.3,
+      "r": 40.4,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 117,
+      "kind": "anemone",
+      "x": 13088.2,
+      "y": -630.4,
+      "r": 51.3,
+      "count": 13,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 118,
+      "kind": "anemone",
+      "x": 13038.2,
+      "y": -614.1,
+      "r": 41.3,
+      "count": 6,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 119,
+      "kind": "anemone",
+      "x": 12984.0,
+      "y": -597.5,
+      "r": 39.3,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 120,
+      "kind": "anemone",
+      "x": 12647.5,
+      "y": -486.8,
+      "r": 31.8,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 121,
+      "kind": "anemone",
+      "x": 12705.2,
+      "y": -502.9,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 122,
+      "kind": "anemone",
+      "x": 13434.2,
+      "y": -740.8,
+      "r": 28.8,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 123,
+      "kind": "anemone",
+      "x": 13509.5,
+      "y": -759.3,
+      "r": 28.0,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 124,
+      "kind": "anemone",
+      "x": 13165.5,
+      "y": -655.3,
+      "r": 45.8,
+      "count": 8,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 125,
+      "kind": "anemone",
+      "x": 13232.3,
+      "y": -682.6,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 126,
+      "kind": "anemone",
+      "x": 13292.5,
+      "y": -698.3,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 127,
+      "kind": "anemone",
+      "x": 12179.7,
+      "y": -454.1,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 128,
+      "kind": "anemone",
+      "x": 12202.3,
+      "y": -445.1,
+      "r": 30.7,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 129,
+      "kind": "anemone",
+      "x": 13785.4,
+      "y": -762.0,
+      "r": 50.0,
+      "count": 11,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 130,
+      "kind": "anemone",
+      "x": 13841.8,
+      "y": -757.1,
+      "r": 49.5,
+      "count": 6,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 131,
+      "kind": "anemone",
+      "x": 13922.8,
+      "y": -752.2,
+      "r": 51.3,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 132,
+      "kind": "anemone",
+      "x": 11887.3,
+      "y": -463.3,
+      "r": 28.0,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 133,
+      "kind": "anemone",
+      "x": 11801.5,
+      "y": -475.6,
+      "r": 40.0,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 134,
+      "kind": "anemone",
+      "x": 13370.1,
+      "y": -718.5,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 135,
+      "kind": "anemone",
+      "x": 13724.6,
+      "y": -768.4,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 136,
+      "kind": "anemone",
+      "x": 15944.1,
+      "y": -529.7,
+      "r": 48.4,
+      "count": 6,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 137,
+      "kind": "anemone",
+      "x": 15896.0,
+      "y": -529.5,
+      "r": 43.6,
+      "count": 7,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 138,
+      "kind": "anemone",
+      "x": 16033.6,
+      "y": -531.5,
+      "r": 43.3,
+      "count": 10,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 139,
+      "kind": "anemone",
+      "x": 15844.3,
+      "y": -527.0,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 140,
+      "kind": "anemone",
+      "x": 14995.2,
+      "y": -501.0,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 141,
+      "kind": "anemone",
+      "x": 16118.6,
+      "y": -534.5,
+      "r": 28.0,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 142,
+      "kind": "anemone",
+      "x": 14332.3,
+      "y": -658.4,
+      "r": 38.0,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 143,
+      "kind": "anemone",
+      "x": 14388.1,
+      "y": -637.5,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 144,
+      "kind": "anemone",
+      "x": 15136.8,
+      "y": -481.7,
+      "r": 47.5,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 145,
+      "kind": "anemone",
+      "x": 15103.6,
+      "y": -481.8,
+      "r": 28.0,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 146,
+      "kind": "anemone",
+      "x": 14852.2,
+      "y": -518.7,
+      "r": 28.0,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 147,
+      "kind": "anemone",
+      "x": 14792.9,
+      "y": -527.8,
+      "r": 28.0,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 148,
+      "kind": "anemone",
+      "x": 14741.9,
+      "y": -539.3,
+      "r": 28.0,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 149,
+      "kind": "anemone",
+      "x": 14054.2,
+      "y": -730.4,
+      "r": 28.0,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 150,
+      "kind": "anemone",
+      "x": 14119.6,
+      "y": -714.5,
+      "r": 38.2,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 151,
+      "kind": "anemone",
+      "x": 14194.1,
+      "y": -696.1,
+      "r": 43.3,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 152,
+      "kind": "anemone",
+      "x": 14262.7,
+      "y": -674.5,
+      "r": 28.0,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 153,
+      "kind": "anemone",
+      "x": 14329.1,
+      "y": -648.5,
+      "r": 45.5,
+      "count": 5,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 154,
+      "kind": "anemone",
+      "x": 14399.0,
+      "y": -619.9,
+      "r": 36.3,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 155,
+      "kind": "anemone",
+      "x": 14601.0,
+      "y": -560.3,
+      "r": 41.1,
+      "count": 6,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 156,
+      "kind": "anemone",
+      "x": 14672.1,
+      "y": -539.6,
+      "r": 52.2,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 157,
+      "kind": "anemone",
+      "x": 14765.2,
+      "y": -512.9,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 158,
+      "kind": "anemone",
+      "x": 14826.1,
+      "y": -492.0,
+      "r": 32.2,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 159,
+      "kind": "anemone",
+      "x": 14861.3,
+      "y": -481.3,
+      "r": 38.4,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 160,
+      "kind": "anemone",
+      "x": 15027.6,
+      "y": -471.4,
+      "r": 29.8,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 161,
+      "kind": "anemone",
+      "x": 15097.7,
+      "y": -460.1,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 162,
+      "kind": "anemone",
+      "x": 15133.9,
+      "y": -462.8,
+      "r": 47.2,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 163,
+      "kind": "anemone",
+      "x": 15282.8,
+      "y": -478.2,
+      "r": 42.7,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 164,
+      "kind": "anemone",
+      "x": 15230.4,
+      "y": -474.6,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 165,
+      "kind": "anemone",
+      "x": 15406.8,
+      "y": -487.5,
+      "r": 47.5,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 166,
+      "kind": "anemone",
+      "x": 15335.9,
+      "y": -477.9,
+      "r": 28.0,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 167,
+      "kind": "anemone",
+      "x": 15467.7,
+      "y": -487.8,
+      "r": 30.6,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 168,
+      "kind": "anemone",
+      "x": 15615.0,
+      "y": -494.0,
+      "r": 42.6,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 169,
+      "kind": "anemone",
+      "x": 15560.4,
+      "y": -490.2,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 170,
+      "kind": "anemone",
+      "x": 15635.2,
+      "y": -505.4,
+      "r": 34.5,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 171,
+      "kind": "anemone",
+      "x": 15652.3,
+      "y": -490.2,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 172,
+      "kind": "anemone",
+      "x": 15749.4,
+      "y": -496.2,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 173,
+      "kind": "anemone",
+      "x": 15703.0,
+      "y": -508.2,
+      "r": 35.2,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 174,
+      "kind": "anemone",
+      "x": 15764.5,
+      "y": -514.8,
+      "r": 32.5,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 175,
+      "kind": "anemone",
+      "x": 15810.5,
+      "y": -514.3,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 176,
+      "kind": "anemone",
+      "x": 15821.0,
+      "y": -497.4,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 177,
+      "kind": "anemone",
+      "x": 15919.8,
+      "y": -509.9,
+      "r": 28.0,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 178,
+      "kind": "anemone",
+      "x": 15968.6,
+      "y": -517.9,
+      "r": 33.6,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 179,
+      "kind": "anemone",
+      "x": 16019.9,
+      "y": -514.9,
+      "r": 49.6,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 180,
+      "kind": "anemone",
+      "x": 16102.3,
+      "y": -516.5,
+      "r": 52.7,
+      "count": 5,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 181,
+      "kind": "anemone",
+      "x": 11614.1,
+      "y": -492.9,
+      "r": 43.0,
+      "count": 5,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 182,
+      "kind": "anemone",
+      "x": 11678.0,
+      "y": -479.9,
+      "r": 37.2,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 183,
+      "kind": "anemone",
+      "x": 11815.2,
+      "y": -452.6,
+      "r": 52.9,
+      "count": 6,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 184,
+      "kind": "anemone",
+      "x": 11757.8,
+      "y": -463.7,
+      "r": 32.6,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 185,
+      "kind": "anemone",
+      "x": 11862.9,
+      "y": -440.3,
+      "r": 37.5,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 186,
+      "kind": "anemone",
+      "x": 11931.6,
+      "y": -423.0,
+      "r": 28.9,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 187,
+      "kind": "anemone",
+      "x": 12152.9,
+      "y": -400.1,
+      "r": 46.8,
+      "count": 12,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 188,
+      "kind": "anemone",
+      "x": 12200.9,
+      "y": -403.7,
+      "r": 30.0,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 189,
+      "kind": "anemone",
+      "x": 12285.6,
+      "y": -403.8,
+      "r": 46.3,
+      "count": 7,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 190,
+      "kind": "anemone",
+      "x": 12297.7,
+      "y": -411.4,
+      "r": 49.0,
+      "count": 7,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 191,
+      "kind": "anemone",
+      "x": 12335.1,
+      "y": -415.4,
+      "r": 34.4,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 192,
+      "kind": "anemone",
+      "x": 12351.1,
+      "y": -404.9,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 193,
+      "kind": "anemone",
+      "x": 12409.0,
+      "y": -420.9,
+      "r": 42.5,
+      "count": 6,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 194,
+      "kind": "anemone",
+      "x": 12460.3,
+      "y": -428.4,
+      "r": 28.0,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 195,
+      "kind": "anemone",
+      "x": 12613.6,
+      "y": -468.0,
+      "r": 35.6,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 196,
+      "kind": "anemone",
+      "x": 12573.4,
+      "y": -453.1,
+      "r": 28.9,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 197,
+      "kind": "anemone",
+      "x": 12715.9,
+      "y": -500.9,
+      "r": 28.0,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 198,
+      "kind": "anemone",
+      "x": 12762.2,
+      "y": -516.5,
+      "r": 43.7,
+      "count": 5,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 199,
+      "kind": "anemone",
+      "x": 12691.4,
+      "y": -493.6,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 200,
+      "kind": "anemone",
+      "x": 12807.2,
+      "y": -531.2,
+      "r": 34.2,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 201,
+      "kind": "anemone",
+      "x": 12883.4,
+      "y": -555.2,
+      "r": 43.3,
+      "count": 5,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 202,
+      "kind": "anemone",
+      "x": 12932.5,
+      "y": -569.5,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 203,
+      "kind": "anemone",
+      "x": 13112.2,
+      "y": -627.5,
+      "r": 38.9,
+      "count": 5,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 204,
+      "kind": "anemone",
+      "x": 13160.4,
+      "y": -639.4,
+      "r": 29.2,
+      "count": 5,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 205,
+      "kind": "anemone",
+      "x": 13241.8,
+      "y": -658.6,
+      "r": 46.9,
+      "count": 7,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 206,
+      "kind": "anemone",
+      "x": 13303.2,
+      "y": -672.9,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 207,
+      "kind": "anemone",
+      "x": 13303.5,
+      "y": -683.4,
+      "r": 29.5,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 208,
+      "kind": "anemone",
+      "x": 13430.6,
+      "y": -708.0,
+      "r": 36.9,
+      "count": 6,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 209,
+      "kind": "anemone",
+      "x": 13393.9,
+      "y": -698.3,
+      "r": 28.0,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 210,
+      "kind": "anemone",
+      "x": 13645.8,
+      "y": -744.0,
+      "r": 41.8,
+      "count": 5,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 211,
+      "kind": "anemone",
+      "x": 13607.7,
+      "y": -725.4,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 212,
+      "kind": "anemone",
+      "x": 13685.9,
+      "y": -751.9,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 213,
+      "kind": "fern",
+      "x": 6539.6,
+      "y": -181.4,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 214,
+      "kind": "fern",
+      "x": 8542.9,
+      "y": -335.8,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 215,
+      "kind": "fern",
+      "x": 10406.1,
+      "y": -505.5,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 216,
+      "kind": "fern",
+      "x": 11265.1,
+      "y": -525.0,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 217,
+      "kind": "fern",
+      "x": 12244.3,
+      "y": -415.2,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 218,
+      "kind": "fern",
+      "x": 13804.6,
+      "y": -758.9,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 219,
+      "kind": "fern",
+      "x": 6340.0,
+      "y": -203.7,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 220,
+      "kind": "anemone",
+      "x": 6565.6,
+      "y": -175.2,
+      "r": 38.7,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 221,
+      "kind": "fern",
+      "x": 7010.2,
+      "y": -119.5,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 222,
+      "kind": "anemone",
+      "x": 8333.2,
+      "y": -333.6,
+      "r": 35.6,
+      "count": 4,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 223,
+      "kind": "anemone",
+      "x": 8304.9,
+      "y": -335.0,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 224,
+      "kind": "fern",
+      "x": 8525.3,
+      "y": -326.2,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 225,
+      "kind": "fern",
+      "x": 8829.6,
+      "y": -378.4,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 226,
+      "kind": "fern",
+      "x": 9055.7,
+      "y": -414.6,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 227,
+      "kind": "anemone",
+      "x": 9332.8,
+      "y": -412.6,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 228,
+      "kind": "anemone",
+      "x": 9580.0,
+      "y": -383.5,
+      "r": 36.5,
+      "count": 5,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 229,
+      "kind": "fern",
+      "x": 9817.4,
+      "y": -415.3,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 230,
+      "kind": "fern",
+      "x": 10105.6,
+      "y": -461.8,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 231,
+      "kind": "anemone",
+      "x": 10330.8,
+      "y": -488.5,
+      "r": 28.0,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 232,
+      "kind": "anemone",
+      "x": 10352.1,
+      "y": -491.5,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 233,
+      "kind": "fern",
+      "x": 10532.9,
+      "y": -508.1,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 234,
+      "kind": "anemone",
+      "x": 10714.0,
+      "y": -526.0,
+      "r": 42.0,
+      "count": 5,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 235,
+      "kind": "fern",
+      "x": 10976.7,
+      "y": -517.7,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 236,
+      "kind": "anemone",
+      "x": 11287.0,
+      "y": -527.5,
+      "r": 36.2,
+      "count": 5,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 237,
+      "kind": "anemone",
+      "x": 11601.7,
+      "y": -512.8,
+      "r": 28.0,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 238,
+      "kind": "anemone",
+      "x": 11765.6,
+      "y": -479.4,
+      "r": 28.6,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 239,
+      "kind": "fern",
+      "x": 12009.3,
+      "y": -426.4,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 240,
+      "kind": "anemone",
+      "x": 12560.7,
+      "y": -468.7,
+      "r": 28.0,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 241,
+      "kind": "fern",
+      "x": 13338.9,
+      "y": -709.5,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 242,
+      "kind": "fern",
+      "x": 13533.3,
+      "y": -755.3,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 243,
+      "kind": "fern",
+      "x": 13736.7,
+      "y": -754.3,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": true
+    },
+    {
+      "slot": 244,
+      "kind": "anemone",
+      "x": 13955.6,
+      "y": -752.5,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 245,
+      "kind": "anemone",
+      "x": 14243.4,
+      "y": -692.9,
+      "r": 29.8,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 246,
+      "kind": "anemone",
+      "x": 14212.0,
+      "y": -701.6,
+      "r": 28.0,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 247,
+      "kind": "anemone",
+      "x": 14514.1,
+      "y": -594.7,
+      "r": 30.5,
+      "count": 3,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 248,
+      "kind": "anemone",
+      "x": 14537.0,
+      "y": -587.8,
+      "r": 28.0,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": true
+    },
+    {
+      "slot": 249,
+      "kind": "fern",
+      "x": 14735.3,
+      "y": -537.4,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 250,
+      "kind": "fern",
+      "x": 15279.5,
+      "y": -485.3,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 251,
+      "kind": "fern",
+      "x": 15496.7,
+      "y": -503.5,
+      "r": 28.0,
+      "count": 1,
+      "col": "6f8c3d",
+      "fg": false
+    },
+    {
+      "slot": 252,
+      "kind": "anemone",
+      "x": 15701.4,
+      "y": -524.5,
+      "r": 30.1,
+      "count": 2,
+      "col": "f3f1e8",
+      "fg": false
+    },
+    {
+      "slot": 253,
+      "kind": "anemone",
+      "x": 15722.1,
+      "y": -525.9,
+      "r": 28.0,
+      "count": 1,
+      "col": "f3f1e8",
+      "fg": false
+    }
+  ],
+  "props": [
+    {
+      "id": "Oak_Prop00",
+      "material": "wood",
+      "x": 6550.0,
+      "y": -185.4,
+      "half_w": 28.0,
+      "height": 142.0,
+      "solid_face": true,
+      "wobble": true,
+      "depth_m": 0.44,
+      "style": "waypost"
+    },
+    {
+      "id": "Oak_Prop01",
+      "material": "wood",
+      "x": 8565.0,
+      "y": -339.8,
+      "half_w": 33.1,
+      "height": 86.0,
+      "solid_face": true,
+      "wobble": true,
+      "depth_m": 0.46,
+      "style": "stump"
+    },
+    {
+      "id": "Oak_Prop02",
+      "material": "wood",
+      "x": 10425.0,
+      "y": -509.5,
+      "half_w": 28.4,
+      "height": 94.0,
+      "solid_face": true,
+      "wobble": true,
+      "depth_m": 0.48,
+      "style": "stump"
+    },
+    {
+      "id": "Oak_Prop03",
+      "material": "wood",
+      "x": 11275.0,
+      "y": -529.0,
+      "half_w": 28.0,
+      "height": 148.0,
+      "solid_face": true,
+      "wobble": true,
+      "depth_m": 0.44,
+      "style": "waypost"
+    },
+    {
+      "id": "Oak_Prop04",
+      "material": "wood",
+      "x": 12265.0,
+      "y": -419.2,
+      "half_w": 31.1,
+      "height": 74.0,
+      "solid_face": true,
+      "wobble": true,
+      "depth_m": 0.45,
+      "style": "stump"
+    },
+    {
+      "id": "Oak_Prop05",
+      "material": "wood",
+      "x": 13815.0,
+      "y": -762.9,
+      "half_w": 28.0,
+      "height": 144.0,
+      "solid_face": true,
+      "wobble": true,
+      "depth_m": 0.44,
+      "style": "waypost"
+    },
+    {
+      "id": "Stone_Prop00",
+      "material": "stone",
+      "x": 7215.0,
+      "y": -124.5,
+      "half_w": 49.3,
+      "height": 94.7,
+      "solid_face": true,
+      "wobble": false,
+      "depth_m": 0.4,
+      "style": "cairn"
+    },
+    {
+      "id": "Stone_Prop01",
+      "material": "stone",
+      "x": 9745.0,
+      "y": -404.0,
+      "half_w": 44.8,
+      "height": 106.6,
+      "solid_face": true,
+      "wobble": false,
+      "depth_m": 0.44,
+      "style": "cairn"
+    },
+    {
+      "id": "Stone_Prop02",
+      "material": "stone",
+      "x": 13240.0,
+      "y": -680.4,
+      "half_w": 51.5,
+      "height": 103.6,
+      "solid_face": true,
+      "wobble": false,
+      "depth_m": 0.45,
+      "style": "cairn"
+    },
+    {
+      "id": "Stone_Prop03",
+      "material": "stone",
+      "x": 15220.0,
+      "y": -482.3,
+      "half_w": 53.8,
+      "height": 97.7,
+      "solid_face": true,
+      "wobble": false,
+      "depth_m": 0.44,
+      "style": "cairn"
+    },
+    {
+      "id": "BoulderFace_0",
+      "material": "stone",
+      "x": 7600.0,
+      "y": -182.6,
+      "half_w": 123.0,
+      "height": 149.4,
+      "solid_face": true,
+      "wobble": false,
+      "depth_m": -0.04,
+      "style": "boulder"
+    },
+    {
+      "id": "BoulderFace_1",
+      "material": "stone",
+      "x": 7825.0,
+      "y": -251.9,
+      "half_w": 143.0,
+      "height": 236.1,
+      "solid_face": true,
+      "wobble": false,
+      "depth_m": 0.0,
+      "style": "boulder"
+    },
+    {
+      "id": "BoulderFace_2",
+      "material": "stone",
+      "x": 8017.5,
+      "y": -311.7,
+      "half_w": 125.5,
+      "height": 84.3,
+      "solid_face": true,
+      "wobble": false,
+      "depth_m": -0.04,
+      "style": "boulder"
+    }
+  ],
+  "east_ledges": [
+    {
+      "x0": 13950.0,
+      "x1": 14275.0,
+      "y": -970.0,
+      "material": "stone"
+    },
+    {
+      "x0": 14455.0,
+      "x1": 14855.0,
+      "y": -1085.0,
+      "material": "wood"
+    },
+    {
+      "x0": 15045.0,
+      "x1": 15365.0,
+      "y": -985.0,
+      "material": "wood"
+    },
+    {
+      "x0": 15535.0,
+      "x1": 15840.0,
+      "y": -745.0,
+      "material": "stone"
+    }
+  ],
+  "east_limb_curves": [
+    {
+      "id": "WF_EastOakW_Limb",
+      "material": "wood",
+      "points": [
+        [
+          14307.6,
+          -1066.8
+        ],
+        [
+          14397.7,
+          -1089.8
+        ],
+        [
+          14492.8,
+          -1126.4
+        ],
+        [
+          14590.1,
+          -1137.0
+        ],
+        [
+          14686.6,
+          -1151.3
+        ]
+      ]
+    },
+    {
+      "id": "WF_EastOakE_Limb",
+      "material": "wood",
+      "points": [
+        [
+          15050.0,
+          -963.5
+        ],
+        [
+          15136.1,
+          -935.6
+        ],
+        [
+          15224.2,
+          -916.7
+        ],
+        [
+          15311.7,
+          -889.1
+        ],
+        [
+          15396.0,
+          -856.2
+        ]
+      ]
+    }
+  ],
+  "shoulder_boulders": [
+    {
+      "x0": 7465.0,
+      "x1": 7735.0,
+      "y": -332.0,
+      "material": "stone"
+    },
+    {
+      "x0": 7670.0,
+      "x1": 7980.0,
+      "y": -488.0,
+      "material": "stone"
+    },
+    {
+      "x0": 7880.0,
+      "x1": 8155.0,
+      "y": -396.0,
+      "material": "stone"
+    }
+  ]
+}

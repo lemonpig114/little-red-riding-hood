@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="512" viewBox="0 0 256 128">
+  <!-- Sprite sheet at four samples per design pixel. Each moving piece has a clear gutter. -->
+  <defs>
+    <radialGradient id="wash">
+      <stop stop-color="#19344a" stop-opacity=".22"/>
+      <stop offset=".54" stop-color="#152a42" stop-opacity=".34"/>
+      <stop offset=".76" stop-color="#291e30" stop-opacity=".53"/>
+      <stop offset="1" stop-color="#342035" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="light">
+      <stop stop-color="#fffde4" stop-opacity=".98"/>
+      <stop offset=".25" stop-color="#fff2bd" stop-opacity=".67"/>
+      <stop offset=".53" stop-color="#ffd795" stop-opacity=".24"/>
+      <stop offset=".8" stop-color="#ffc385" stop-opacity=".066"/>
+      <stop offset="1" stop-color="#ffcd90" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ink" x1="0" x2=".13" y1="0" y2="1">
+      <stop stop-color="#ffe9ad"/><stop offset=".48" stop-color="#fff8df"/>
+      <stop offset=".84" stop-color="#bcd6e7"/><stop offset="1" stop-color="#fff6dc"/>
+    </linearGradient>
+    <linearGradient id="enamel" x1="0" x2=".6" y1=".1" y2="1">
+      <stop stop-color="#fffef2"/><stop offset=".53" stop-color="#fff5dc"/>
+      <stop offset="1" stop-color="#ffd799"/>
+    </linearGradient>
+    <linearGradient id="sap" x1="0" x2="1" y1=".8" y2="0">
+      <stop stop-color="#fff6be"/><stop offset=".52" stop-color="#ffc151"/>
+      <stop offset="1" stop-color="#ffe6a1"/>
+    </linearGradient>
+    <g id="ticks">
+      <path d="M0-31L-1.8-35 0-38 1.5-35Z" fill="#ffebb7"/>
+      <path d="M-18-31L-15.8-28M18-31L16-27.8" fill="none" stroke="#fff4ce" stroke-width="1.45"/>
+      <path d="M-9.4-34.4L-8.9-32.8M9.4-34.4L9-32.8" stroke="#fff4ce" stroke-width=".9"/>
+    </g>
+    <g id="spray">
+      <!-- Unequal lengths, curling sepals and a thorn cut into the leading edge. -->
+      <path d="M-7-40Q6-47 19-38C26-34 32-30 37-18C33-28 24-35 16-38Q7-42-7-40" fill="#69624b"/>
+      <path d="M-8-40C7-47 23-40 31-29L26-33Q9-45-8-40" fill="#ffe8b4"/>
+      <path d="M6-41C9-46 15-48 21-47C16-46 15-39 6-41M22-36Q27-38 32-36L28-34 31-31Q23-32 22-36" fill="#89a5a3" stroke="#49475a" stroke-width=".7"/>
+      <path d="M6-41Q11-47 21-47L13-44 15-44ZM22-36Q28-38 32-36L26-35Z" fill="#e5ecc4"/>
+      <path d="M-8-42C-14-43-15-48-21-47Q-16-42-8-42M12-40Q17-33 21-34L18-36 20-36ZM31-29Q36-30 38-26L33-27Z" fill="#f9daa0"/>
+      <path d="M-23-34Q-20-42-16-40Q-18-35-23-34" fill="#ffcb81"/>
+      <circle cx="24" cy="-43" r="1.15" fill="#f9d491"/>
+    </g>
+    <path id="petal" d="M-.3.4C-1.9-1-5.8-5.8-4.1-9L-1.7-11.1 0-10.1Q4.3-11.8 4.55-7.1Q4.2-2.4-.3.4Z"/>
+    <g id="white">
+      <use xlink:href="#petal" fill="url(#enamel)" stroke="#795266" stroke-width=".78"/>
+      <path d="M-.3.4Q-4-2.4-4.25-7.8L-2.7-6.1-2.5-7.7Q-2-4 .7-2.6L3.6-5.5Q3-1.5-.3.4" fill="#c1c3db"/>
+      <path d="M-3.7-8L-1.7-11 0-10Q3.8-11.8 4.3-7L2.6-8.9 .7-6.4 .7-8Q-2.2-9-3.7-8" fill="#ffffff"/>
+      <path d="M.2-1.3L-1.1-6.3 .9-4.3 2.5-6.7 1.4-1.9Z" fill="#ffd796"/>
+    </g>
+  </defs>
+  <g transform="translate(64 64)">
+    <circle r="56" fill="url(#wash)"/>
+    <path d="M-37-13Q-25-43 8-40Q-19-35-22-22L-19-25Q-32-9-35 11L-37 4-38 13Q-43 2-37-13" fill="#aac9c6" opacity=".14"/>
+    <path d="M-34 22Q-6 47 25 23L20 30Q33 25 39 7Q31 40 3 40Q-19 44-34 22" fill="#809dbf" opacity=".24"/>
+    <path d="M-38 9Q-35 29-10 36M5-39Q29-35 37-13" stroke="#dbac7d" stroke-width="2" fill="none" opacity=".44"/>
+    <circle r="41.4" fill="none" stroke="#392f44" stroke-width="3.2" opacity=".73"/>
+    <circle r="41.1" fill="none" stroke="url(#ink)" stroke-width="1.45" opacity=".88"/>
+    <path d="M-40-8Q-33-38-6-40C-23-37-33-28-40-8M14 39Q32 31 40 9Q35 33 14 39M-38 15Q-34 29-17 37Q-32 32-38 15" fill="#fff1ca"/>
+    <circle r="36.9" fill="none" stroke="#e2daac" stroke-width=".85" opacity=".6"/>
+    <g opacity=".85">
+      <use xlink:href="#ticks" transform="rotate(45)"/><use xlink:href="#ticks" transform="rotate(135)"/>
+      <use xlink:href="#ticks" transform="rotate(225)"/><use xlink:href="#ticks" transform="rotate(315)"/>
+    </g>
+    <use xlink:href="#spray"/>
+    <use xlink:href="#spray" transform="scale(-1 1) rotate(5)"/>
+    <use xlink:href="#spray" transform="rotate(174) scale(1 .98)"/>
+    <use xlink:href="#spray" transform="rotate(99) scale(1 .99)"/>
+    <path d="M-31 30Q-39 29-40 22L-36 24-35 22ZM36 22Q43 20 44 13L41 16 40 14Z" fill="#ecd99f"/>
+    <path d="M-34-27Q-34-36-40-39Q-40-30-34-27M31-28Q38-29 39-36Q35-36 31-28" fill="#b6ccbc"/>
+    <path d="M-34-27L-38-36Q-39-31-34-27M32-29L38-35Q37-31 32-29" fill="#f7e9b3"/>
+    <path d="M-30-35Q-32-42-30-42Q-25-43-30-35M32 29Q35 24 38 27Q36 31 32 29" fill="#df6261" stroke="#843a41" stroke-width=".7"/>
+    <path d="M-30-37L-29-41M35 28L37 27" stroke="#ffdbb0" stroke-width=".9"/>
+  </g>
+  <!-- White briar, empty calyx, backlight and drifting petal. -->
+  <g transform="translate(144 16)">
+    <use xlink:href="#white" transform="rotate(-9)"/>
+    <use xlink:href="#white" transform="rotate(65) scale(.98 1.07)"/>
+    <use xlink:href="#white" transform="rotate(137) scale(.95 1.03)"/>
+    <use xlink:href="#white" transform="rotate(207) scale(1.08 .96)"/>
+    <use xlink:href="#white" transform="rotate(279) scale(1.03 1.04)"/>
+    <path d="M-4 0L-1.9-1.5-1.4-4 1.1-2 3.8-2 2 1 2 4-.2 2.6-3.5 3Z" fill="#bc672e"/>
+    <circle r="2.2" fill="#ffbd4a"/><circle cx="-.9" cy="-1.1" r="1.15" fill="#fffaac"/>
+  </g>
+  <g transform="translate(176 16)">
+    <path d="M0-6L5 0 0 6-5 0Z" fill="#24273d" stroke="#bda67b" stroke-width="1.35"/>
+    <path d="M0-3L1.7 0 0 3-1.7 0Z" fill="#80778a"/>
+  </g>
+  <circle cx="224" cy="32" r="31" fill="url(#light)"/>
+  <use xlink:href="#white" transform="translate(176 54) scale(1.36)"/>
+  <path d="M176 66Q177 79 186 80Q177 81 176 94Q175 81 166 80Q175 78 176 66" fill="#fffae1"/>
+  <!-- Silver sewing needle, red silk, and the faceted garnet in its pivot. -->
+  <g transform="translate(144 74)">
+    <path d="M0-38L3.3-14 1.5-9 1.1 1Q4 10 0 11Q-4 10-1.1 1L-1.5-9-3.3-14Z" fill="#f5fcff" stroke="#283049" stroke-width="1.5"/>
+    <path d="M0-35L3-14 1-9 .8-2Z" fill="#90b7d9"/>
+    <path d="M0-38L-2.5-14-.7-9Z" fill="white"/>
+    <path d="M-.3 4Q-2.3 11 0 10Q2.5 11-.3 4" fill="#5d4659"/>
+    <path d="M0 8C-3 13-8 6-10 14Q-11 19-5 17Q-10 16-7 13Q0 13 0 8" fill="#dc314a" stroke="#692b3a" stroke-width=".7"/>
+    <path d="M-9 14Q-8 11-4 11" fill="none" stroke="#ffa499" stroke-width="1.15"/>
+    <circle r="5.7" fill="#613437"/><circle r="4.8" fill="#ffe4a8"/>
+    <path d="M0-4L3.6-1 2 3-1 3.8-3.7-.7Z" fill="#9f1831"/>
+    <path d="M0-4L3.3-1 .4.8-3.5-.8Z" fill="#f24442"/>
+    <circle cx="-1.1" cy="-1.8" r="1.25" fill="#fff4c7"/>
+  </g>
+  <!-- One spring, mirrored for the other half. -->
+  <g transform="translate(192 64)">
+    <path d="M11 50Q36 39 48 15Q46 31 33 41Q24 49 11 50" fill="#87412a" stroke="#713d35" stroke-width="1.65"/>
+    <path d="M10 50Q35 38 48 15Q42 34 29 42L31 39Q23 48 10 50" fill="url(#sap)"/>
+    <path d="M15 48Q30 41 43 24Q34 39 15 48" fill="#ffffd3"/>
+    <path d="M29 43Q35 42 40 37Q38 42 29 43" fill="#ffdf81"/>
+    <path d="M46 24Q46 20 52 16Q50 23 46 24" fill="#ffe5a9"/>
+  </g>
+</svg>

@@ -1,6 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded;
 #include "res://shaders/portrait.gdshaderinc"
+#include "res://shaders/animal_frames.gdshaderinc"
 
 uniform float wash : hint_range(0.,1.) = .94;
 uniform float line : hint_range(0.,1.) = .77;
@@ -70,8 +71,9 @@ void fragment(){
  // Keep both eyelid corners fixed as the iris tracks its target.
  vec2 delta=(UV/TEXTURE_PIXEL_SIZE-iris_center)/vec2(6.2,5.1);
  float iris=1.-smoothstep(.20,1.,dot(delta,delta));
- vec2 sample_uv=UV-TEXTURE_PIXEL_SIZE*gaze_shift*iris;
- vec4 src=sample_plate(texture(TEXTURE,sample_uv),sample_uv,TEXTURE_PIXEL_SIZE);
+ vec2 travel=model_travel(UV);
+ vec2 sample_uv=UV-TEXTURE_PIXEL_SIZE*gaze_shift*iris-motion_phase*travel;
+ vec4 src=sample_plate(animal_sample(texture(TEXTURE,sample_uv),sample_uv,travel),sample_uv,TEXTURE_PIXEL_SIZE);
  vec2 p=UV/TEXTURE_PIXEL_SIZE;
  if(idle_blink>.001){
   vec4 lid=eyelid_shape(p);
@@ -82,8 +84,11 @@ void fragment(){
  vec2 b=mat2(vec2(.77,-.64),vec2(.64,.77))*p;
  float dry=dab(b/vec2(8.,1.9))+.54*dab(b/vec2(19.,7.))+.36*(grain(floor(p))-.5);
  vec2 px=TEXTURE_PIXEL_SIZE*(1.55+dry*.65);
- vec4 l=sample_plate(texture(TEXTURE,sample_uv-vec2(px.x,0)),sample_uv-vec2(px.x,0),TEXTURE_PIXEL_SIZE),r=sample_plate(texture(TEXTURE,sample_uv+vec2(px.x,0)),sample_uv+vec2(px.x,0),TEXTURE_PIXEL_SIZE);
- vec4 u=sample_plate(texture(TEXTURE,sample_uv-vec2(0,px.y)),sample_uv-vec2(0,px.y),TEXTURE_PIXEL_SIZE),d=sample_plate(texture(TEXTURE,sample_uv+vec2(0,px.y)),sample_uv+vec2(0,px.y),TEXTURE_PIXEL_SIZE);
+ vec2 dx=vec2(px.x,0.),dy=vec2(0.,px.y);
+ vec4 l=sample_plate(animal_sample(texture(TEXTURE,sample_uv-dx),sample_uv-dx,travel),sample_uv-dx,TEXTURE_PIXEL_SIZE);
+ vec4 r=sample_plate(animal_sample(texture(TEXTURE,sample_uv+dx),sample_uv+dx,travel),sample_uv+dx,TEXTURE_PIXEL_SIZE);
+ vec4 u=sample_plate(animal_sample(texture(TEXTURE,sample_uv-dy),sample_uv-dy,travel),sample_uv-dy,TEXTURE_PIXEL_SIZE);
+ vec4 d=sample_plate(animal_sample(texture(TEXTURE,sample_uv+dy),sample_uv+dy,travel),sample_uv+dy,TEXTURE_PIXEL_SIZE);
  float outline=smoothstep(.09,.64,src.a-min(min(l.a,r.a),min(u.a,d.a)));
  float v=value(src.rgb);
  float crease=smoothstep(.018,.127,value((l+r+u+d).rgb*.25)-v);

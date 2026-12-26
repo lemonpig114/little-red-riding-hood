@@ -3,6 +3,88 @@ extends "res://silver_stitch/fable/actor.gd"
 var stride_weight:=0.
 var rush_weight:=0.
 var rush_progress:=0.
+const CUT_LIGHT=preload("stitch/soft_cut.wav")
+const CUT_LIGHT_ALT=preload("stitch/soft_cut_b.wav")
+const CUT_HEAVY=preload("stitch/deep_cut.wav")
+const CUT_LIGHTS=[CUT_LIGHT,CUT_LIGHT_ALT]
+var soft_target=false
+var steel_block=false
+var cut_sound:AudioStreamPlayer
+var cut_light_step:=0
+var cut_play_count:=0
+var interact=null
+
+func _on_hk_sword_swing(did_hit:bool,kind:String,reach:float,center_y_off:float,half_h:float,angle_deg:float,heavy:bool)->void:
+	for shot in get_tree().get_nodes_in_group("crow_shots"):
+		if shot.get_parent()==get_parent():
+			shot.sword({"origin":position,"facing":_facing,"reach":reach,"center_y_off":center_y_off,"half_h":half_h})
+	if is_instance_valid(interact):
+		interact.on_sword_swing({
+			"did_hit_enemy":did_hit,
+			"kind":kind,
+			"facing":_facing,
+			"origin":global_position,
+			"reach":reach,
+			"center_y_off":center_y_off,
+			"half_h":half_h,
+			"angle_deg":angle_deg,
+			"heavy":heavy,
+		})
+
+func _on_hk_heavy_slam()->void:
+	if is_instance_valid(interact):
+		interact.on_heavy_slam(global_position,_facing)
+
+func _deliver_hit(enemy,damage,angle,heavy_feedback,index,point,wound)->bool:
+	var beast=enemy.get("hedgehog")
+	if beast!=null:
+		if beast.armored():steel_block=true
+		else:soft_target=true
+	soft_target=soft_target or (enemy.get("rabbit")!=null or enemy.get("crow")!=null)
+	return super._deliver_hit(enemy,damage,angle,heavy_feedback,index,point,wound)
+
+func _confirm_hit(contact:Vector2,direction:Vector2,heavy:bool,killed:bool,stop:float,power:float)->void:
+	if steel_block:
+		steel_block=false
+		if not killed:
+			soft_target=false
+			_frame_contact(contact,heavy,false)
+			_trigger_hitstop(.075)
+			_trigger_camera_shake(7.,.093,direction)
+			if is_instance_valid(interact):
+				interact._play_bank("hit_iron",-2.,.04,.84)
+				interact._spawn_sparks(contact,-_facing,18,Color("fffbe6"),Color("ffd05b"))
+				interact._spawn_impact_flash(contact,Color("ffebb3"),53.)
+			# The normal attack path sets its own recoil after confirmation.
+			_trigger_hit_recoil.call_deferred(475.,.145,true)
+			return
+		soft_target=true
+	if not soft_target:
+		super._confirm_hit(contact,direction,heavy,killed,stop,power)
+		return
+	soft_target=false
+	var force=Impact.force_for(_attack_kind)
+	var strong=force>=Impact.Force.HEAVY
+	_frame_contact(contact,strong,killed)
+	rig_root.reset_physics_interpolation()
+	var pause=[0.,.041,.084,.136][force]
+	var kick=[0.,6.,12.,16.][force]
+	_trigger_hitstop(pause+(.018 if killed else 0.))
+	_trigger_camera_shake(kick,.15 if strong else .085,direction,1.22 if killed else 1.)
+	# One flesh sound per confirmed swing, independent of the selected metal hit.
+	if not is_instance_valid(cut_sound):
+		cut_sound=AudioStreamPlayer.new()
+		cut_sound.bus=&"SFX"
+		add_child(cut_sound)
+	if strong:
+		cut_sound.stream=CUT_HEAVY
+	else:
+		cut_sound.stream=CUT_LIGHTS[cut_light_step%CUT_LIGHTS.size()]
+		cut_light_step+=1
+	cut_sound.volume_db=-1.6 if strong else -2.2
+	cut_sound.pitch_scale=randf_range(.965,1.035)*(.89 if killed else 1.)*(.86 if force==3 else 1.)
+	cut_sound.play()
+	cut_play_count+=1
 
 func _trigger_blink(speed_mult:float=1.,allow_double:bool=true)->void:
 	if not _is_dashing:super._trigger_blink(speed_mult,allow_double)
@@ -65,8 +147,14 @@ func _pose_leg(thigh:Bone2D,shin:Bone2D,boot:Bone2D,p:float,drive:Vector2,w:floa
 	var pitch:=lerpf(.78*sin(PI*u)*(1.-u),.64 if boot==bone_foot2 else -.08,dash)
 	boot.rotation=lerp_angle(boot.rotation,pitch-shin.rotation-thigh.rotation-bone_hip.rotation-rig_root.rotation*_facing,w)
 
-func _trigger_hitstop(_duration:float,_scale:float=0.02)->void:
-	# The manually stepped performer has no global clock reset.
+func _play_sfx(kind:String,db:float=-4.,jitter:float=.07,pitch:float=1.)->void:
+	super._play_sfx(kind,db,jitter,pitch)
+	if is_instance_valid(_sfx) and kind!="footstep" and not (kind=="land" and is_instance_valid(interact)):
+		_sfx.play(kind,db,jitter,pitch)
+
+func _trigger_hitstop(duration:float,_scale:float=0.02)->void:
+	# Freeze the local encounter only. The story clock and sound must continue.
+	_hitstop_timer=maxf(_hitstop_timer,duration)
 	_dagger_glow=1.0
 
 func step_ledge_secondary(dt:float,visual_vel:Vector2,near_fist:bool,far_fist:bool,raise_near:bool)->void:
